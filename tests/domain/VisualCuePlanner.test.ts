@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+
+import { planVisualCues } from '../../assets/scripts/domain/VisualCuePlanner';
+import type { LocalMatchEvent, MatchEventCode } from '../../assets/scripts/simulation/LocalMatchSimulation';
+
+function resourceEvent(
+  serial: number,
+  atSeconds: number,
+  code: MatchEventCode,
+  resourceType: 'material' | 'soul',
+  value: number,
+  sourceId = 'source',
+  targetId = 'target',
+): LocalMatchEvent {
+  return {
+    serial,
+    atSeconds,
+    code,
+    message: '',
+    value,
+    resourceType,
+    sourceId,
+    targetId,
+    sourcePosition: { x: 1, y: 2 },
+    targetPosition: { x: 3, y: 4 },
+  };
+}
+
+describe('visual cue planner', () => {
+  it('merges only equivalent resource transfers inside 0.1 seconds', () => {
+    const cues = planVisualCues([
+      resourceEvent(1, 1, 'COLLECT', 'material', 2),
+      resourceEvent(2, 1.08, 'COLLECT', 'material', 3),
+      resourceEvent(3, 1.09, 'COLLECT', 'soul', 4),
+      resourceEvent(4, 1.18, 'COLLECT', 'material', 5),
+    ], 0);
+
+    expect(cues).toHaveLength(3);
+    expect(cues[0]).toMatchObject({
+      kind: 'collect-token',
+      amount: 5,
+      eventSerials: [1, 2],
+      duration: 0.28,
+    });
+  });
+
+  it('plans deposit, building absorption, and completion in serial order', () => {
+    const cues = planVisualCues([
+      resourceEvent(8, 2.2, 'BUILD_FUNDED', 'soul', 4),
+      {
+        serial: 9,
+        atSeconds: 2.4,
+        code: 'BUILD_COMPLETE',
+        message: '',
+        value: 1,
+        sourceId: 'site',
+        targetId: 'site',
+        sourcePosition: { x: 5, y: 6 },
+        targetPosition: { x: 5, y: 6 },
+      },
+      resourceEvent(7, 2, 'DEPOSIT', 'material', 6),
+    ], 6);
+
+    expect(cues.map((cue) => cue.kind)).toEqual([
+      'deposit-token',
+      'build-token',
+      'build-complete',
+    ]);
+    expect(cues.map((cue) => cue.duration)).toEqual([0.38, 0.32, 0.65]);
+    expect(planVisualCues([resourceEvent(7, 2, 'DEPOSIT', 'material', 6)], 7)).toEqual([]);
+  });
+});
