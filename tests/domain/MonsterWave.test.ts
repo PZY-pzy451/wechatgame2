@@ -73,4 +73,32 @@ describe('MonsterBrain', () => {
     expect(brain.recommendedThinkInterval(180)).toBe(0.1);
     expect(brain.recommendedThinkInterval(181)).toBe(0.5);
   });
+
+  it('gives ranged beasts readable retreat spacing instead of constant forward sliding', () => {
+    const brain = new MonsterBrain('ranged');
+
+    expect(brain.movementIntent(40, 105)).toEqual({
+      mode: 'retreat',
+      lateralWeight: 0,
+    });
+    expect(brain.movementIntent(80, 105)).toEqual({
+      mode: 'hold',
+      lateralWeight: 0,
+    });
+    expect(brain.movementIntent(140, 105)).toEqual({
+      mode: 'advance',
+      lateralWeight: 0,
+    });
+  });
+
+  it('gives elites a flank component while siege beasts remain visibly direct', () => {
+    expect(new MonsterBrain('elite').movementIntent(140, 48)).toEqual({
+      mode: 'advance',
+      lateralWeight: 0.35,
+    });
+    expect(new MonsterBrain('siege').movementIntent(140, 48)).toEqual({
+      mode: 'advance',
+      lateralWeight: 0,
+    });
+  });
 });

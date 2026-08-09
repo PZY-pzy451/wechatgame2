@@ -1,5 +1,9 @@
 import { BotBrain, type BotDecision } from '../ai/BotBrain';
-import { MonsterBrain, type MonsterArchetype } from '../ai/MonsterBrain';
+import {
+  MonsterBrain,
+  type MonsterArchetype,
+  type MonsterTargetKind,
+} from '../ai/MonsterBrain';
 import { visualMemberCountForArmyLevel } from '../army/Squad';
 import { canDamageCore } from '../base/BaseCore';
 import {
@@ -109,6 +113,8 @@ export interface LocalBuildingSnapshot {
   readonly materialFundedRatio: number;
   readonly soulFundedRatio: number;
   readonly nextRequiredResource: ResourceType | null;
+  readonly hp: number;
+  readonly maxHp: number;
 }
 
 export interface LocalMonsterSnapshot {
@@ -119,6 +125,8 @@ export interface LocalMonsterSnapshot {
   readonly maxHp: number;
   readonly visualScale: number;
   readonly targetTeamId: TeamId;
+  readonly targetKind: MonsterTargetKind;
+  readonly targetId: string;
   readonly facing: Facing;
   readonly actionState: ActorAction;
   readonly actionStartedAt: number;
@@ -129,6 +137,7 @@ export type MatchEventCode =
   | 'DEPOSIT'
   | 'BUILD_FUNDED'
   | 'BUILD_COMPLETE'
+  | 'BUILD_DESTROYED'
   | 'WAVE_WARNING'
   | 'WAVE_SPAWN'
   | 'GROWTH_APPLIED'
@@ -219,6 +228,8 @@ interface MutableBuilding {
   position: WorldPoint;
   state: BuildSiteState;
   previousLevel: number;
+  hp: number;
+  maxHp: number;
 }
 
 interface MutableMonster {
@@ -229,6 +240,8 @@ interface MutableMonster {
   maxHp: number;
   visualScale: number;
   targetTeamId: TeamId;
+  targetKind: MonsterTargetKind;
+  targetId: string;
   attackCooldown: number;
   thinkCooldown: number;
   facing: Facing;
@@ -238,6 +251,15 @@ interface MutableMonster {
   previousPosition: WorldPoint;
   removalAt: number | null;
   attackSequence: number;
+}
+
+interface MonsterRuntimeTarget {
+  readonly id: string;
+  readonly kind: MonsterTargetKind;
+  readonly position: WorldPoint;
+  readonly teamId: TeamId;
+  readonly player?: MutablePlayer;
+  readonly building?: MutableBuilding;
 }
 
 const ALL_TEAM_IDS: readonly TeamId[] = ['blue', 'red', 'amber', 'violet'];
@@ -385,6 +407,8 @@ export class LocalMatchSimulation {
           buildSeconds: config.seconds,
         }),
         previousLevel: 0,
+        hp: 0,
+        maxHp: buildingMaximumHp(config.buildingType, 1),
       })),
     );
   }
@@ -460,6 +484,8 @@ export class LocalMatchSimulation {
               ? 1
               : building.state.progressSeconds / building.state.buildSeconds,
           ...funding,
+          hp: building.hp,
+          maxHp: building.maxHp,
         };
       }),
       monsters: this.monsters.map((monster) => ({
@@ -470,6 +496,8 @@ export class LocalMatchSimulation {
         maxHp: monster.maxHp,
         visualScale: monster.visualScale,
         targetTeamId: monster.targetTeamId,
+        targetKind: monster.targetKind,
+        targetId: monster.targetId,
         facing: monster.facing,
         actionState: monster.actionState,
         actionStartedAt: monster.actionStartedAt,
@@ -786,35 +814,37 @@ export class LocalMatchSimulation {
 
       for (const active of activeBuildings) {
         if (active.state.phase === 'funding' || active.state.phase === 'upgrading') {
-        let warehouse: CarriedInventory = { ...player.stored, capacity: Number.MAX_SAFE_INTEGER };
-        for (const resource of ['material', 'soul'] as const) {
-          const result = applyBuildDeposit(
-            active.state,
-            warehouse,
-            resource,
-            24 * player.growth.buildTransferMultiplier * dt,
-          );
-          active.state = result.site;
-          warehouse = result.carried;
-          if (result.transferred > 0) {
-            this.emit({
-              code: 'BUILD_FUNDED',
-              message: `${player.displayName}的建设点自动吸收资源`,
-              teamId,
-              value: result.transferred,
-              resourceType: resource,
-              sourceId: `${teamId}-core`,
-              targetId: active.state.id,
-              sourcePosition: { ...player.homePosition },
-              targetPosition: { ...active.position },
-            });
+          let warehouse: CarriedInventory = { ...player.stored, capacity: Number.MAX_SAFE_INTEGER };
+          for (const resource of ['material', 'soul'] as const) {
+            const result = applyBuildDeposit(
+              active.state,
+              warehouse,
+              resource,
+              24 * player.growth.buildTransferMultiplier * dt,
+            );
+            active.state = result.site;
+            warehouse = result.carried;
+            if (result.transferred > 0) {
+              this.emit({
+                code: 'BUILD_FUNDED',
+                message: `${player.displayName}的建设点自动吸收资源`,
+                teamId,
+                value: result.transferred,
+                resourceType: resource,
+                sourceId: `${teamId}-core`,
+                targetId: active.state.id,
+                sourcePosition: { ...player.homePosition },
+                targetPosition: { ...active.position },
+              });
+            }
           }
-        }
-        player.stored = { material: warehouse.material, soul: warehouse.soul };
+          player.stored = { material: warehouse.material, soul: warehouse.soul };
         }
         active.state = advanceBuild(active.state, dt);
         if (active.state.level > active.previousLevel) {
           active.previousLevel = active.state.level;
+          active.maxHp = buildingMaximumHp(active.state.buildingType, active.state.level);
+          active.hp = active.maxHp;
           this.emit({
             code: 'BUILD_COMPLETE',
             message: `${player.displayName}的${active.state.buildingType}建成`,
@@ -851,23 +881,40 @@ export class LocalMatchSimulation {
   private updateMonsters(dt: number): void {
     for (const monster of this.monsters) {
       if (monster.hp <= 0) continue;
+      const brain = MONSTER_BRAINS[monster.archetype];
       monster.thinkCooldown = Math.max(0, monster.thinkCooldown - dt);
       if (monster.thinkCooldown <= 0) {
-        if (this.players[monster.targetTeamId].eliminated) {
-          const replacement = this.closestEnemy(monster.targetTeamId, monster.position);
-          if (replacement !== null) monster.targetTeamId = replacement.id;
+        const selected = this.selectMonsterTarget(monster);
+        if (selected !== null) {
+          monster.targetTeamId = selected.teamId;
+          monster.targetKind = selected.kind;
+          monster.targetId = selected.id;
         }
-        const relevanceDistance = distance(monster.position, this.players[monster.targetTeamId].homePosition);
-        monster.thinkCooldown = MONSTER_BRAINS[monster.archetype].recommendedThinkInterval(relevanceDistance);
+        const currentTarget = this.resolveMonsterTarget(monster);
+        const relevanceDistance = currentTarget === null
+          ? 999
+          : distance(monster.position, currentTarget.position);
+        monster.thinkCooldown = brain.recommendedThinkInterval(relevanceDistance);
       }
-      const target = this.players[monster.targetTeamId];
-      const targetPosition = this.players[monster.targetTeamId].homePosition;
-      const range = monster.archetype === 'ranged' ? 105 : monster.archetype === 'boss' ? 95 : 48;
-      const currentDistance = distance(monster.position, targetPosition);
+      const target = this.resolveMonsterTarget(monster) ?? this.selectMonsterTarget(monster);
+      if (target === null) continue;
+      monster.targetTeamId = target.teamId;
+      monster.targetKind = target.kind;
+      monster.targetId = target.id;
+      const range = monsterAttackRange(monster.archetype);
+      const currentDistance = distance(monster.position, target.position);
       const previousPosition = monster.position;
-      if (currentDistance > range) {
-        const speed = monster.archetype === 'siege' ? 34 : monster.archetype === 'boss' ? 28 : 48;
-        const movement = direction(monster.position, targetPosition);
+      const intent = brain.movementIntent(currentDistance, range);
+      if (intent.mode !== 'hold') {
+        const speed = monsterMoveSpeed(monster.archetype);
+        const forward = intent.mode === 'retreat'
+          ? direction(target.position, monster.position)
+          : direction(monster.position, target.position);
+        const flankSign = monsterNumericId(monster.id) % 2 === 0 ? 1 : -1;
+        const movement = normalize({
+          x: forward.x - forward.y * intent.lateralWeight * flankSign,
+          y: forward.y + forward.x * intent.lateralWeight * flankSign,
+        });
         monster.position = {
           x: monster.position.x + movement.x * speed * dt,
           y: monster.position.y + movement.y * speed * dt,
@@ -875,15 +922,7 @@ export class LocalMatchSimulation {
       } else {
         monster.attackCooldown -= dt;
         if (monster.attackCooldown <= 0) {
-          const damage = monster.archetype === 'boss' ? 28 : monster.archetype === 'siege' ? 16 : 5;
-          const protectionMultiplier = this.finalCollapse !== null
-            ? 1
-            : canDamageCore(this.director.getSnapshot().waveNumber) ? 0.08 : 0;
-          const receivedDamage = applyGrowthDamageReduction(
-            damage * protectionMultiplier,
-            this.coreDamageReductionFor(target.id),
-          );
-          target.coreHp = Math.max(0, target.coreHp - receivedDamage);
+          this.applyMonsterAttack(monster, target);
           const isBossQuake = monster.archetype === 'boss' && monster.attackSequence % 3 === 0;
           this.startAction(
             monster,
@@ -910,6 +949,183 @@ export class LocalMatchSimulation {
     }
     this.removeExpiredMonsters();
     this.resolveDestroyedCores();
+  }
+
+  private selectMonsterTarget(monster: MutableMonster): MonsterRuntimeTarget | null {
+    const candidates = new Map<string, MonsterRuntimeTarget>();
+    for (const teamId of this.teamIds) {
+      const player = this.players[teamId];
+      if (player.eliminated) continue;
+      const heroDistance = distance(monster.position, player.position);
+      if (player.respawnRemaining <= 0 && heroDistance <= 180) {
+        candidates.set(player.id, {
+          id: player.id,
+          kind: 'hero',
+          position: player.position,
+          teamId,
+          player,
+        });
+        if (
+          player.growth.armyCap > 2 ||
+          this.buildingEffectsFor(teamId).squadVisualMembers > 0
+        ) {
+          candidates.set(`${teamId}-squad`, {
+            id: `${teamId}-squad`,
+            kind: 'squad',
+            position: player.position,
+            teamId,
+            player,
+          });
+        }
+      }
+      if (teamId !== monster.targetTeamId) continue;
+      for (const building of this.buildings) {
+        if (
+          building.teamId !== teamId ||
+          building.state.phase !== 'complete' ||
+          building.hp <= 0
+        ) continue;
+        candidates.set(building.state.id, {
+          id: building.state.id,
+          kind: building.state.buildingType === 'territoryMarker'
+            ? 'wall'
+            : building.state.buildingType === 'tower'
+              ? 'tower'
+              : 'squad',
+          position: building.position,
+          teamId,
+          building,
+        });
+      }
+      candidates.set(`${teamId}-core`, {
+        id: `${teamId}-core`,
+        kind: 'core',
+        position: player.homePosition,
+        teamId,
+        player,
+      });
+    }
+    const selected = MONSTER_BRAINS[monster.archetype].selectTarget(
+      [...candidates.values()].map((candidate) => ({
+        id: candidate.id,
+        kind: candidate.kind,
+        distance: distance(monster.position, candidate.position),
+        eliminated: false,
+      })),
+    );
+    return selected === null ? null : candidates.get(selected.id) ?? null;
+  }
+
+  private resolveMonsterTarget(monster: MutableMonster): MonsterRuntimeTarget | null {
+    const playerTeamId = this.asTeamId(monster.targetId);
+    if (playerTeamId !== null) {
+      const player = this.players[playerTeamId];
+      return player.eliminated || player.respawnRemaining > 0
+        ? null
+        : {
+            id: player.id,
+            kind: 'hero',
+            position: player.position,
+            teamId: playerTeamId,
+            player,
+          };
+    }
+    if (monster.targetId.endsWith('-squad')) {
+      const teamId = this.asTeamId(monster.targetId.slice(0, -'-squad'.length));
+      if (teamId !== null) {
+        const player = this.players[teamId];
+        if (!player.eliminated && player.respawnRemaining <= 0) {
+          return {
+            id: monster.targetId,
+            kind: 'squad',
+            position: player.position,
+            teamId,
+            player,
+          };
+        }
+      }
+    }
+    if (monster.targetId.endsWith('-core')) {
+      const teamId = this.asTeamId(monster.targetId.slice(0, -'-core'.length));
+      if (teamId !== null && !this.players[teamId].eliminated) {
+        return {
+          id: monster.targetId,
+          kind: 'core',
+          position: this.players[teamId].homePosition,
+          teamId,
+          player: this.players[teamId],
+        };
+      }
+    }
+    const building = this.buildings.find(
+      (candidate) =>
+        candidate.state.id === monster.targetId &&
+        candidate.state.phase === 'complete' &&
+        candidate.hp > 0,
+    );
+    return building === undefined
+      ? null
+      : {
+          id: building.state.id,
+          kind: monster.targetKind,
+          position: building.position,
+          teamId: building.teamId,
+          building,
+        };
+  }
+
+  private applyMonsterAttack(monster: MutableMonster, target: MonsterRuntimeTarget): void {
+    const damage = monsterAttackDamage(monster.archetype);
+    if (target.kind === 'core' && target.player !== undefined) {
+      const protectionMultiplier = this.finalCollapse !== null
+        ? 1
+        : canDamageCore(this.director.getSnapshot().waveNumber) ? 0.08 : 0;
+      const receivedDamage = applyGrowthDamageReduction(
+        damage * protectionMultiplier,
+        this.coreDamageReductionFor(target.teamId),
+      );
+      target.player.coreHp = Math.max(0, target.player.coreHp - receivedDamage);
+      return;
+    }
+    if (target.building !== undefined) {
+      target.building.hp = Math.max(0, target.building.hp - damage);
+      if (target.building.hp <= 0) this.destroyBuilding(target.building);
+      return;
+    }
+    if (target.player !== undefined) {
+      const receivedDamage = applyGrowthDamageReduction(
+        damage,
+        target.player.growth.damageReduction,
+      );
+      target.player.hp = Math.max(0, target.player.hp - receivedDamage);
+      if (target.player.hp <= 0) this.defeatPlayer(target.player);
+      else this.startHurt(target.player, 0.2);
+    }
+  }
+
+  private destroyBuilding(building: MutableBuilding): void {
+    const config = BUILD_CONFIGS.find(
+      (candidate) => candidate.buildingType === building.state.buildingType,
+    );
+    if (config === undefined) throw new Error(`missing build config for ${building.state.buildingType}`);
+    this.emit({
+      code: 'BUILD_DESTROYED',
+      message: `${building.state.id}被妖潮摧毁并进入自动重建`,
+      teamId: building.teamId,
+      sourceId: building.state.id,
+      targetId: building.state.id,
+      sourcePosition: { ...building.position },
+      targetPosition: { ...building.position },
+    });
+    building.state = createBuildSite({
+      id: building.state.id,
+      buildingType: building.state.buildingType,
+      cost: { material: config.material, soul: config.soul },
+      buildSeconds: config.seconds,
+    });
+    building.previousLevel = 0;
+    building.hp = 0;
+    building.maxHp = buildingMaximumHp(building.state.buildingType, 1);
   }
 
   private updateAutomaticCombat(dt: number): void {
@@ -995,7 +1211,11 @@ export class LocalMatchSimulation {
     }
 
     for (const building of this.buildings) {
-      if (building.state.buildingType !== 'tower' || building.state.level <= 0) continue;
+      if (
+        building.state.buildingType !== 'tower' ||
+        building.state.level <= 0 ||
+        building.hp <= 0
+      ) continue;
       const target = [...this.monsters]
         .filter((monster) => monster.hp > 0 && distance(building.position, monster.position) <= 190)
         .sort((left, right) => distance(building.position, left.position) - distance(building.position, right.position))[0];
@@ -1072,7 +1292,7 @@ export class LocalMatchSimulation {
   private buildingEffectsFor(teamId: TeamId): ReturnType<typeof deriveBuildingEffects> {
     return deriveBuildingEffects(
       this.buildings
-        .filter((building) => building.teamId === teamId)
+        .filter((building) => building.teamId === teamId && building.hp > 0)
         .map((building) => building.state),
     );
   }
@@ -1201,6 +1421,8 @@ export class LocalMatchSimulation {
             maxHp: stats.hp,
             visualScale: archetype === 'boss' ? plan.boss?.visualScale ?? 3.4 : stats.scale,
             targetTeamId: activeTeams[index % activeTeams.length],
+            targetKind: 'core',
+            targetId: `${activeTeams[index % activeTeams.length]}-core`,
             attackCooldown: index * 0.05,
             thinkCooldown: 0,
             facing: group.direction === 'north'
@@ -1278,6 +1500,40 @@ function direction(from: WorldPoint, to: WorldPoint): WorldPoint {
   const dy = to.y - from.y;
   const length = Math.hypot(dx, dy);
   return length <= 0.0001 ? { x: 0, y: 0 } : { x: dx / length, y: dy / length };
+}
+
+function normalize(point: WorldPoint): WorldPoint {
+  const length = Math.hypot(point.x, point.y);
+  return length <= 0.0001 ? { x: 0, y: 0 } : { x: point.x / length, y: point.y / length };
+}
+
+function monsterNumericId(id: string): number {
+  const value = Number.parseInt(id.slice(id.lastIndexOf('-') + 1), 10);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function monsterAttackRange(archetype: MonsterArchetype): number {
+  return archetype === 'ranged' ? 105 : archetype === 'boss' ? 95 : 48;
+}
+
+function monsterMoveSpeed(archetype: MonsterArchetype): number {
+  return archetype === 'siege' ? 34 : archetype === 'boss' ? 28 : archetype === 'elite' ? 54 : 48;
+}
+
+function monsterAttackDamage(archetype: MonsterArchetype): number {
+  switch (archetype) {
+    case 'melee': return 7;
+    case 'ranged': return 6;
+    case 'siege': return 16;
+    case 'elite': return 14;
+    case 'boss': return 28;
+  }
+}
+
+function buildingMaximumHp(buildingType: BuildingType, level: number): number {
+  const clampedLevel = Math.max(1, Math.floor(level));
+  const baseHp = buildingType === 'tower' ? 120 : buildingType === 'barracks' ? 160 : 220;
+  return baseHp + (clampedLevel - 1) * Math.round(baseHp * 0.55);
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {

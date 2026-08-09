@@ -8,6 +8,11 @@ export interface MonsterTarget {
   readonly eliminated: boolean;
 }
 
+export interface MonsterMovementIntent {
+  readonly mode: 'advance' | 'retreat' | 'hold';
+  readonly lateralWeight: number;
+}
+
 const TARGET_PRIORITY: Readonly<Record<MonsterArchetype, readonly MonsterTargetKind[]>> = {
   melee: ['hero', 'squad', 'tower', 'wall', 'core'],
   ranged: ['hero', 'squad', 'tower', 'wall', 'core'],
@@ -39,5 +44,22 @@ export class MonsterBrain {
       if (closest) return closest;
     }
     return null;
+  }
+
+  public movementIntent(distanceToTarget: number, attackRange: number): MonsterMovementIntent {
+    if (!Number.isFinite(distanceToTarget) || distanceToTarget < 0) {
+      throw new RangeError('distanceToTarget must be finite and non-negative');
+    }
+    if (!Number.isFinite(attackRange) || attackRange <= 0) {
+      throw new RangeError('attackRange must be finite and positive');
+    }
+    if (this.archetype === 'ranged' && distanceToTarget < attackRange * 0.62) {
+      return { mode: 'retreat', lateralWeight: 0 };
+    }
+    if (distanceToTarget <= attackRange) return { mode: 'hold', lateralWeight: 0 };
+    return {
+      mode: 'advance',
+      lateralWeight: this.archetype === 'elite' ? 0.35 : 0,
+    };
   }
 }

@@ -73,6 +73,9 @@ describe('LocalMatchSimulation', () => {
 
     expect(snapshot.players.blue.totalDeposited).toBeGreaterThan(0);
     expect(snapshot.buildings.some((site) => site.teamId === 'blue' && site.level > 0)).toBe(true);
+    const completed = snapshot.buildings.find((site) => site.teamId === 'blue' && site.level > 0);
+    expect(completed?.hp).toBe(completed?.maxHp);
+    expect(completed?.hp).toBeGreaterThan(0);
     for (const building of snapshot.buildings) {
       expect(Number.isFinite(building.materialFundedRatio)).toBe(true);
       expect(Number.isFinite(building.soulFundedRatio)).toBe(true);
@@ -224,6 +227,22 @@ describe('LocalMatchSimulation', () => {
     const duringLock = simulation.getSnapshot().monsters.find((monster) => monster.id === monsterId);
     expect(duringLock?.actionState === 'attack' || duringLock?.actionState === 'quake').toBe(true);
     expect(duringLock?.actionStartedAt).toBe(actionStartedAt);
+  });
+
+  it('lets melee monsters retarget from the core to a nearby active hero', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 1,
+      seed: 8,
+    });
+
+    let target = simulation.getSnapshot().monsters.find((monster) => monster.targetKind === 'hero');
+    for (let index = 0; index < 2400 && target === undefined; index += 1) {
+      simulation.update(0.05);
+      target = simulation.getSnapshot().monsters.find((monster) => monster.targetKind === 'hero');
+    }
+
+    expect(target?.targetId).toMatch(/^(blue|red|amber|violet)$/);
   });
 
   it('holds a surviving monster hurt state for readable hit feedback', () => {

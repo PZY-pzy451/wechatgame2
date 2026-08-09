@@ -224,6 +224,7 @@ export class BattleView {
       } else {
         this.drawBuilding(g, building);
       }
+      this.drawBuildingHealth(g, building);
     }
     for (const teamId of snapshot.teamIds) {
       this.drawPlayer(
@@ -368,6 +369,18 @@ export class BattleView {
       g.fill();
     }
     this.buildFundingPresenter.draw(g, building);
+  }
+
+  private drawBuildingHealth(g: Graphics, building: LocalBuildingSnapshot): void {
+    if (building.level <= 0 || building.maxHp <= 0 || building.hp >= building.maxHp) return;
+    const ratio = Math.max(0, building.hp / building.maxHp);
+    const width = 54;
+    g.fillColor = new Color(24, 24, 27, 210);
+    g.roundRect(building.position.x - width / 2, building.position.y + 48, width, 7, 3);
+    g.fill();
+    g.fillColor = ratio > 0.45 ? UI_COLORS.green : UI_COLORS.red;
+    g.roundRect(building.position.x - width / 2, building.position.y + 48, width * ratio, 7, 3);
+    g.fill();
   }
 
   private drawPlayer(
