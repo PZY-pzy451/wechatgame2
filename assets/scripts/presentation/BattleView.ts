@@ -1,4 +1,5 @@
 import { Color, Graphics, Node } from 'cc';
+import type { SpriteFrame } from 'cc';
 
 import { createFormationAnchors } from '../army/SquadFormation';
 import { MatchPhase } from '../battle/MatchPhase';
@@ -9,23 +10,22 @@ import type {
   LocalMonsterSnapshot,
   LocalPlayerSnapshot,
   TeamId,
-  WorldPoint,
 } from '../simulation/LocalMatchSimulation';
 import { BattleHud } from '../ui/BattleHud';
 import { ResultPanel } from '../ui/ResultPanel';
 import { CocosNodePool, setNodeActive } from './CocosNodePool';
+import {
+  ActorPresenter,
+  type ArtMode,
+  type SpritePoolCounts,
+  type SquadPresentationState,
+} from './art/ActorPresenter';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
 import { createLayer, UI_COLORS } from './UiKit';
 
 export interface BattleViewCallbacks {
   readonly chooseGrowth: (route: GrowthRoute) => void;
   readonly restart: () => void;
-}
-
-interface SquadVisualData {
-  readonly teamId: TeamId;
-  readonly position: WorldPoint;
-  readonly tier: number;
 }
 
 export class BattleView {
@@ -35,8 +35,11 @@ export class BattleView {
   private readonly worldGraphics: Graphics;
   private readonly monsterPool: CocosNodePool<Node>;
   private readonly squadPool: CocosNodePool<Node>;
+  private readonly monsterFallback: LocalMonsterSnapshot[] = [];
+  private readonly squadData: SquadPresentationState[] = [];
+  private readonly squadFallback: SquadPresentationState[] = [];
   private resultPanel: ResultPanel | null = null;
-  private artCatalog: RuntimeArtCatalog | null = null;
+  private actorPresenter: ActorPresenter | null = null;
   private lastEventSerial = 0;
   private pulseSeconds = 0;
 
@@ -64,9 +67,11 @@ export class BattleView {
       this.pulseSeconds = 0;
       this.lastEventSerial = newestSerial;
     }
-    this.drawWorld(snapshot);
-    this.renderMonsters(snapshot.monsters);
-    this.renderSquads(snapshot);
+    const squads = this.buildSquadPresentation(snapshot);
+    const presentation = this.actorPresenter?.render(snapshot, squads);
+    this.drawWorld(snapshot, presentation?.heroTeamIds);
+    this.renderMonsters(snapshot.monsters, presentation?.monsterIds);
+    this.renderSquads(squads, presentation?.squadIds);
     this.hud.render(snapshot);
     if (snapshot.winnerId !== null && this.resultPanel === null) {
       this.resultPanel = new ResultPanel(this.root, snapshot, this.callbacks.restart);
@@ -80,19 +85,29 @@ export class BattleView {
     };
   }
 
-  public setArtCatalog(catalog: RuntimeArtCatalog): void {
-    this.artCatalog = catalog;
+  public get spritePoolCounts(): SpritePoolCounts {
+    return this.actorPresenter?.poolCounts ?? { hero: 0, monster: 0, squad: 0 };
+  }
+
+  public get artMode(): ArtMode {
+    return this.actorPresenter?.mode ?? 'graybox';
+  }
+
+  public setArtCatalog(catalog: RuntimeArtCatalog<SpriteFrame>): void {
+    this.actorPresenter?.destroy();
+    this.actorPresenter = new ActorPresenter(this.world, catalog);
   }
 
   public destroy(): void {
     this.monsterPool.destroy();
     this.squadPool.destroy();
+    this.actorPresenter?.destroy();
     this.hud.destroy();
     this.resultPanel?.destroy();
     this.root.destroy();
   }
 
-  private drawWorld(snapshot: LocalMatchSnapshot): void {
+  private drawWorld(snapshot: LocalMatchSnapshot, spriteHeroTeamIds?: ReadonlySet<TeamId>): void {
     const g = this.worldGraphics;
     g.clear();
     g.fillColor = new Color(19, 34, 30, 255);
@@ -150,7 +165,13 @@ export class BattleView {
     }
     for (const building of snapshot.buildings) this.drawBuilding(g, building);
     for (const teamId of snapshot.teamIds) {
-      this.drawPlayer(g, snapshot.players[teamId], teamColor(teamId), teamAccent(teamId));
+      this.drawPlayer(
+        g,
+        snapshot.players[teamId],
+        teamColor(teamId),
+        teamAccent(teamId),
+        spriteHeroTeamIds?.has(teamId) ?? false,
+      );
     }
 
     const blue = snapshot.players.blue;
@@ -273,36 +294,44 @@ export class BattleView {
     }
   }
 
-  private drawPlayer(g: Graphics, player: LocalPlayerSnapshot, color: Color, accent: Color): void {
+  private drawPlayer(
+    g: Graphics,
+    player: LocalPlayerSnapshot,
+    color: Color,
+    accent: Color,
+    spritePresented: boolean,
+  ): void {
     if (player.eliminated || player.respawnRemaining > 0) return;
     const scale = player.growth.heroScale;
     const x = player.position.x;
     const y = player.position.y;
     const bodyWidth = 30 * scale;
     const bodyHeight = 38 * scale;
-    g.fillColor = new Color(16, 24, 31, 255);
-    g.roundRect(x - bodyWidth / 2 - 3, y - bodyHeight / 2 - 3, bodyWidth + 6, bodyHeight + 6, 12);
-    g.fill();
-    g.fillColor = color;
-    g.roundRect(x - bodyWidth / 2, y - bodyHeight / 2, bodyWidth, bodyHeight, 10);
-    g.fill();
-    g.fillColor = new Color(247, 206, 159, 255);
-    g.circle(x, y + bodyHeight * 0.55, 13 * scale);
-    g.fill();
-    g.fillColor = accent;
-    g.moveTo(x - 13 * scale, y + bodyHeight * 0.63);
-    g.lineTo(x, y + bodyHeight * 0.98);
-    g.lineTo(x + 13 * scale, y + bodyHeight * 0.63);
-    g.close();
-    g.fill();
-
-    const weaponLength = 25 + player.growth.weaponTier * 9;
-    g.strokeColor = accent;
-    g.lineWidth = 5 + player.growth.weaponTier;
     const directionSign = player.homePosition.x < 0 ? 1 : -1;
-    g.moveTo(x + directionSign * bodyWidth * 0.35, y + 4);
-    g.lineTo(x + directionSign * weaponLength, y + 18);
-    g.stroke();
+    if (!spritePresented) {
+      g.fillColor = new Color(16, 24, 31, 255);
+      g.roundRect(x - bodyWidth / 2 - 3, y - bodyHeight / 2 - 3, bodyWidth + 6, bodyHeight + 6, 12);
+      g.fill();
+      g.fillColor = color;
+      g.roundRect(x - bodyWidth / 2, y - bodyHeight / 2, bodyWidth, bodyHeight, 10);
+      g.fill();
+      g.fillColor = new Color(247, 206, 159, 255);
+      g.circle(x, y + bodyHeight * 0.55, 13 * scale);
+      g.fill();
+      g.fillColor = accent;
+      g.moveTo(x - 13 * scale, y + bodyHeight * 0.63);
+      g.lineTo(x, y + bodyHeight * 0.98);
+      g.lineTo(x + 13 * scale, y + bodyHeight * 0.63);
+      g.close();
+      g.fill();
+
+      const weaponLength = 25 + player.growth.weaponTier * 9;
+      g.strokeColor = accent;
+      g.lineWidth = 5 + player.growth.weaponTier;
+      g.moveTo(x + directionSign * bodyWidth * 0.35, y + 4);
+      g.lineTo(x + directionSign * weaponLength, y + 18);
+      g.stroke();
+    }
 
     const carriedRatio = (player.carried.material + player.carried.soul) / player.carried.capacity;
     if (carriedRatio > 0.02) {
@@ -320,8 +349,15 @@ export class BattleView {
     g.fill();
   }
 
-  private renderMonsters(monsters: readonly LocalMonsterSnapshot[]): void {
-    this.monsterPool.sync(monsters, (node, monster) => {
+  private renderMonsters(
+    monsters: readonly LocalMonsterSnapshot[],
+    spriteMonsterIds?: ReadonlySet<string>,
+  ): void {
+    this.monsterFallback.length = 0;
+    for (const monster of monsters) {
+      if (!(spriteMonsterIds?.has(monster.id) ?? false)) this.monsterFallback.push(monster);
+    }
+    this.monsterPool.sync(this.monsterFallback, (node, monster) => {
       node.setPosition(monster.position.x, monster.position.y);
       const g = node.getComponent(Graphics) as Graphics;
       g.clear();
@@ -371,24 +407,41 @@ export class BattleView {
     });
   }
 
-  private renderSquads(snapshot: LocalMatchSnapshot): void {
-    const data: SquadVisualData[] = [];
+  private buildSquadPresentation(snapshot: LocalMatchSnapshot): readonly SquadPresentationState[] {
+    this.squadData.length = 0;
     for (const teamId of snapshot.teamIds) {
       const player = snapshot.players[teamId];
       if (player.eliminated || player.respawnRemaining > 0) continue;
       const anchors = createFormationAnchors(player.armyVisualCount, 24);
-      for (const anchor of anchors) {
-        data.push({
+      for (let index = 0; index < anchors.length; index += 1) {
+        const anchor = anchors[index];
+        this.squadData.push({
+          id: `${teamId}-squad-${index}`,
           teamId,
           position: {
             x: player.position.x + anchor.x * 0.6,
             y: player.position.y + anchor.y * (player.homePosition.y < 0 ? 0.58 : -0.58),
           },
           tier: player.growth.levels.army,
+          visualMemberCount: player.armyVisualCount,
+          facing: player.facing,
+          actionState: player.actionState,
+          actionStartedAt: player.actionStartedAt,
         });
       }
     }
-    this.squadPool.sync(data, (node, member) => {
+    return this.squadData;
+  }
+
+  private renderSquads(
+    squads: readonly SquadPresentationState[],
+    spriteSquadIds?: ReadonlySet<string>,
+  ): void {
+    this.squadFallback.length = 0;
+    for (const member of squads) {
+      if (!(spriteSquadIds?.has(member.id) ?? false)) this.squadFallback.push(member);
+    }
+    this.squadPool.sync(this.squadFallback, (node, member) => {
       node.setPosition(member.position.x, member.position.y);
       const g = node.getComponent(Graphics) as Graphics;
       g.clear();

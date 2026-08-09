@@ -11,6 +11,7 @@ import {
   UITransform,
   view,
 } from 'cc';
+import type { SpriteFrame } from 'cc';
 
 import type { GrowthRoute } from '../domain/GrowthRules';
 import {
@@ -20,6 +21,7 @@ import {
   type WorldPoint,
 } from '../simulation/LocalMatchSimulation';
 import { BattleView } from './BattleView';
+import type { ArtMode, SpritePoolCounts } from './art/ActorPresenter';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
 import { loadArtBundle } from './art/ArtBundleLoader';
 
@@ -28,6 +30,8 @@ const { ccclass } = _decorator;
 interface QaBridge {
   readonly snapshot: LocalMatchSnapshot;
   readonly pooledNodes: { readonly monster: number; readonly squad: number };
+  readonly spritePools: SpritePoolCounts;
+  readonly artMode: ArtMode;
   readonly artError: string | null;
 }
 
@@ -36,7 +40,7 @@ export class Boot extends Component {
   private simulation!: LocalMatchSimulation;
   private battleView!: BattleView;
   private readonly pressedKeys = new Set<KeyCode>();
-  private artCatalog: RuntimeArtCatalog | null = null;
+  private artCatalog: RuntimeArtCatalog<SpriteFrame> | null = null;
   private artError: string | null = null;
   private destroyed = false;
   private touchJoystickActive = false;
@@ -65,6 +69,8 @@ export class Boot extends Component {
     (globalThis as typeof globalThis & { __SHANHAI_QA__?: QaBridge }).__SHANHAI_QA__ = {
       snapshot,
       pooledNodes: this.battleView.pooledNodeCounts,
+      spritePools: this.battleView.spritePoolCounts,
+      artMode: this.battleView.artMode,
       artError: this.artError,
     };
   }

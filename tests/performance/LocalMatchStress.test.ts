@@ -3,6 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { describe, expect, it } from 'vitest';
 
 import { MatchPhase } from '../../assets/scripts/battle/MatchPhase';
+import { PRESENTATION_POOL_BUDGETS } from '../../assets/scripts/presentation/art/ActorAssetMapping';
 import { LocalMatchSimulation } from '../../assets/scripts/simulation/LocalMatchSimulation';
 
 describe('15-minute automated local match', () => {
@@ -14,6 +15,7 @@ describe('15-minute automated local match', () => {
     const checkpoints = new Set([60, 300, 600, 900]);
     const samples: Array<Record<string, unknown>> = [];
     let maximumMonsters = 0;
+    let maximumSquadSprites = 0;
     let highestThreatLevel = 1;
     const started = performance.now();
 
@@ -21,6 +23,10 @@ describe('15-minute automated local match', () => {
       simulation.update(0.1);
       const snapshot = simulation.getSnapshot();
       maximumMonsters = Math.max(maximumMonsters, snapshot.monsters.length);
+      maximumSquadSprites = Math.max(
+        maximumSquadSprites,
+        snapshot.teamIds.reduce((total, teamId) => total + snapshot.players[teamId].armyVisualCount, 0),
+      );
       highestThreatLevel = Math.max(highestThreatLevel, snapshot.match.threatLevel);
       const scheduledSeconds = scheduledTenths / 10;
       if (checkpoints.has(scheduledSeconds)) {
@@ -55,7 +61,8 @@ describe('15-minute automated local match', () => {
     expect(finalSnapshot.winnerId).not.toBeNull();
     expect(Object.values(finalSnapshot.players).filter((player) => !player.eliminated)).toHaveLength(1);
     expect(finalSnapshot.events.length).toBeLessThanOrEqual(100);
-    expect(maximumMonsters).toBeLessThanOrEqual(64);
+    expect(maximumMonsters).toBeLessThanOrEqual(PRESENTATION_POOL_BUDGETS.monster);
+    expect(maximumSquadSprites).toBeLessThanOrEqual(PRESENTATION_POOL_BUDGETS.squad);
     expect(highestThreatLevel).toBe(7);
     expect(JSON.stringify(simulation.getSnapshot())).toBe(stableState);
 
@@ -68,10 +75,16 @@ describe('15-minute automated local match', () => {
       seed: 20260809,
     });
     let maximumMonsters = 0;
+    let maximumSquadSprites = 0;
 
     for (let scheduledTenths = 1; scheduledTenths <= 9000; scheduledTenths += 1) {
       simulation.update(0.1);
-      maximumMonsters = Math.max(maximumMonsters, simulation.getSnapshot().monsters.length);
+      const current = simulation.getSnapshot();
+      maximumMonsters = Math.max(maximumMonsters, current.monsters.length);
+      maximumSquadSprites = Math.max(
+        maximumSquadSprites,
+        current.teamIds.reduce((total, teamId) => total + current.players[teamId].armyVisualCount, 0),
+      );
     }
 
     const snapshot = simulation.getSnapshot();
@@ -80,7 +93,8 @@ describe('15-minute automated local match', () => {
     expect(snapshot.match.threatLevel).toBe(7);
     expect(snapshot.survivingCoreIds).toEqual([snapshot.winnerId]);
     expect(snapshot.events.length).toBeLessThanOrEqual(100);
-    expect(maximumMonsters).toBeLessThanOrEqual(80);
+    expect(maximumMonsters).toBeLessThanOrEqual(PRESENTATION_POOL_BUDGETS.monster);
+    expect(maximumSquadSprites).toBeLessThanOrEqual(PRESENTATION_POOL_BUDGETS.squad);
 
     console.info(JSON.stringify({
       mode: 'four-side',

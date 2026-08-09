@@ -1,4 +1,4 @@
-import { Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { Color, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 
 import type { ActorAction, Facing } from '../../domain/PresentationState';
 import type { WorldPoint } from '../../simulation/LocalMatchSimulation';
@@ -14,6 +14,7 @@ export interface PooledSpriteActorState {
   readonly height: number;
   readonly scale: number;
   readonly flipX?: boolean;
+  readonly tint?: Color;
 }
 
 export class PooledSpriteActor {
@@ -43,6 +44,7 @@ export class PooledSpriteActor {
     if (frame === null) return this.hide();
 
     this.sprite.spriteFrame = frame;
+    this.sprite.color = state.tint ?? Color.WHITE;
     this.transform.setAnchorPoint(actor.anchor.x, actor.anchor.y);
     this.transform.setContentSize(state.width, state.height);
     this.node.setPosition(state.position.x, state.position.y);
