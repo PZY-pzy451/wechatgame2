@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "actors": [
+    {
+      "assetId": "HERO-BLUE",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_blue_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "SQUAD-001",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_001_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "SQUAD-002",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_002_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "SQUAD-003",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_003_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "SQUAD-004",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_004_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "MON-MELEE-001",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_melee_001_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "MON-MELEE-002",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_melee_002_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "MON-MELEE-003",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_melee_003_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "MON-RANGED-001",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_ranged_001_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "MON-SIEGE-001",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_siege_001_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "MON-ELITE-001",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_elite_001_idle_down_00"] }
+      ]
+    },
+    {
+      "assetId": "MON-BOSS-001",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_boss_001_idle_down_00"] }
+      ]
+    }
+  ]
+}

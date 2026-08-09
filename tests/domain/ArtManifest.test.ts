@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  validateRuntimeArtManifest,
+  type RuntimeArtManifest,
+  type SpriteAnimationDefinition,
+} from '../../assets/scripts/presentation/art/ArtManifest';
+import { RuntimeArtCatalog } from '../../assets/scripts/presentation/art/RuntimeArtCatalog';
+import productionManifest from '../../assets/art/runtime/manifests/art-manifest.json';
+
+const moveDown: SpriteAnimationDefinition = {
+  action: 'move',
+  facing: 'down',
+  fps: 10,
+  loop: true,
+  frames: ['hero_blue_move_down_00', 'hero_blue_move_down_01'],
+};
+
+function validManifest(): RuntimeArtManifest {
+  return {
+    version: 1,
+    actors: [
+      {
+        assetId: 'HERO-BLUE',
+        anchor: { x: 0.5, y: 0 },
+        animations: [moveDown],
+      },
+    ],
+  };
+}
+
+describe('runtime art manifest', () => {
+  it('rejects duplicate actors and duplicate action-facing pairs', () => {
+    const actor = validManifest().actors[0];
+    const errors = validateRuntimeArtManifest({
+      version: 1,
+      actors: [
+        { ...actor, animations: [moveDown, { ...moveDown }] },
+        { ...actor },
+      ],
+    });
+
+    expect(errors).toContain('duplicate actor id: HERO-BLUE');
+    expect(errors).toContain('duplicate animation: HERO-BLUE/move/down');
+  });
+
+  it('rejects empty frames, invalid fps, invalid anchors, and unsupported versions', () => {
+    const errors = validateRuntimeArtManifest({
+      version: 2,
+      actors: [
+        {
+          assetId: 'MON-MELEE-001',
+          anchor: { x: -0.1, y: 1.1 },
+          animations: [
+            { action: 'idle', facing: 'left', fps: 0, loop: true, frames: [] },
+            { action: 'hurt', facing: 'right', fps: 31, loop: false, frames: ['hurt_00'] },
+          ],
+        },
+      ],
+    } as unknown as RuntimeArtManifest);
+
+    expect(errors).toEqual(expect.arrayContaining([
+      'unsupported manifest version: 2',
+      'invalid anchor: MON-MELEE-001',
+      'invalid fps: MON-MELEE-001/idle/left',
+      'empty frames: MON-MELEE-001/idle/left',
+      'invalid fps: MON-MELEE-001/hurt/right',
+    ]));
+  });
+
+  it('retrieves a stable animation and returns null for missing entries', () => {
+    const catalog = RuntimeArtCatalog.from(validManifest());
+
+    expect(catalog.getAnimation('HERO-BLUE', 'move', 'down')).toEqual(moveDown);
+    expect(catalog.getAnimation('HERO-BLUE', 'attack', 'down')).toBeNull();
+    expect(catalog.getAnimation('MON-BOSS-001', 'move', 'down')).toBeNull();
+  });
+
+  it('seeds the complete first production actor batch', () => {
+    const manifest = productionManifest as RuntimeArtManifest;
+    expect(validateRuntimeArtManifest(manifest)).toEqual([]);
+    expect(manifest.actors.map((actor) => actor.assetId).sort()).toEqual([
+      'HERO-BLUE',
+      'MON-BOSS-001',
+      'MON-ELITE-001',
+      'MON-MELEE-001',
+      'MON-MELEE-002',
+      'MON-MELEE-003',
+      'MON-RANGED-001',
+      'MON-SIEGE-001',
+      'SQUAD-001',
+      'SQUAD-002',
+      'SQUAD-003',
+      'SQUAD-004',
+    ]);
+  });
+});
