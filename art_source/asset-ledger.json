@@ -2,82 +2,122 @@
   {
     "id": "AD-001",
     "package": "A",
-    "prompt": "four original frontier guardian heroes standing on one scale line, blue-gold cloud warden, red-orange horned raider, amber-black mountain sentinel, violet-silver moon ranger, identical chibi proportions, clearly different silhouettes",
-    "status": "planned",
+    "prompt": "AD-001 four original frontier guardian hero families in front, back, left and right turnaround views on one scale line: blue-gold cloud-wing warden, red-orange broken-horn raider, amber-black square mountain sentinel and violet-silver crescent-ring ranger; identical 2.5-to-3-head chibi proportions, bold dark-brown outlines, large matte color blocks, clean silhouettes, no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-001/source/AD-001_source_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "P0 style-anchor candidate; original generated artwork; pending explicit human approval"
+    ]
   },
   {
     "id": "AD-002",
     "package": "A",
-    "prompt": "gameplay scale lineup from tiny squad soldier to hero, tower, core shrine, siege beast and colossal final boss, readable relative footprint",
-    "status": "planned",
+    "prompt": "AD-002 coherent gameplay-scale lineup from tiny basic soldier to guardian hero, arrow tower, boundary core shrine, slab-bearing siege beast and colossal boundary-devouring boss; consistent three-quarter top-down camera, unmistakable footprint escalation, full uncropped silhouettes, no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-002/source/AD-002_source_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "P0 scale-anchor candidate; original generated artwork; pending explicit human approval"
+    ]
   },
   {
     "id": "AD-003",
     "package": "A",
-    "prompt": "four original faction identity kits using cloud-wing, broken-horn flame, square mountain shield and crescent ring motifs, no real religious or national symbols",
-    "status": "planned",
+    "prompt": "AD-003 four original faction identity kits, each with crest, banner silhouette, world marker and color swatches: cloud-wing blue-gold, broken-horn flame red-orange, square mountain shield amber-black and crescent ring violet-silver; identity must survive grayscale through shape redundancy; no real religious or national symbols; no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-003/source/AD-003_source_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "P0 faction-identity candidate; original generated artwork; pending explicit human approval"
+    ]
   },
   {
     "id": "AD-004",
     "package": "A",
-    "prompt": "early middle late progression lineup, dramatic silhouette and size growth, simple cloth and wood to armored formation and luminous fortified shrine, no text",
-    "status": "planned",
+    "prompt": "AD-004 early-middle-late progression board built around player psychology: a lonely patched-cloth hero, dim core and fragile ruined camp under a distant purple threat; then visible scaffolding, half walls, resource cart, growing squad and closer mixed wave; finally a much larger armored hero, layered luminous fortress, deep bannered army and colossal boss pressure; material progression cloth and raw wood to joined timber and cut stone to masonry, metal and gold core; no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-004/source/AD-004_source_v001.png",
+      "art_source/generated/AD-004/source/AD-004_source_v002.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "v001 retained as generation history",
+      "v002 selected candidate after feedback: stronger weak start, explicit looming threat, visible construction, escalating wave pressure and larger earned-power span",
+      "Pending explicit human approval"
+    ]
   },
   {
     "id": "AD-005",
     "package": "A",
-    "prompt": "stylized mobile game material swatches and samples, chunky wood grain, faceted stone, matte bronze, woven cloth, glowing spirit crystal, dark beast horn",
-    "status": "planned",
+    "prompt": "AD-005 five icon-free resource-to-construction chains: raw logs to beams and gate; loose rocks to blocks and city wall; dim spirit shards to refined vessel and protected core; food bundles to supply crates and fuller barracks squad; beast horn and purple fragments to ward totem, elite weapon and anti-wave shrine; include pickup spark, automatic deposit arc, hammer pulse, scaffold completion and restrained gold reward flare plus grass, earth, timber, stone, blue tile, gold metal, spirit and corruption swatches; no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-005/source/AD-005_source_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "P0 material-language and resource-purpose candidate; original generated artwork; pending explicit human approval"
+    ]
   },
   {
     "id": "AD-006",
     "package": "A",
-    "prompt": "black silhouette lineup of three small beasts, ranged spirit beast, armored elite, siege beast and enormous horned boss, each readable without color",
-    "status": "planned",
+    "prompt": "AD-006 exactly eight original monster families shown as matching black-silhouette and restrained-color rows: gnawling swarm, wedge-shaped digging mole-drake, shell ram, tall antler caster, stone-bellied crusher, crescent-wing talisman moth, slab-bearing siege yak and colossal broken-ring boss with weak-point core; bottom shows four waves escalating from scattered scouts around a weak camp to multi-role pressure against construction and a boss attacking a luminous fortress; identities readable at 64-pixel height and without color; no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-006/source/AD-006_source_v001.png",
+      "art_source/generated/AD-006/source/AD-006_source_v002.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "v001 retained as seven-family generation history",
+      "v002 selected candidate because it closes the required eight-family inventory with a silhouette-distinct burrower",
+      "Pending explicit human approval"
+    ]
   },
   {
     "id": "AD-007",
     "package": "A",
-    "prompt": "cohesive dark-navy and warm-gold mobile game UI kit, rounded heavy outlines, parchment cream cards, red threat state, purple spirit accent, no text",
-    "status": "planned",
+    "prompt": "AD-007 focused four-zone icon-only mobile UI kit: three threat rings escalating from calm crescent to urgent cracked ring to horned boss warning; resource pickup to automatic deposit chest to hammer pulse to completed tower; weak-to-strong previews for hero, fortress and army; core buttons, shield health and timber-blue-gold construction bar; grayscale redundancy strip; dark navy, parchment cream and warm gold with red-orange danger and broken-ring purple; no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-007/source/AD-007_source_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "P0 UI attention-hierarchy candidate; simplified from eight crowded zones to four after two generation timeouts; pending explicit human approval"
+    ]
   },
   {
     "id": "AD-008",
     "package": "A",
-    "prompt": "complete top-down battlefield mockup, four corner bases, crossing dirt roads, central golden boundary core, chibi armies and purple monster wave, clean HUD safe zones, no text",
-    "status": "planned",
+    "prompt": "AD-008 paired battlefield target mockups. Duel image: fragile blue and red camps, contested central spirit grove, automatic resource pickup-return-deposit trail, visible scaffold construction and three-lane purple wave pressure. Four-player image: dominant three-tier blue-gold fortress with walls, flags, bright core, construction zone and bannered army; three silhouette-distinct rival cities; central shrine contest; automatic resource arcs; three monster lanes and a colossal broken-ring boss taller than all towers; sparse icon-only HUD safe zones; no text",
+    "status": "generated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/AD-008/source/AD-008_source_v001_duel.png",
+      "art_source/generated/AD-008/source/AD-008_source_v002_four-player.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Both duel and four-player target images are required by the mother list and form one early-to-late visual pair",
+      "Original generated artwork; pending explicit human approval"
+    ]
   },
   {
     "id": "BGM-ASSAULT-001",
