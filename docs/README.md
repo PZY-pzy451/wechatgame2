@@ -2,6 +2,7 @@
 
 - `00_product_brief.md`–`11_content_and_balance.md`：原始产品与技术规格。
 - `requirements/001-mvp-development-brief.md`：本轮 MVP 的实施基线与跨技能审计结论。
+- `requirements/002-art-asset-production-list-and-prompts.md`：当前 MVP 的完整美术素材清单、提示词和生产/替换契约。
 - `progress.md`：当前工作快照。
 - `memory/`：按日期记录决定、尝试、风险和下一步。
 - `performance-checklist.md`：自动压力测试、对象池与真机性能门槛。
