@@ -25,6 +25,10 @@ import {
   type SquadPresentationState,
 } from './art/ActorPresenter';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
+import {
+  StaticWorldPresenter,
+  type StaticWorldPresentationResult,
+} from './art/StaticWorldPresenter';
 import { CarryPresenter } from './resource/CarryPresenter';
 import { BuildFundingPresenter } from './resource/BuildFundingPresenter';
 import { ResourceTokenPresenter } from './resource/ResourceTokenPresenter';
@@ -42,6 +46,8 @@ export class BattleView {
   public readonly root: Node;
   public readonly hud: BattleHud;
   private readonly world: Node;
+  private readonly staticGroundLayer: Node;
+  private readonly staticArtLayer: Node;
   private readonly worldGraphics: Graphics;
   private readonly monsterPool: CocosNodePool<Node>;
   private readonly squadPool: CocosNodePool<Node>;
@@ -56,6 +62,7 @@ export class BattleView {
   private readonly accessibility: AccessibilitySettings;
   private resultPanel: ResultPanel | null = null;
   private actorPresenter: ActorPresenter | null = null;
+  private staticWorldPresenter: StaticWorldPresenter | null = null;
   private lastEventSerial = 0;
   private pulseSeconds = 0;
   private presentationNow = 0;
@@ -64,7 +71,10 @@ export class BattleView {
     this.accessibility = createAccessibilitySettings(callbacks.accessibility);
     this.root = createLayer(parent, 'BattleView');
     this.world = createLayer(this.root, 'World');
-    this.worldGraphics = this.world.addComponent(Graphics);
+    this.staticGroundLayer = createLayer(this.world, 'StaticGround');
+    const worldGraphicsLayer = createLayer(this.world, 'WorldGraphics');
+    this.worldGraphics = worldGraphicsLayer.addComponent(Graphics);
+    this.staticArtLayer = createLayer(this.world, 'StaticArt');
     this.resourceTokenPresenter = new ResourceTokenPresenter(this.world);
     this.monsterPool = new CocosNodePool(
       () => this.createPooledGraphicsNode('MonsterVisual'),
@@ -91,8 +101,9 @@ export class BattleView {
       this.lastEventSerial = newestSerial;
     }
     const squads = this.buildSquadPresentation(snapshot);
+    const staticPresentation = this.staticWorldPresenter?.render(snapshot);
     const presentation = this.actorPresenter?.render(snapshot, squads);
-    this.drawWorld(snapshot, presentation?.heroTeamIds);
+    this.drawWorld(snapshot, presentation?.heroTeamIds, staticPresentation);
     this.renderMonsters(snapshot.monsters, presentation?.monsterIds);
     this.renderSquads(squads, presentation?.squadIds);
     const visualCues = this.visualEventBridge.consume(snapshot, this.presentationNow);
@@ -112,12 +123,14 @@ export class BattleView {
     readonly squad: number;
     readonly resourceToken: number;
     readonly visualCue: number;
+    readonly staticSprite: number;
   } {
     return {
       monster: this.monsterPool.createdCount,
       squad: this.squadPool.createdCount,
       resourceToken: this.resourceTokenPresenter.createdCount,
       visualCue: this.visualEventBridge.activeCueCount,
+      staticSprite: this.staticWorldPresenter?.createdCount ?? 0,
     };
   }
 
@@ -126,11 +139,20 @@ export class BattleView {
   }
 
   public get artMode(): ArtMode {
-    return this.actorPresenter?.mode ?? 'graybox';
+    const actorMode = this.actorPresenter?.mode ?? 'graybox';
+    if (actorMode === 'full') return 'full';
+    if (actorMode === 'partial' || this.staticWorldPresenter !== null) return 'partial';
+    return 'graybox';
   }
 
   public setArtCatalog(catalog: RuntimeArtCatalog<SpriteFrame>): void {
     this.actorPresenter?.destroy();
+    this.staticWorldPresenter?.destroy();
+    this.staticWorldPresenter = new StaticWorldPresenter(
+      this.staticGroundLayer,
+      this.staticArtLayer,
+      catalog,
+    );
     this.actorPresenter = new ActorPresenter(this.world, catalog);
   }
 
@@ -138,6 +160,7 @@ export class BattleView {
     this.monsterPool.destroy();
     this.squadPool.destroy();
     this.actorPresenter?.destroy();
+    this.staticWorldPresenter?.destroy();
     this.resourceTokenPresenter.destroy();
     this.visualEventBridge.clear();
     this.hud.destroy();
@@ -145,20 +168,26 @@ export class BattleView {
     this.root.destroy();
   }
 
-  private drawWorld(snapshot: LocalMatchSnapshot, spriteHeroTeamIds?: ReadonlySet<TeamId>): void {
+  private drawWorld(
+    snapshot: LocalMatchSnapshot,
+    spriteHeroTeamIds?: ReadonlySet<TeamId>,
+    staticPresentation?: StaticWorldPresentationResult,
+  ): void {
     const g = this.worldGraphics;
     g.clear();
-    g.fillColor = new Color(19, 34, 30, 255);
-    g.rect(-640, -360, 1280, 720);
-    g.fill();
+    if (!(staticPresentation?.groundPresented ?? false)) {
+      g.fillColor = new Color(19, 34, 30, 255);
+      g.rect(-640, -360, 1280, 720);
+      g.fill();
 
-    g.fillColor = new Color(71, 111, 66, 255);
-    g.roundRect(-606, -278, 1212, 528, 34);
-    g.fill();
-    g.lineWidth = 6;
-    g.strokeColor = new Color(39, 71, 49, 255);
-    g.roundRect(-606, -278, 1212, 528, 34);
-    g.stroke();
+      g.fillColor = new Color(71, 111, 66, 255);
+      g.roundRect(-606, -278, 1212, 528, 34);
+      g.fill();
+      g.lineWidth = 6;
+      g.strokeColor = new Color(39, 71, 49, 255);
+      g.roundRect(-606, -278, 1212, 528, 34);
+      g.stroke();
+    }
 
     g.strokeColor = new Color(169, 133, 70, 125);
     g.lineWidth = 54;
@@ -173,19 +202,29 @@ export class BattleView {
       g.stroke();
     }
 
-    this.drawCenterObjective(g, snapshot);
+    if (!(staticPresentation?.centerPresented ?? false)) this.drawCenterObjective(g, snapshot);
     for (const teamId of snapshot.teamIds) {
       this.drawTerritory(g, snapshot.players[teamId], teamColor(teamId));
     }
 
     for (const resource of snapshot.resources) {
-      this.resourceNodePresenter.draw(g, resource);
+      if (!(staticPresentation?.resourceIds.has(resource.id) ?? false)) {
+        this.resourceNodePresenter.draw(g, resource);
+      }
     }
 
     for (const teamId of snapshot.teamIds) {
-      this.drawCore(g, snapshot.players[teamId], teamColor(teamId), teamAccent(teamId));
+      if (!(staticPresentation?.coreTeamIds.has(teamId) ?? false)) {
+        this.drawCore(g, snapshot.players[teamId], teamColor(teamId), teamAccent(teamId));
+      }
     }
-    for (const building of snapshot.buildings) this.drawBuilding(g, building);
+    for (const building of snapshot.buildings) {
+      if (staticPresentation?.buildingIds.has(building.id) ?? false) {
+        this.buildFundingPresenter.draw(g, building);
+      } else {
+        this.drawBuilding(g, building);
+      }
+    }
     for (const teamId of snapshot.teamIds) {
       this.drawPlayer(
         g,

@@ -205,231 +205,1065 @@
     "id": "BLD-BARRACKS-001",
     "package": "E",
     "prompt": "three-tier barracks progression, compact training tent, fortified stone-wood hall, large command barracks with banners and muster yard",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-BARRACKS-001/source/BLD-BARRACKS-001_source_v001_progression-board.png",
+      "art_source/approved/BLD-BARRACKS-001/BLD-BARRACKS-001_approved_v001_progression-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_barracks_001.png",
+      "assets/art/runtime/buildings/bld_barracks_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_barracks_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_barracks_001_frame_002.png",
+      "assets/art/runtime/buildings/bld_barracks_001_frame_003.png",
+      "assets/art/runtime/buildings/bld_barracks_001_frame_004.png",
+      "assets/art/runtime/buildings/bld_barracks_001_frame_005.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_barracks_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_barracks_001_frame_000.png": {
+        "width": 444,
+        "height": 324,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_barracks_001_frame_001.png": {
+        "width": 528,
+        "height": 436,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_barracks_001_frame_002.png": {
+        "width": 465,
+        "height": 504,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_barracks_001_frame_003.png": {
+        "width": 444,
+        "height": 513,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_barracks_001_frame_004.png": {
+        "width": 528,
+        "height": 515,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_barracks_001_frame_005.png": {
+        "width": 408,
+        "height": 518,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-BUILD-001",
     "package": "E",
     "prompt": "three construction stages, chunky scaffolding and rising stone structure, clear silhouette growth",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-BUILD-001/source/BLD-BUILD-001_source_v001.png",
+      "art_source/approved/BLD-BUILD-001/BLD-BUILD-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_build_001.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_build_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-CORE-001",
     "package": "E",
     "prompt": "original boundary core shrine progression, small wood-and-stone sanctuary, reinforced two-level boundary hall, monumental layered divine city core with flags and glowing diamond, no real religious icon",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-CORE-001/source/BLD-CORE-001_source_v001.png",
+      "art_source/approved/BLD-CORE-001/BLD-CORE-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_core_001.png",
+      "assets/art/runtime/buildings/bld_core_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_core_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_core_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_core_001.png": {
+        "width": 1774,
+        "height": 887,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_core_001_frame_000.png": {
+        "width": 582,
+        "height": 418,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_core_001_frame_001.png": {
+        "width": 608,
+        "height": 614,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_core_001_frame_002.png": {
+        "width": 587,
+        "height": 705,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-DAMAGE-001",
     "package": "E",
     "prompt": "stylized cracks, broken banner and small smoke puffs as transparent damage overlays",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-DAMAGE-001/source/BLD-DAMAGE-001_source_v001.png",
+      "art_source/approved/BLD-DAMAGE-001/BLD-DAMAGE-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_damage_001.png",
+      "assets/art/runtime/buildings/bld_damage_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_damage_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_damage_001_frame_002.png",
+      "assets/art/runtime/buildings/bld_damage_001_frame_003.png",
+      "assets/art/runtime/buildings/bld_damage_001_frame_004.png",
+      "assets/art/runtime/buildings/bld_damage_001_frame_005.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_damage_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_damage_001_frame_000.png": {
+        "width": 411,
+        "height": 369,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_damage_001_frame_001.png": {
+        "width": 427,
+        "height": 367,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_damage_001_frame_002.png": {
+        "width": 416,
+        "height": 407,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_damage_001_frame_003.png": {
+        "width": 326,
+        "height": 359,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_damage_001_frame_004.png": {
+        "width": 310,
+        "height": 316,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_damage_001_frame_005.png": {
+        "width": 391,
+        "height": 414,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-FUND-001",
     "package": "E",
     "prompt": "growing piles of timber, stone and purple spirit crystals on a foundation, three progress states",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-FUND-001/source/BLD-FUND-001_source_v001.png",
+      "art_source/approved/BLD-FUND-001/BLD-FUND-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_fund_001.png",
+      "assets/art/runtime/buildings/bld_fund_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_fund_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_fund_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_fund_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_fund_001_frame_000.png": {
+        "width": 523,
+        "height": 431,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_fund_001_frame_001.png": {
+        "width": 528,
+        "height": 476,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_fund_001_frame_002.png": {
+        "width": 513,
+        "height": 546,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-MARKER-001",
     "package": "E",
     "prompt": "three-tier territory marker, carved wood stake, heavy faceted stone stele, luminous boundary gate stele with floating ring, abstract symbols only",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-MARKER-001/source/BLD-MARKER-001_source_v001.png",
+      "art_source/approved/BLD-MARKER-001/BLD-MARKER-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_marker_001.png",
+      "assets/art/runtime/buildings/bld_marker_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_marker_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_marker_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_marker_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_marker_001_frame_000.png": {
+        "width": 468,
+        "height": 363,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_marker_001_frame_001.png": {
+        "width": 528,
+        "height": 792,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_marker_001_frame_002.png": {
+        "width": 510,
+        "height": 852,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-RUIN-001",
     "package": "E",
     "prompt": "compact readable ruins, broken silhouette, no gore, low obstruction",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-RUIN-001/source/BLD-RUIN-001_source_v001_rejected-grid-and-height.png",
+      "art_source/generated/BLD-RUIN-001/source/BLD-RUIN-001_source_v002.png",
+      "art_source/approved/BLD-RUIN-001/BLD-RUIN-001_approved_v002.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_ruin_001.png",
+      "assets/art/runtime/buildings/bld_ruin_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_ruin_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_ruin_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_ruin_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_ruin_001_frame_000.png": {
+        "width": 488,
+        "height": 269,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_ruin_001_frame_001.png": {
+        "width": 528,
+        "height": 299,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_ruin_001_frame_002.png": {
+        "width": 462,
+        "height": 331,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-SITE-001",
     "package": "E",
     "prompt": "fixed construction foundation marker, ropes, stakes and a simple building footprint symbol, no text",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-SITE-001/source/BLD-SITE-001_source_v001.png",
+      "art_source/approved/BLD-SITE-001/BLD-SITE-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_site_001.png",
+      "assets/art/runtime/buildings/bld_site_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_site_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_site_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_site_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_site_001_frame_000.png": {
+        "width": 406,
+        "height": 373,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_site_001_frame_001.png": {
+        "width": 522,
+        "height": 377,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_site_001_frame_002.png": {
+        "width": 467,
+        "height": 380,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-TOWER-001",
     "package": "E",
     "prompt": "three-tier automatic defense tower, wooden watch platform, stone-and-wood arrow tower, tall gold-trim boundary turret",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-TOWER-001/source/BLD-TOWER-001_source_v001.png",
+      "art_source/approved/BLD-TOWER-001/BLD-TOWER-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_tower_001.png",
+      "assets/art/runtime/buildings/bld_tower_001_frame_000.png",
+      "assets/art/runtime/buildings/bld_tower_001_frame_001.png",
+      "assets/art/runtime/buildings/bld_tower_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_tower_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_tower_001_frame_000.png": {
+        "width": 478,
+        "height": 542,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_tower_001_frame_001.png": {
+        "width": 528,
+        "height": 710,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/buildings/bld_tower_001_frame_002.png": {
+        "width": 512,
+        "height": 939,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "BLD-UPGRADE-001",
     "package": "E",
     "prompt": "gold boundary lines tracing upward around an existing building, restrained upgrade loop",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/BLD-UPGRADE-001/source/BLD-UPGRADE-001_source_v001.png",
+      "art_source/approved/BLD-UPGRADE-001/BLD-UPGRADE-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/buildings/bld_upgrade_001.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/buildings/bld_upgrade_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-BASEPAD-001",
     "package": "B",
     "prompt": "circular fortified base ground pad with faction crest, clear deposit ring, four identity variants, no building",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-BASEPAD-001/source/ENV-BASEPAD-001_source_v001.png",
+      "art_source/approved/ENV-BASEPAD-001/ENV-BASEPAD-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_basepad_001.png",
+      "assets/art/runtime/environment/env_basepad_001_frame_000.png",
+      "assets/art/runtime/environment/env_basepad_001_frame_001.png",
+      "assets/art/runtime/environment/env_basepad_001_frame_002.png",
+      "assets/art/runtime/environment/env_basepad_001_frame_003.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_basepad_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_basepad_001_frame_000.png": {
+        "width": 596,
+        "height": 555,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_basepad_001_frame_001.png": {
+        "width": 595,
+        "height": 556,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_basepad_001_frame_002.png": {
+        "width": 595,
+        "height": 555,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_basepad_001_frame_003.png": {
+        "width": 594,
+        "height": 555,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-BOUNDARY-GATE-001",
     "package": "B",
     "prompt": "organic purple-black boundary rift gate, horn-like silhouette, ominous inner glow, directional invasion landmark",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-BOUNDARY-GATE-001/source/ENV-BOUNDARY-GATE-001_source_v001.png",
+      "art_source/approved/ENV-BOUNDARY-GATE-001/ENV-BOUNDARY-GATE-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_boundary_gate_001.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_boundary_gate_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-CENTER-001",
     "package": "B",
     "prompt": "ancient original boundary core platform, bronze earth ring and faceted gold diamond, dormant active claimed and collapsing states",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-CENTER-001/source/ENV-CENTER-001_source_v001.png",
+      "art_source/approved/ENV-CENTER-001/ENV-CENTER-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_center_001.png",
+      "assets/art/runtime/environment/env_center_001_frame_000.png",
+      "assets/art/runtime/environment/env_center_001_frame_001.png",
+      "assets/art/runtime/environment/env_center_001_frame_002.png",
+      "assets/art/runtime/environment/env_center_001_frame_003.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_center_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_001_frame_000.png": {
+        "width": 585,
+        "height": 574,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_001_frame_001.png": {
+        "width": 585,
+        "height": 573,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_001_frame_002.png": {
+        "width": 586,
+        "height": 574,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_001_frame_003.png": {
+        "width": 585,
+        "height": 574,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-CENTER-OVERLAY-001",
     "package": "B",
     "prompt": "four faction claim overlays for the same core, crest-shaped energy and controlled color flame",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-CENTER-OVERLAY-001/source/ENV-CENTER-OVERLAY-001_source_v001.png",
+      "art_source/approved/ENV-CENTER-OVERLAY-001/ENV-CENTER-OVERLAY-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_center_overlay_001.png",
+      "assets/art/runtime/environment/env_center_overlay_001_frame_000.png",
+      "assets/art/runtime/environment/env_center_overlay_001_frame_001.png",
+      "assets/art/runtime/environment/env_center_overlay_001_frame_002.png",
+      "assets/art/runtime/environment/env_center_overlay_001_frame_003.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_center_overlay_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_overlay_001_frame_000.png": {
+        "width": 558,
+        "height": 527,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_overlay_001_frame_001.png": {
+        "width": 551,
+        "height": 530,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_overlay_001_frame_002.png": {
+        "width": 563,
+        "height": 519,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_center_overlay_001_frame_003.png": {
+        "width": 542,
+        "height": 518,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-DECAL-001",
     "package": "B",
     "prompt": "small low-contrast ground decals, grass clumps, soft soil patches and flat stones, transparent background",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-DECAL-001/source/ENV-DECAL-001_source_v001.png",
+      "art_source/approved/ENV-DECAL-001/ENV-DECAL-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_decal_001.png",
+      "assets/art/runtime/environment/env_decal_001_frame_000.png",
+      "assets/art/runtime/environment/env_decal_001_frame_001.png",
+      "assets/art/runtime/environment/env_decal_001_frame_002.png",
+      "assets/art/runtime/environment/env_decal_001_frame_003.png",
+      "assets/art/runtime/environment/env_decal_001_frame_004.png",
+      "assets/art/runtime/environment/env_decal_001_frame_005.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_decal_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_decal_001_frame_000.png": {
+        "width": 260,
+        "height": 224,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_decal_001_frame_001.png": {
+        "width": 336,
+        "height": 198,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_decal_001_frame_002.png": {
+        "width": 322,
+        "height": 187,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_decal_001_frame_003.png": {
+        "width": 230,
+        "height": 199,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_decal_001_frame_004.png": {
+        "width": 328,
+        "height": 194,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_decal_001_frame_005.png": {
+        "width": 289,
+        "height": 180,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-EDGE-001",
     "package": "B",
     "prompt": "modular battlefield boundary pieces, dark green embankment, chunky stones and subtle purple void cracks, readable map limit",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-EDGE-001/source/ENV-EDGE-001_source_v001.png",
+      "art_source/approved/ENV-EDGE-001/ENV-EDGE-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_edge_001.png",
+      "assets/art/runtime/environment/env_edge_001_frame_000.png",
+      "assets/art/runtime/environment/env_edge_001_frame_001.png",
+      "assets/art/runtime/environment/env_edge_001_frame_002.png",
+      "assets/art/runtime/environment/env_edge_001_frame_003.png",
+      "assets/art/runtime/environment/env_edge_001_frame_004.png",
+      "assets/art/runtime/environment/env_edge_001_frame_005.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_edge_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_edge_001_frame_000.png": {
+        "width": 449,
+        "height": 187,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_edge_001_frame_001.png": {
+        "width": 464,
+        "height": 304,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_edge_001_frame_002.png": {
+        "width": 447,
+        "height": 322,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_edge_001_frame_003.png": {
+        "width": 294,
+        "height": 200,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_edge_001_frame_004.png": {
+        "width": 455,
+        "height": 203,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_edge_001_frame_005.png": {
+        "width": 452,
+        "height": 203,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-GROUND-001",
     "package": "B",
     "prompt": "clean stylized grassland battlefield ground, broad muted green color fields, sparse edge variation, no objects, no paths, top-down",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-GROUND-001/source/ENV-GROUND-001_source_v001.png",
+      "art_source/approved/ENV-GROUND-001/ENV-GROUND-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_ground_001.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_ground_001.png": {
+        "width": 1672,
+        "height": 941,
+        "alphaCorners": false
+      }
+    }
   },
   {
     "id": "ENV-RESPAWN-001",
     "package": "B",
     "prompt": "small circular revival platform, carved abstract mountain-and-cloud geometry, blue-gold inner light",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-RESPAWN-001/source/ENV-RESPAWN-001_source_v001.png",
+      "art_source/approved/ENV-RESPAWN-001/ENV-RESPAWN-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_respawn_001.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_respawn_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-ROAD-001",
     "package": "B",
     "prompt": "modular warm ochre dirt road tiles, thick rounded edges, minimal stones, seamless connections, top-down game tileset",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-ROAD-001/source/ENV-ROAD-001_source_v001.png",
+      "art_source/approved/ENV-ROAD-001/ENV-ROAD-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_road_001.png",
+      "assets/art/runtime/environment/env_road_001_frame_000.png",
+      "assets/art/runtime/environment/env_road_001_frame_001.png",
+      "assets/art/runtime/environment/env_road_001_frame_002.png",
+      "assets/art/runtime/environment/env_road_001_frame_003.png",
+      "assets/art/runtime/environment/env_road_001_frame_004.png",
+      "assets/art/runtime/environment/env_road_001_frame_005.png",
+      "assets/art/runtime/environment/env_road_001_frame_006.png",
+      "assets/art/runtime/environment/env_road_001_frame_007.png",
+      "assets/art/runtime/environment/env_road_001_frame_008.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_road_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_000.png": {
+        "width": 351,
+        "height": 200,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_001.png": {
+        "width": 196,
+        "height": 345,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_002.png": {
+        "width": 320,
+        "height": 310,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_003.png": {
+        "width": 313,
+        "height": 292,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_004.png": {
+        "width": 369,
+        "height": 297,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_005.png": {
+        "width": 311,
+        "height": 303,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_006.png": {
+        "width": 348,
+        "height": 334,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_007.png": {
+        "width": 341,
+        "height": 325,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_road_001_frame_008.png": {
+        "width": 233,
+        "height": 331,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-ROCK-001",
     "package": "B",
     "prompt": "six stylized faceted field rocks, warm gray and moss green, thick outline, top-down three-quarter view",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-ROCK-001/source/ENV-ROCK-001_source_v001.png",
+      "art_source/approved/ENV-ROCK-001/ENV-ROCK-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_rock_001.png",
+      "assets/art/runtime/environment/env_rock_001_frame_000.png",
+      "assets/art/runtime/environment/env_rock_001_frame_001.png",
+      "assets/art/runtime/environment/env_rock_001_frame_002.png",
+      "assets/art/runtime/environment/env_rock_001_frame_003.png",
+      "assets/art/runtime/environment/env_rock_001_frame_004.png",
+      "assets/art/runtime/environment/env_rock_001_frame_005.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_rock_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_rock_001_frame_000.png": {
+        "width": 264,
+        "height": 249,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_rock_001_frame_001.png": {
+        "width": 481,
+        "height": 274,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_rock_001_frame_002.png": {
+        "width": 404,
+        "height": 234,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_rock_001_frame_003.png": {
+        "width": 292,
+        "height": 220,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_rock_001_frame_004.png": {
+        "width": 513,
+        "height": 251,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_rock_001_frame_005.png": {
+        "width": 427,
+        "height": 286,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-SHADOW-001",
     "package": "B",
     "prompt": "soft flattened oval contact shadows in five sizes, neutral black alpha, transparent background",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-SHADOW-001/source/ENV-SHADOW-001_source_v001_rejected-grid-lines.png",
+      "art_source/generated/ENV-SHADOW-001/source/ENV-SHADOW-001_source_v002.png",
+      "art_source/approved/ENV-SHADOW-001/ENV-SHADOW-001_approved_v002.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_shadow_001.png",
+      "assets/art/runtime/environment/env_shadow_001_frame_000.png",
+      "assets/art/runtime/environment/env_shadow_001_frame_001.png",
+      "assets/art/runtime/environment/env_shadow_001_frame_002.png",
+      "assets/art/runtime/environment/env_shadow_001_frame_003.png",
+      "assets/art/runtime/environment/env_shadow_001_frame_004.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_shadow_001.png": {
+        "width": 1774,
+        "height": 887,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_shadow_001_frame_000.png": {
+        "width": 280,
+        "height": 55,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_shadow_001_frame_001.png": {
+        "width": 371,
+        "height": 79,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_shadow_001_frame_002.png": {
+        "width": 370,
+        "height": 109,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_shadow_001_frame_003.png": {
+        "width": 371,
+        "height": 132,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_shadow_001_frame_004.png": {
+        "width": 279,
+        "height": 139,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-TERRITORY-001",
     "package": "B",
     "prompt": "three tiers of circular magical boundary line, rope-light ring to stone marker ring to luminous fortified sigil ring, neutral white-gold source",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-TERRITORY-001/source/ENV-TERRITORY-001_source_v001.png",
+      "art_source/approved/ENV-TERRITORY-001/ENV-TERRITORY-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_territory_001.png",
+      "assets/art/runtime/environment/env_territory_001_frame_000.png",
+      "assets/art/runtime/environment/env_territory_001_frame_001.png",
+      "assets/art/runtime/environment/env_territory_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_territory_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_territory_001_frame_000.png": {
+        "width": 502,
+        "height": 356,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_territory_001_frame_001.png": {
+        "width": 528,
+        "height": 401,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_territory_001_frame_002.png": {
+        "width": 487,
+        "height": 523,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "ENV-VEG-001",
     "package": "B",
     "prompt": "eight chunky low-detail frontier plants, rounded bushes, small wind-shaped trees and two dead trunks, clean silhouettes",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/ENV-VEG-001/source/ENV-VEG-001_source_v001.png",
+      "art_source/approved/ENV-VEG-001/ENV-VEG-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/environment/env_veg_001.png",
+      "assets/art/runtime/environment/env_veg_001_frame_000.png",
+      "assets/art/runtime/environment/env_veg_001_frame_001.png",
+      "assets/art/runtime/environment/env_veg_001_frame_002.png",
+      "assets/art/runtime/environment/env_veg_001_frame_003.png",
+      "assets/art/runtime/environment/env_veg_001_frame_004.png",
+      "assets/art/runtime/environment/env_veg_001_frame_005.png",
+      "assets/art/runtime/environment/env_veg_001_frame_006.png",
+      "assets/art/runtime/environment/env_veg_001_frame_007.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/environment/env_veg_001.png": {
+        "width": 1402,
+        "height": 1122,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_000.png": {
+        "width": 343,
+        "height": 307,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_001.png": {
+        "width": 278,
+        "height": 230,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_002.png": {
+        "width": 291,
+        "height": 332,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_003.png": {
+        "width": 273,
+        "height": 298,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_004.png": {
+        "width": 302,
+        "height": 233,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_005.png": {
+        "width": 314,
+        "height": 255,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_006.png": {
+        "width": 248,
+        "height": 334,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/environment/env_veg_001_frame_007.png": {
+        "width": 257,
+        "height": 350,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "FACTION-CREST-001",
@@ -875,71 +1709,271 @@
     "id": "RES-CART-001",
     "package": "F",
     "prompt": "small chibi handcart for automatic resource hauling, wood frame, green crystal cargo, faction cloth tag",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/RES-CART-001/source/RES-CART-001_source_v001.png",
+      "art_source/approved/RES-CART-001/RES-CART-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/resources/res_cart_001.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/resources/res_cart_001.png": {
+        "width": 1402,
+        "height": 1122,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "RES-CART-002",
     "package": "F",
     "prompt": "advanced automatic spirit transport wagon, larger wheels, covered cargo, gold mechanism and purple lantern",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/RES-CART-002/source/RES-CART-002_source_v001.png",
+      "art_source/approved/RES-CART-002/RES-CART-002_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/resources/res_cart_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/resources/res_cart_002.png": {
+        "width": 1387,
+        "height": 1134,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "RES-CART-CARGO-001",
     "package": "F",
     "prompt": "modular cart cargo in empty half-full and overflowing states, timber stone and spirit crystals",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/RES-CART-CARGO-001/source/RES-CART-CARGO-001_source_v001.png",
+      "art_source/approved/RES-CART-CARGO-001/RES-CART-CARGO-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/resources/res_cart_cargo_001.png",
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_000.png",
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_001.png",
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_002.png",
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_003.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/resources/res_cart_cargo_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_000.png": {
+        "width": 556,
+        "height": 497,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_001.png": {
+        "width": 555,
+        "height": 497,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_002.png": {
+        "width": 556,
+        "height": 498,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_cart_cargo_001_frame_003.png": {
+        "width": 555,
+        "height": 542,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "RES-DROP-001",
     "package": "F",
     "prompt": "small dropped resource bundles, tied spirit timber, purple soul shards and a mixed pouch burst",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/RES-DROP-001/source/RES-DROP-001_source_v001.png",
+      "art_source/approved/RES-DROP-001/RES-DROP-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/resources/res_drop_001.png",
+      "assets/art/runtime/resources/res_drop_001_frame_000.png",
+      "assets/art/runtime/resources/res_drop_001_frame_001.png",
+      "assets/art/runtime/resources/res_drop_001_frame_002.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/resources/res_drop_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_drop_001_frame_000.png": {
+        "width": 477,
+        "height": 433,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_drop_001_frame_001.png": {
+        "width": 528,
+        "height": 386,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_drop_001_frame_002.png": {
+        "width": 477,
+        "height": 423,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "RES-MATERIAL-001",
     "package": "F",
     "prompt": "harvestable spirit timber and green mineral cluster, logs, mossy stones and glowing green seams, four depletion states",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/RES-MATERIAL-001/source/RES-MATERIAL-001_source_v001.png",
+      "art_source/approved/RES-MATERIAL-001/RES-MATERIAL-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/resources/res_material_001.png",
+      "assets/art/runtime/resources/res_material_001_frame_000.png",
+      "assets/art/runtime/resources/res_material_001_frame_001.png",
+      "assets/art/runtime/resources/res_material_001_frame_002.png",
+      "assets/art/runtime/resources/res_material_001_frame_003.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/resources/res_material_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_material_001_frame_000.png": {
+        "width": 585,
+        "height": 512,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_material_001_frame_001.png": {
+        "width": 518,
+        "height": 378,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_material_001_frame_002.png": {
+        "width": 465,
+        "height": 307,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_material_001_frame_003.png": {
+        "width": 490,
+        "height": 299,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "RES-SOUL-001",
     "package": "F",
     "prompt": "rare purple beast-soul crystal cluster with ghost-flame tails and warm gold rim, four depletion states",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/RES-SOUL-001/source/RES-SOUL-001_source_v001.png",
+      "art_source/approved/RES-SOUL-001/RES-SOUL-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/resources/res_soul_001.png",
+      "assets/art/runtime/resources/res_soul_001_frame_000.png",
+      "assets/art/runtime/resources/res_soul_001_frame_001.png",
+      "assets/art/runtime/resources/res_soul_001_frame_002.png",
+      "assets/art/runtime/resources/res_soul_001_frame_003.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/resources/res_soul_001.png": {
+        "width": 1254,
+        "height": 1254,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_soul_001_frame_000.png": {
+        "width": 550,
+        "height": 609,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_soul_001_frame_001.png": {
+        "width": 547,
+        "height": 514,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_soul_001_frame_002.png": {
+        "width": 531,
+        "height": 437,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_soul_001_frame_003.png": {
+        "width": 531,
+        "height": 398,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "RES-TOKEN-001",
     "package": "F",
     "prompt": "single green spirit-material token and purple beast-soul token with short curved motion tail",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/generated/RES-TOKEN-001/source/RES-TOKEN-001_source_v001.png",
+      "art_source/approved/RES-TOKEN-001/RES-TOKEN-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/resources/res_token_001.png",
+      "assets/art/runtime/resources/res_token_001_frame_000.png",
+      "assets/art/runtime/resources/res_token_001_frame_001.png"
+    ],
+    "notes": [
+      "Production source approved and runtime PNG integrated on 2026-08-09"
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/resources/res_token_001.png": {
+        "width": 1536,
+        "height": 1024,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_token_001_frame_000.png": {
+        "width": 476,
+        "height": 495,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/resources/res_token_001_frame_001.png": {
+        "width": 453,
+        "height": 632,
+        "alphaCorners": true
+      }
+    }
   },
   {
     "id": "SQUAD-001",

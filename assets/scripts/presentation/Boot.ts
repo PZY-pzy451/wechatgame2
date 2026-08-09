@@ -34,6 +34,7 @@ interface QaBridge {
     readonly squad: number;
     readonly resourceToken: number;
     readonly visualCue: number;
+    readonly staticSprite: number;
   };
   readonly spritePools: SpritePoolCounts;
   readonly artMode: ArtMode;

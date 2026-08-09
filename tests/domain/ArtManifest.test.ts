@@ -19,6 +19,7 @@ const moveDown: SpriteAnimationDefinition = {
 function validManifest(): RuntimeArtManifest {
   return {
     version: 1,
+    sprites: [],
     actors: [
       {
         assetId: 'HERO-BLUE',
@@ -34,6 +35,7 @@ describe('runtime art manifest', () => {
     const actor = validManifest().actors[0];
     const errors = validateRuntimeArtManifest({
       version: 1,
+      sprites: [],
       actors: [
         { ...actor, animations: [moveDown, { ...moveDown }] },
         { ...actor },
@@ -87,9 +89,38 @@ describe('runtime art manifest', () => {
     expect(catalog.getFrame('missing_frame')).toBeNull();
   });
 
+  it('indexes ordered static sprite states and rejects duplicate or empty entries', () => {
+    const manifest: RuntimeArtManifest = {
+      ...validManifest(),
+      sprites: [
+        { assetId: 'RES-MATERIAL-001', frames: ['res_material_full', 'res_material_empty'] },
+      ],
+    };
+    const full = { name: 'res_material_full' };
+    const empty = { name: 'res_material_empty' };
+    const catalog = RuntimeArtCatalog.from(manifest, [full, empty]);
+
+    expect(catalog.getStaticFrame('RES-MATERIAL-001', 0)).toBe(full);
+    expect(catalog.getStaticFrame('RES-MATERIAL-001', 1)).toBe(empty);
+    expect(catalog.getStaticFrame('RES-MATERIAL-001', 2)).toBeNull();
+    expect(catalog.getStaticFrame('missing', 0)).toBeNull();
+
+    expect(validateRuntimeArtManifest({
+      ...manifest,
+      sprites: [
+        ...manifest.sprites,
+        { assetId: 'RES-MATERIAL-001', frames: [] },
+      ],
+    })).toEqual(expect.arrayContaining([
+      'duplicate static sprite id: RES-MATERIAL-001',
+      'empty static sprite frames: RES-MATERIAL-001',
+    ]));
+  });
+
   it('seeds the complete first production actor batch', () => {
     const manifest = productionManifest as RuntimeArtManifest;
     expect(validateRuntimeArtManifest(manifest)).toEqual([]);
+    expect(manifest.sprites).toHaveLength(30);
     expect(manifest.actors.map((actor) => actor.assetId).sort()).toEqual([
       'HERO-BLUE',
       'MON-BOSS-001',

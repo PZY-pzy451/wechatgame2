@@ -17,16 +17,33 @@ export interface ActorVisualDefinition {
   readonly animations: readonly SpriteAnimationDefinition[];
 }
 
+export interface StaticSpriteDefinition {
+  readonly assetId: string;
+  readonly frames: readonly string[];
+}
+
 export interface RuntimeArtManifest {
   readonly version: 1;
+  readonly sprites: readonly StaticSpriteDefinition[];
   readonly actors: readonly ActorVisualDefinition[];
 }
 
 export function validateRuntimeArtManifest(manifest: RuntimeArtManifest): string[] {
   const errors: string[] = [];
   const actorIds = new Set<string>();
+  const staticIds = new Set<string>();
 
   if (manifest.version !== 1) errors.push(`unsupported manifest version: ${manifest.version}`);
+
+  for (const sprite of manifest.sprites ?? []) {
+    if (staticIds.has(sprite.assetId)) {
+      errors.push(`duplicate static sprite id: ${sprite.assetId}`);
+    }
+    staticIds.add(sprite.assetId);
+    if (sprite.frames.length === 0) {
+      errors.push(`empty static sprite frames: ${sprite.assetId}`);
+    }
+  }
 
   for (const actor of manifest.actors) {
     if (actorIds.has(actor.assetId)) errors.push(`duplicate actor id: ${actor.assetId}`);

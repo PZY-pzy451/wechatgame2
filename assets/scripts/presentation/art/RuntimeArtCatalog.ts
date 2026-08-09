@@ -4,6 +4,7 @@ import {
   type ActorVisualDefinition,
   type RuntimeArtManifest,
   type SpriteAnimationDefinition,
+  type StaticSpriteDefinition,
 } from './ArtManifest';
 
 export interface RuntimeNamedFrame {
@@ -13,15 +14,18 @@ export interface RuntimeNamedFrame {
 export class RuntimeArtCatalog<TFrame extends RuntimeNamedFrame = RuntimeNamedFrame> {
   private readonly animations: ReadonlyMap<string, SpriteAnimationDefinition>;
   private readonly actors: ReadonlyMap<string, ActorVisualDefinition>;
+  private readonly staticSprites: ReadonlyMap<string, StaticSpriteDefinition>;
   private readonly frames: ReadonlyMap<string, TFrame>;
 
   private constructor(
     animations: ReadonlyMap<string, SpriteAnimationDefinition>,
     actors: ReadonlyMap<string, ActorVisualDefinition>,
+    staticSprites: ReadonlyMap<string, StaticSpriteDefinition>,
     frames: ReadonlyMap<string, TFrame>,
   ) {
     this.animations = animations;
     this.actors = actors;
+    this.staticSprites = staticSprites;
     this.frames = frames;
   }
 
@@ -34,6 +38,7 @@ export class RuntimeArtCatalog<TFrame extends RuntimeNamedFrame = RuntimeNamedFr
 
     const animations = new Map<string, SpriteAnimationDefinition>();
     const actors = new Map<string, ActorVisualDefinition>();
+    const staticSprites = new Map<string, StaticSpriteDefinition>();
     for (const actor of manifest.actors) {
       actors.set(actor.assetId, actor);
       for (const animation of actor.animations) {
@@ -43,9 +48,10 @@ export class RuntimeArtCatalog<TFrame extends RuntimeNamedFrame = RuntimeNamedFr
         );
       }
     }
+    for (const sprite of manifest.sprites ?? []) staticSprites.set(sprite.assetId, sprite);
     const frames = new Map<string, TLoadedFrame>();
     for (const frame of loadedFrames) frames.set(frame.name, frame);
-    return new RuntimeArtCatalog(animations, actors, frames);
+    return new RuntimeArtCatalog(animations, actors, staticSprites, frames);
   }
 
   public getActor(assetId: string): ActorVisualDefinition | null {
@@ -62,6 +68,12 @@ export class RuntimeArtCatalog<TFrame extends RuntimeNamedFrame = RuntimeNamedFr
 
   public getFrame(frameName: string): TFrame | null {
     return this.frames.get(frameName) ?? null;
+  }
+
+  public getStaticFrame(assetId: string, stateIndex = 0): TFrame | null {
+    const definition = this.staticSprites.get(assetId);
+    const frameName = definition?.frames[stateIndex];
+    return frameName === undefined ? null : this.getFrame(frameName);
   }
 
   private static key(assetId: string, action: ActorAction, facing: Facing): string {

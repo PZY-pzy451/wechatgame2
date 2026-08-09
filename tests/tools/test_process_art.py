@@ -2,7 +2,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from tools.art.process_art import slice_frames, validate_alpha_corners
+from tools.art.process_art import (
+    slice_frames,
+    slice_proportional_frames,
+    validate_alpha_corners,
+)
 
 
 def test_alpha_corners_and_exact_frame_count(tmp_path: Path) -> None:
@@ -43,3 +47,17 @@ def test_slice_frames_rejects_grid_dimension_mismatch(tmp_path: Path) -> None:
         assert "expected sheet size 128x64" in str(error)
     else:
         raise AssertionError("slice_frames must reject a mismatched grid")
+
+
+def test_proportional_slice_handles_odd_dimensions_and_trims_alpha(tmp_path: Path) -> None:
+    source = tmp_path / "odd.png"
+    image = Image.new("RGBA", (7, 5), (0, 0, 0, 0))
+    image.putpixel((1, 1), (255, 0, 0, 255))
+    image.putpixel((5, 3), (0, 0, 255, 255))
+    image.save(source)
+
+    outputs = slice_proportional_frames(source, tmp_path / "loose", 2, 1, trim=True, padding=1)
+
+    assert len(outputs) == 2
+    assert [Image.open(path).size for path in outputs] == [(3, 3), (3, 3)]
+    assert all(validate_alpha_corners(path) == [] for path in outputs)

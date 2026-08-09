@@ -90,6 +90,55 @@ def slice_frames(
     return outputs
 
 
+def slice_proportional_frames(
+    source_path: Path,
+    output_dir: Path,
+    columns: int,
+    rows: int,
+    *,
+    trim: bool = False,
+    padding: int = 0,
+) -> list[Path]:
+    """Split odd-sized approved sheets by rounded proportional boundaries."""
+    if columns <= 0 or rows <= 0:
+        raise ValueError("columns and rows must be positive")
+    if padding < 0:
+        raise ValueError("padding must be non-negative")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    outputs: list[Path] = []
+    with Image.open(source_path) as opened:
+        source = opened.convert("RGBA")
+        x_bounds = [round(index * source.width / columns) for index in range(columns + 1)]
+        y_bounds = [round(index * source.height / rows) for index in range(rows + 1)]
+        for row in range(rows):
+            for column in range(columns):
+                frame = source.crop(
+                    (
+                        x_bounds[column],
+                        y_bounds[row],
+                        x_bounds[column + 1],
+                        y_bounds[row + 1],
+                    )
+                )
+                if trim:
+                    alpha_box = frame.getchannel("A").getbbox()
+                    if alpha_box is None:
+                        raise ValueError(f"grid cell {column},{row} has no non-transparent pixels")
+                    content = frame.crop(alpha_box)
+                    padded = Image.new(
+                        "RGBA",
+                        (content.width + padding * 2, content.height + padding * 2),
+                        (0, 0, 0, 0),
+                    )
+                    padded.paste(content, (padding, padding), content)
+                    frame = padded
+                index = row * columns + column
+                output = output_dir / f"{source_path.stem}_frame_{index:03d}.png"
+                frame.save(output, format="PNG", optimize=False)
+                outputs.append(output)
+    return outputs
+
+
 def remove_chroma_key(
     source_path: Path,
     output_path: Path,
@@ -150,6 +199,17 @@ def build_parser() -> argparse.ArgumentParser:
     frames.add_argument("--rows", type=int, required=True)
     frames.add_argument("--cell-width", type=int, required=True)
     frames.add_argument("--cell-height", type=int, required=True)
+
+    loose = commands.add_parser(
+        "frames-loose",
+        help="slice an approved grid with proportional boundaries",
+    )
+    loose.add_argument("--input", type=Path, required=True)
+    loose.add_argument("--output-dir", type=Path, required=True)
+    loose.add_argument("--columns", type=int, required=True)
+    loose.add_argument("--rows", type=int, required=True)
+    loose.add_argument("--trim", action="store_true")
+    loose.add_argument("--padding", type=int, default=0)
     return parser
 
 
@@ -158,6 +218,17 @@ def main() -> None:
     if args.command == "chroma":
         remove_chroma_key(args.input, args.output, args.key_mode, args.contract)
         print(f"PASS: {args.output}")
+        return
+    if args.command == "frames-loose":
+        outputs = slice_proportional_frames(
+            args.input,
+            args.output_dir,
+            args.columns,
+            args.rows,
+            trim=args.trim,
+            padding=args.padding,
+        )
+        print(f"PASS: wrote {len(outputs)} proportional frames to {args.output_dir}")
         return
     outputs = slice_frames(
         args.input,
