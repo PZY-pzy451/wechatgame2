@@ -1,0 +1,1422 @@
+[
+  {
+    "id": "AD-001",
+    "package": "A",
+    "prompt": "four original frontier guardian heroes standing on one scale line, blue-gold cloud warden, red-orange horned raider, amber-black mountain sentinel, violet-silver moon ranger, identical chibi proportions, clearly different silhouettes",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "AD-002",
+    "package": "A",
+    "prompt": "gameplay scale lineup from tiny squad soldier to hero, tower, core shrine, siege beast and colossal final boss, readable relative footprint",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "AD-003",
+    "package": "A",
+    "prompt": "four original faction identity kits using cloud-wing, broken-horn flame, square mountain shield and crescent ring motifs, no real religious or national symbols",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "AD-004",
+    "package": "A",
+    "prompt": "early middle late progression lineup, dramatic silhouette and size growth, simple cloth and wood to armored formation and luminous fortified shrine, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "AD-005",
+    "package": "A",
+    "prompt": "stylized mobile game material swatches and samples, chunky wood grain, faceted stone, matte bronze, woven cloth, glowing spirit crystal, dark beast horn",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "AD-006",
+    "package": "A",
+    "prompt": "black silhouette lineup of three small beasts, ranged spirit beast, armored elite, siege beast and enormous horned boss, each readable without color",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "AD-007",
+    "package": "A",
+    "prompt": "cohesive dark-navy and warm-gold mobile game UI kit, rounded heavy outlines, parchment cream cards, red threat state, purple spirit accent, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "AD-008",
+    "package": "A",
+    "prompt": "complete top-down battlefield mockup, four corner bases, crossing dirt roads, central golden boundary core, chibi armies and purple monster wave, clean HUD safe zones, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BGM-ASSAULT-001",
+    "package": "J",
+    "prompt": "energetic chibi fantasy defense battle, strong drums, short brass-like stabs, plucked string rhythm, no vocal",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BGM-DEFEAT-001",
+    "package": "J",
+    "prompt": "brief somber but encouraging defeat cue, single returning hope motif",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BGM-FINAL-001",
+    "package": "J",
+    "prompt": "colossal boundary collapse battle, deep drums, dark bowed texture, gold heroic motif, no borrowed ritual melody",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BGM-GATHER-001",
+    "package": "J",
+    "prompt": "light frontier preparation music, plucked strings, wooden percussion, subtle wind, curious forward motion, no vocal, loopable",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BGM-GROWTH-001",
+    "package": "J",
+    "prompt": "brief suspended choice music, warm bells and soft strings, thoughtful but urgent",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BGM-VICTORY-001",
+    "package": "J",
+    "prompt": "warm victorious boundary fanfare, gold bell accent, concise cadence",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BGM-WARNING-001",
+    "package": "J",
+    "prompt": "short escalating boundary alarm, low drum pulse and strained strings, clean countdown ending",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-BARRACKS-001",
+    "package": "E",
+    "prompt": "three-tier barracks progression, compact training tent, fortified stone-wood hall, large command barracks with banners and muster yard",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-BUILD-001",
+    "package": "E",
+    "prompt": "three construction stages, chunky scaffolding and rising stone structure, clear silhouette growth",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-CORE-001",
+    "package": "E",
+    "prompt": "original boundary core shrine progression, small wood-and-stone sanctuary, reinforced two-level boundary hall, monumental layered divine city core with flags and glowing diamond, no real religious icon",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-DAMAGE-001",
+    "package": "E",
+    "prompt": "stylized cracks, broken banner and small smoke puffs as transparent damage overlays",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-FUND-001",
+    "package": "E",
+    "prompt": "growing piles of timber, stone and purple spirit crystals on a foundation, three progress states",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-MARKER-001",
+    "package": "E",
+    "prompt": "three-tier territory marker, carved wood stake, heavy faceted stone stele, luminous boundary gate stele with floating ring, abstract symbols only",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-RUIN-001",
+    "package": "E",
+    "prompt": "compact readable ruins, broken silhouette, no gore, low obstruction",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-SITE-001",
+    "package": "E",
+    "prompt": "fixed construction foundation marker, ropes, stakes and a simple building footprint symbol, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-TOWER-001",
+    "package": "E",
+    "prompt": "three-tier automatic defense tower, wooden watch platform, stone-and-wood arrow tower, tall gold-trim boundary turret",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "BLD-UPGRADE-001",
+    "package": "E",
+    "prompt": "gold boundary lines tracing upward around an existing building, restrained upgrade loop",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-BASEPAD-001",
+    "package": "B",
+    "prompt": "circular fortified base ground pad with faction crest, clear deposit ring, four identity variants, no building",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-BOUNDARY-GATE-001",
+    "package": "B",
+    "prompt": "organic purple-black boundary rift gate, horn-like silhouette, ominous inner glow, directional invasion landmark",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-CENTER-001",
+    "package": "B",
+    "prompt": "ancient original boundary core platform, bronze earth ring and faceted gold diamond, dormant active claimed and collapsing states",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-CENTER-OVERLAY-001",
+    "package": "B",
+    "prompt": "four faction claim overlays for the same core, crest-shaped energy and controlled color flame",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-DECAL-001",
+    "package": "B",
+    "prompt": "small low-contrast ground decals, grass clumps, soft soil patches and flat stones, transparent background",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-EDGE-001",
+    "package": "B",
+    "prompt": "modular battlefield boundary pieces, dark green embankment, chunky stones and subtle purple void cracks, readable map limit",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-GROUND-001",
+    "package": "B",
+    "prompt": "clean stylized grassland battlefield ground, broad muted green color fields, sparse edge variation, no objects, no paths, top-down",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-RESPAWN-001",
+    "package": "B",
+    "prompt": "small circular revival platform, carved abstract mountain-and-cloud geometry, blue-gold inner light",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-ROAD-001",
+    "package": "B",
+    "prompt": "modular warm ochre dirt road tiles, thick rounded edges, minimal stones, seamless connections, top-down game tileset",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-ROCK-001",
+    "package": "B",
+    "prompt": "six stylized faceted field rocks, warm gray and moss green, thick outline, top-down three-quarter view",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-SHADOW-001",
+    "package": "B",
+    "prompt": "soft flattened oval contact shadows in five sizes, neutral black alpha, transparent background",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-TERRITORY-001",
+    "package": "B",
+    "prompt": "three tiers of circular magical boundary line, rope-light ring to stone marker ring to luminous fortified sigil ring, neutral white-gold source",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ENV-VEG-001",
+    "package": "B",
+    "prompt": "eight chunky low-detail frontier plants, rounded bushes, small wind-shaped trees and two dead trunks, clean silhouettes",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "FACTION-CREST-001",
+    "package": "C",
+    "prompt": "使用 AD-003 通过稿，不含文字",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "FACTION-FLAG-001",
+    "package": "C",
+    "prompt": "four faction banners with distinct outer shapes and original crests, bold outline, no letters",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-AURA-001",
+    "package": "C",
+    "prompt": "restrained faction-colored body aura, slow breathing ring, does not obscure feet",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-AURA-002",
+    "package": "C",
+    "prompt": "warm gold and faction-color divine-general aura, upward energy motes, clean gap around face and weapon",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-BAG-001",
+    "package": "C",
+    "prompt": "small rugged resource satchel in empty half-full and full states, visible spirit crystal and wood pieces",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-TRAIL-001",
+    "package": "C",
+    "prompt": "three levels of clean curved weapon slash trail, blue-white, red-gold and gold-purple",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-WEAPON-001",
+    "package": "C",
+    "prompt": "compact frontier polearm made from dark wood and simple iron, humble early-game silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-WEAPON-002",
+    "package": "C",
+    "prompt": "refined blue-steel polearm, wider blade, one clean gold fitting, clear mid-game silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-WEAPON-003",
+    "package": "C",
+    "prompt": "large red-gold spirit weapon, angular blade, stronger reach silhouette, restrained inner glow",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "GEAR-WEAPON-004",
+    "package": "C",
+    "prompt": "colossal readable boundary divine weapon, dark metal core, gold-white edge, original abstract beast geometry",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "HERO-AMBER",
+    "package": "C",
+    "prompt": "sturdy mountain sentinel, amber and black lamellar armor, broad square shoulders, mountain shield crest, compact heavy polearm",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "HERO-BLUE",
+    "package": "C",
+    "prompt": "young steadfast cloud-boundary guardian, indigo short armor, warm gold trim, upward cloud-wing headpiece, compact long-handled weapon",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "HERO-RED",
+    "package": "C",
+    "prompt": "aggressive frontier raider, red and charcoal leather armor, broken-horn headpiece, orange bronze hooked blade, forward-leaning silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "HERO-VIOLET",
+    "package": "C",
+    "prompt": "swift moon-boundary ranger, violet and silver light armor, crescent ring ornament, long controlled ribbon, curved spear blade",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ICON-BUILDING-001",
+    "package": "I",
+    "prompt": "core shrine, defense tower, barracks and territory marker with distinct silhouettes",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ICON-GROWTH-001",
+    "package": "I",
+    "prompt": "divine polearm, powerful torso, formation flag, spirit cart, expanding boundary stele",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ICON-MAP-001",
+    "package": "I",
+    "prompt": "形状区别 + 四阵营覆盖，不只用色点",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ICON-PHASE-001",
+    "package": "I",
+    "prompt": "resource trail, horn alarm, shielded gate, three-choice seal, collapsing ring, final crest",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ICON-RESOURCE-001",
+    "package": "I",
+    "prompt": "green spirit timber bundle, purple beast-soul crystal, rugged carry pouch",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ICON-SETTINGS-001",
+    "package": "I",
+    "prompt": "accessible settings icons, consistent heavy outline",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "ICON-STATUS-001",
+    "package": "I",
+    "prompt": "compact status icons with clear action silhouettes",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-GROWTH-001",
+    "package": "K",
+    "prompt": "five-column progression showcase for weapon body army economy territory, early middle late, no copied layout",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-ICON-001",
+    "package": "K",
+    "prompt": "single blue-gold boundary diamond core protected by a stylized mountain gate, dark navy background, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-KEYART-001",
+    "package": "K",
+    "prompt": "four original guardians, early camp transforming into luminous late city, monster wave and boss, gold versus purple",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-LOADING-001",
+    "package": "K",
+    "prompt": "blue-gold chibi guardian and small army defending a growing city from purple beast tide, central golden core, empty logo space",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-LOGO-001",
+    "package": "K",
+    "prompt": "文字由授权字体和人工字形完成；模型只生成无字界门徽章",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-QRFRAME-001",
+    "package": "K",
+    "prompt": "simple blue-gold boundary gate frame with clear empty square center, no text, no fake code",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-SCREEN-001",
+    "package": "K",
+    "prompt": "搜集、妖潮、成长、Boss、胜负真实画面，不伪造玩法",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MKT-SHARE-001",
+    "package": "K",
+    "prompt": "compact clash at central core, four faction colors, colossal purple boss, clean hierarchy, no UI",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-BOSS-001",
+    "package": "G",
+    "prompt": "colossal original boundary-devouring beast, serpentine mountain body with four limbs, jade-black scales, purple void mane, broken gold boundary rings caught on horns, enormous readable head and claws",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-BOSS-INTRO-001",
+    "package": "G",
+    "prompt": "colossal boundary rift opening, purple void, red rim, gold fragments pulled inward",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-BOSS-QUAKE-001",
+    "package": "G",
+    "prompt": "large circular ground hazard, broken concentric rings, purple cracks, clear safe outer edge",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-BOSS-QUAKE-002",
+    "package": "G",
+    "prompt": "upward dark stone and purple energy eruption, strong center impact, readable transparent edges",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-BOSS-SHADOW-001",
+    "package": "G",
+    "prompt": "large soft irregular oval shadow matching a colossal four-limbed serpentine beast",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-DISSOLVE-001",
+    "package": "G",
+    "prompt": "purple ash and soul fragments dissolving upward, five-frame non-gory effect",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-ELITE-001",
+    "package": "G",
+    "prompt": "large armored mountain beast, layered black stone plates, bright purple cracks, oversized front horns",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-ELITE-CHARGE-001",
+    "package": "G",
+    "prompt": "purple ground claw lines and dust wedge clearly telegraphing a forward charge",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-MELEE-001",
+    "package": "G",
+    "prompt": "small squat horn-backed badger beast, purple-black fur mass, red face mark, low charging silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-MELEE-002",
+    "package": "G",
+    "prompt": "small broad-mouthed lizard beast, dark violet scales, two asymmetrical horns, quick low silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-MELEE-003",
+    "package": "G",
+    "prompt": "small spiked-tail hound beast, purple charcoal body, angular red mane, pack hunter silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-PROJ-001",
+    "package": "G",
+    "prompt": "small purple spirit orb projectile, dark core, magenta tail, six-frame loop",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-RANGED-001",
+    "package": "G",
+    "prompt": "lean ranged spirit beast with inflated purple soul sac and raised horn nozzle, clearly fires a glowing orb",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-SIEGE-001",
+    "package": "G",
+    "prompt": "massive quadruped siege beast carrying a cracked dark boundary slab, broad battering head, dark red armor plates",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "MON-SIEGE-HIT-001",
+    "package": "G",
+    "prompt": "heavy red-black impact burst with stone chips and broad horizontal force shape",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "RES-CART-001",
+    "package": "F",
+    "prompt": "small chibi handcart for automatic resource hauling, wood frame, green crystal cargo, faction cloth tag",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "RES-CART-002",
+    "package": "F",
+    "prompt": "advanced automatic spirit transport wagon, larger wheels, covered cargo, gold mechanism and purple lantern",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "RES-CART-CARGO-001",
+    "package": "F",
+    "prompt": "modular cart cargo in empty half-full and overflowing states, timber stone and spirit crystals",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "RES-DROP-001",
+    "package": "F",
+    "prompt": "small dropped resource bundles, tied spirit timber, purple soul shards and a mixed pouch burst",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "RES-MATERIAL-001",
+    "package": "F",
+    "prompt": "harvestable spirit timber and green mineral cluster, logs, mossy stones and glowing green seams, four depletion states",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "RES-SOUL-001",
+    "package": "F",
+    "prompt": "rare purple beast-soul crystal cluster with ghost-flame tails and warm gold rim, four depletion states",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "RES-TOKEN-001",
+    "package": "F",
+    "prompt": "single green spirit-material token and purple beast-soul token with short curved motion tail",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "SQUAD-001",
+    "package": "D",
+    "prompt": "small chibi frontier militia, short spear, cloth cap, simple tunic, eager readable stance",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "SQUAD-002",
+    "package": "D",
+    "prompt": "small chibi ranged squad member, compact crossbow, light shoulder guard, clear ranged silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "SQUAD-003",
+    "package": "D",
+    "prompt": "small chibi shield guard, broad rectangular shield, short weapon, dense defensive silhouette",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "SQUAD-004",
+    "package": "D",
+    "prompt": "small elite standard bearer, tall faction banner, reinforced helmet, anchors a large formation",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI",
+    "package": "J",
+    "prompt": "按钮、卡片出现/选择、禁用、提示、结算、重开；短、干、无赌场式亮片声",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-BACKPACK-001",
+    "package": "I",
+    "prompt": "compact capacity bar frame with pouch silhouette, no numbers",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-BUTTON-001",
+    "package": "I",
+    "prompt": "blue-gold rounded action button, chunky outline, empty center for engine text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-COREBAR-001",
+    "package": "I",
+    "prompt": "core health frames, blue-gold ally, red enemy and segmented multi-enemy version",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-GROWTH-ARROW-001",
+    "package": "I",
+    "prompt": "chunky downward progression arrow, warm yellow, completed gold glow",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-GROWTH-PREVIEW-001",
+    "package": "I",
+    "prompt": "isolated early middle late divine-weapon progression, short wood-and-iron polearm to refined blue steel to colossal gold-edged boundary weapon, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-GROWTH-PREVIEW-002",
+    "package": "I",
+    "prompt": "isolated early middle late guardian-body progression, compact beginner to armored strong form to large divine-general silhouette, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-GROWTH-PREVIEW-003",
+    "package": "I",
+    "prompt": "isolated early middle late army progression, two militia to mixed twelve-unit formation to twenty-unit elite banner formation, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-GROWTH-PREVIEW-004",
+    "package": "I",
+    "prompt": "isolated early middle late economy progression, hand gathering pile to small transport cart to advanced spirit wagon and abundant depot, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-GROWTH-PREVIEW-005",
+    "package": "I",
+    "prompt": "isolated early middle late territory progression, small marked camp to stone boundary outpost to luminous fortified boundary city, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-JOYSTICK-001",
+    "package": "I",
+    "prompt": "translucent joystick kit, dark-green base, gold active ring",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-LOADING-001",
+    "package": "I",
+    "prompt": "boundary path loading bar, resources travel toward core, no numbers",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-MINIMAP-001",
+    "package": "I",
+    "prompt": "dark teal minimap frame, rounded corners, four cardinal notches",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-PANEL-001",
+    "package": "I",
+    "prompt": "dark navy rounded HUD panel, thick outline, subtle inner highlight, nine-slice-ready",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-PANEL-002",
+    "package": "I",
+    "prompt": "warm parchment-cream card with chunky dark border and gold selected state, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-PANEL-003",
+    "package": "I",
+    "prompt": "dark red threat panel with horned corner silhouette, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-RECAP-001",
+    "package": "I",
+    "prompt": "dark navy recap panel with five route slots and one hero slot, no text",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-RESULT-DEFEAT-001",
+    "package": "I",
+    "prompt": "broken boundary seal and distant surviving rival city, empty title center",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-RESULT-VICTORY-001",
+    "package": "I",
+    "prompt": "warm gold boundary seal, intact final city silhouette, empty title center",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-RETURN-001",
+    "package": "I",
+    "prompt": "boundary gate return icon and compact button frame",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-SKILL-001",
+    "package": "I",
+    "prompt": "active skill frame with sweeping polearm icon, cooldown-mask friendly",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-TOAST-001",
+    "package": "I",
+    "prompt": "compact toast frames, neutral dark, red danger, gold completion",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "UI-WAVEBADGE-001",
+    "package": "I",
+    "prompt": "seven threat badge silhouettes from small horn to broken boundary crown, no numbers",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-BUILD-001",
+    "package": "H",
+    "prompt": "warm gold progress lines and small dust puffs around a construction site",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-BUILD-COMPLETE-001",
+    "package": "H",
+    "prompt": "warm-gold outline reveal and two restrained star sparks",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-CENTER-CLAIM-001",
+    "package": "H",
+    "prompt": "faction-colored vertical beam and one expanding gold ring",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-COLLECT-001",
+    "package": "H",
+    "prompt": "green circular gathering ring, leaves and material sparks moving toward center",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-CORE-DESTROY-001",
+    "package": "H",
+    "prompt": "boundary core fracture, diamond splits, faction light extinguishes, fragments pull inward",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-CORE-HIT-001",
+    "package": "H",
+    "prompt": "diamond core crack flash, short red shock line and gold fragments",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-CORE-SHIELD-001",
+    "package": "H",
+    "prompt": "transparent faceted shield dome, faction rim, calm pulse",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-DAMAGE-NUMBER-001",
+    "package": "H",
+    "prompt": "只生成小图形底花，数字由 Label 渲染",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-DEFEAT-001",
+    "package": "H",
+    "prompt": "resource pouch burst followed by dimmed crest and retreating light",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-DEFEAT-RESULT-001",
+    "package": "H",
+    "prompt": "broken faction crest settles into dark embers, encouraging recovery tone",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-DEPOSIT-001",
+    "package": "H",
+    "prompt": "curved green and purple resource trails flying from hero to core",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-FINAL-COLLAPSE-001",
+    "package": "H",
+    "prompt": "outer battlefield darkens and fractures inward, purple void edge, center readable",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-GROWTH-001",
+    "package": "H",
+    "prompt": "separate route reveals: weapon outline, body aura, formation banner, cart wheel trail, territory ring",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-HIT-BUILDING-001",
+    "package": "H",
+    "prompt": "stone chip and shield ripple impact, faction-color rim",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-HIT-HERO-001",
+    "package": "H",
+    "prompt": "short red-orange impact star with one recoil line, non-gory",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-INTERACT-RING-001",
+    "package": "H",
+    "prompt": "clean circular proximity ring with one rotating notch",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-MELEE-001",
+    "package": "H",
+    "prompt": "compact bright-gold slash impact with dark center notch, directional",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-OFFSCREEN-001",
+    "package": "H",
+    "prompt": "small horn-shaped directional danger pointer, purple-red, readable at 32 pixels",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-PROGRESS-RING-001",
+    "package": "H",
+    "prompt": "中性白金可遮罩圆环，不生成文字",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-RESPAWN-001",
+    "package": "H",
+    "prompt": "boundary light gathers upward on revival platform",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-SQUAD-001",
+    "package": "H",
+    "prompt": "small blue-white hit spark for many simultaneous attacks",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-TERRITORY-EXPAND-001",
+    "package": "H",
+    "prompt": "circular line expands, stone markers rise at four points, faction glow settles",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-TOWER-001",
+    "package": "H",
+    "prompt": "gold-blue boundary bolt muzzle flash and compact projectile",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-VICTORY-001",
+    "package": "H",
+    "prompt": "warm gold boundary seal, upward flag ribbons and restrained star sparks",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-WARNING-001",
+    "package": "H",
+    "prompt": "red-black pulsing border with directional horn notches, no full-white flash",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  },
+  {
+    "id": "VFX-WAVE-SPAWN-001",
+    "package": "H",
+    "prompt": "purple boundary smoke and clawed shadows entering from map edge",
+    "status": "planned",
+    "rightsStatus": "original-generated",
+    "sourceFiles": [],
+    "runtimeFiles": [],
+    "notes": []
+  }
+]

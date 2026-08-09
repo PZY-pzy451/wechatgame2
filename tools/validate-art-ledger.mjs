@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { validateArtLedger } from './art-ledger-core.mjs';
+import { extractAssetRows, validateArtLedger } from './art-ledger-core.mjs';
 
 const requirementPath = 'docs/requirements/002-art-asset-production-list-and-prompts.md';
 const ledgerPath = 'art_source/asset-ledger.json';
 
 try {
   const requirement = readFileSync(requirementPath, 'utf8');
-  const requiredIds = Array.from(requirement.matchAll(/^\| ([A-Z][A-Z0-9_-]+) \|/gm), (match) => match[1])
-    .filter((id) => id !== 'ID');
+  const requiredIds = extractAssetRows(requirement).map((row) => row.id);
 
   if (requiredIds.length !== 142 || new Set(requiredIds).size !== 142) {
     throw new Error(`canonical requirement must contain 142 unique asset IDs, found ${requiredIds.length}`);

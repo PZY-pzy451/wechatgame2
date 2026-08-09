@@ -1,6 +1,47 @@
 const STATUSES = new Set(['planned', 'generated', 'approved', 'integrated', 'blocked']);
 const RIGHTS = new Set(['original-generated', 'licensed', 'internal', 'blocked']);
 
+export function extractAssetRows(markdown) {
+  const rows = [];
+  let currentPackage = null;
+
+  for (const line of markdown.split(/\r?\n/)) {
+    if (line.startsWith('## ')) {
+      const heading = line.match(/^## \d+\. ([A-Z]) 包(?:：|$)/);
+      currentPackage = heading?.[1] ?? null;
+      continue;
+    }
+
+    if (currentPackage === null) continue;
+    const idMatch = line.match(/^\| ([A-Z][A-Z0-9_-]+) \|/);
+    if (idMatch === null || idMatch[1] === 'ID') continue;
+
+    const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+    rows.push({
+      id: idMatch[1],
+      package: currentPackage,
+      prompt: cells.at(-1) ?? '',
+    });
+  }
+
+  return rows;
+}
+
+export function createSeedLedger(rows) {
+  return [...rows]
+    .sort((left, right) => left.id.localeCompare(right.id))
+    .map((row) => ({
+      id: row.id,
+      package: row.package,
+      prompt: row.prompt,
+      status: 'planned',
+      rightsStatus: 'original-generated',
+      sourceFiles: [],
+      runtimeFiles: [],
+      notes: [],
+    }));
+}
+
 export function validateArtLedger(entries, requiredIds) {
   const errors = [];
   const counts = new Map();

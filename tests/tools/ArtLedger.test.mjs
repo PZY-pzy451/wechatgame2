@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { validateArtLedger } from '../../tools/art-ledger-core.mjs';
+import { readFileSync } from 'node:fs';
+import {
+  createSeedLedger,
+  extractAssetRows,
+  validateArtLedger,
+} from '../../tools/art-ledger-core.mjs';
 
 const valid = {
   id: 'AD-001',
@@ -48,5 +53,53 @@ describe('art ledger', () => {
     }], ['AD-001']);
 
     expect(errors).toContain('integrated asset has no runtime file: AD-001');
+  });
+
+  it('extracts the 142 case-sensitive asset rows from requirement 002', () => {
+    const markdown = readFileSync(
+      'docs/requirements/002-art-asset-production-list-and-prompts.md',
+      'utf8',
+    );
+    const rows = extractAssetRows(markdown);
+
+    expect(rows).toHaveLength(142);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(142);
+    expect(rows).toContainEqual(expect.objectContaining({
+      id: 'AD-001',
+      package: 'A',
+      prompt: expect.stringContaining('four original frontier guardian heroes'),
+    }));
+    expect(rows.some((row) => row.id === 'MON-BOSS-001')).toBe(true);
+    expect(rows.some((row) => row.id === 'Boss' || row.id === 'ID')).toBe(false);
+  });
+
+  it('builds a deterministic planned ledger sorted by asset ID', () => {
+    const ledger = createSeedLedger([
+      { id: 'MON-BOSS-001', package: 'G', prompt: 'colossal original beast' },
+      { id: 'AD-001', package: 'A', prompt: 'four original guardians' },
+    ]);
+
+    expect(ledger).toEqual([
+      {
+        id: 'AD-001',
+        package: 'A',
+        prompt: 'four original guardians',
+        status: 'planned',
+        rightsStatus: 'original-generated',
+        sourceFiles: [],
+        runtimeFiles: [],
+        notes: [],
+      },
+      {
+        id: 'MON-BOSS-001',
+        package: 'G',
+        prompt: 'colossal original beast',
+        status: 'planned',
+        rightsStatus: 'original-generated',
+        sourceFiles: [],
+        runtimeFiles: [],
+        notes: [],
+      },
+    ]);
   });
 });
