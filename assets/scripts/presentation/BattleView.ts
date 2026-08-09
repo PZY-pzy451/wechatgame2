@@ -262,6 +262,19 @@ export class BattleView {
     g.lineWidth = snapshot.match.phase === MatchPhase.FinalCollapse ? 8 : 3;
     g.circle(0, 0, snapshot.match.phase === MatchPhase.FinalCollapse ? 88 : 78);
     g.stroke();
+    if (snapshot.centerCaptureTeamId !== null && snapshot.centerCaptureProgress > 0) {
+      g.strokeColor = teamColor(snapshot.centerCaptureTeamId);
+      g.lineWidth = 12;
+      g.arc(
+        0,
+        0,
+        98,
+        -Math.PI / 2,
+        -Math.PI / 2 + Math.PI * 2 * snapshot.centerCaptureProgress,
+        false,
+      );
+      g.stroke();
+    }
     g.fillColor = ownerColor;
     g.moveTo(0, 38);
     g.lineTo(28, 0);

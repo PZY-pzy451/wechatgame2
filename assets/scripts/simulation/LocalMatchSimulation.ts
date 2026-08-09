@@ -3,7 +3,7 @@ import { MonsterBrain, type MonsterArchetype } from '../ai/MonsterBrain';
 import { visualMemberCountForArmyLevel } from '../army/Squad';
 import { canDamageCore } from '../base/BaseCore';
 import {
-  claimCenterObjective,
+  advanceCenterCapture,
   createFinalCollapse,
   getBuildingDamageMultiplier,
   removeDestroyedCore,
@@ -16,11 +16,16 @@ import { createSpawnPlan, type AssaultDirection } from '../battle/SpawnDirector'
 import {
   advanceBuild,
   applyDeposit as applyBuildDeposit,
+  beginUpgrade,
   createBuildSite,
   getBuildFundingState,
   type BuildSiteState,
   type BuildingType,
 } from '../domain/BuildRules';
+import {
+  deriveBuildingEffects,
+  selectActiveBuildSites,
+} from '../domain/BuildingEffectRules';
 import {
   applyGrowthChoice,
   createGrowthState,
@@ -43,6 +48,7 @@ import {
   type Facing,
 } from '../domain/PresentationState';
 import type { ResourceEventFields } from '../domain/VisualEventTypes';
+import { allocateContestedResource } from '../domain/ResourceCompetitionRules';
 import {
   collectResource,
   depositResource,
@@ -89,6 +95,7 @@ export interface LocalResourceSnapshot {
   readonly remaining: number;
   readonly maxAmount: number;
   readonly respawnRemaining: number;
+  readonly sourceKind: 'world' | 'defeat-drop';
 }
 
 export interface LocalBuildingSnapshot {
@@ -126,6 +133,7 @@ export type MatchEventCode =
   | 'WAVE_SPAWN'
   | 'GROWTH_APPLIED'
   | 'PLAYER_DEFEATED'
+  | 'RESOURCE_DROPPED'
   | 'CORE_DESTROYED'
   | 'CENTER_CLAIMED'
   | 'MATCH_FINISHED';
@@ -154,6 +162,8 @@ export interface LocalMatchSnapshot {
   readonly monsters: readonly LocalMonsterSnapshot[];
   readonly pendingGrowthChoices: Readonly<Record<TeamId, readonly GrowthChoice[]>>;
   readonly centerObjectiveOwnerId: TeamId | null;
+  readonly centerCaptureTeamId: TeamId | null;
+  readonly centerCaptureProgress: number;
   readonly survivingCoreIds: readonly TeamId[];
   readonly winnerId: TeamId | null;
   readonly events: readonly LocalMatchEvent[];
@@ -200,6 +210,8 @@ interface MutableResource {
   remaining: number;
   maxAmount: number;
   respawnRemaining: number;
+  respawns: boolean;
+  sourceKind: 'world' | 'defeat-drop';
 }
 
 interface MutableBuilding {
@@ -242,7 +254,7 @@ const MONSTER_BRAINS: Readonly<Record<MonsterArchetype, MonsterBrain>> = {
   boss: new MonsterBrain('boss'),
 };
 
-const RESOURCE_LAYOUT: readonly Omit<MutableResource, 'remaining' | 'respawnRemaining'>[] = [
+const RESOURCE_LAYOUT: readonly Omit<MutableResource, 'remaining' | 'respawnRemaining' | 'respawns' | 'sourceKind'>[] = [
   { id: 'material-west', type: 'material', rare: false, position: { x: -275, y: -105 }, maxAmount: 240 },
   { id: 'material-east', type: 'material', rare: false, position: { x: 275, y: 105 }, maxAmount: 240 },
   { id: 'material-north', type: 'material', rare: false, position: { x: -90, y: 170 }, maxAmount: 220 },
@@ -313,6 +325,7 @@ export class LocalMatchSimulation {
   private eventSerial = 0;
   private readonly events: LocalMatchEvent[] = [];
   private monsterSerial = 0;
+  private dropSerial = 0;
 
   public constructor(options: LocalMatchSimulationOptions = {}) {
     const scale = options.phaseDurationScale ?? 1;
@@ -358,6 +371,8 @@ export class LocalMatchSimulation {
       position: { ...resource.position },
       remaining: resource.maxAmount,
       respawnRemaining: 0,
+      respawns: true,
+      sourceKind: 'world',
     }));
     this.buildings = this.teamIds.flatMap((teamId) =>
       BUILD_CONFIGS.map((config, index) => ({
@@ -466,6 +481,8 @@ export class LocalMatchSimulation {
         violet: this.pendingGrowthChoices.violet.map((choice) => ({ ...choice })),
       },
       centerObjectiveOwnerId: this.asTeamId(this.finalCollapse?.centerObjectiveOwnerId ?? null),
+      centerCaptureTeamId: this.asTeamId(this.finalCollapse?.centerCaptureTeamId ?? null),
+      centerCaptureProgress: this.finalCollapse?.centerCaptureProgress ?? 0,
       survivingCoreIds: (this.finalCollapse?.survivingCoreIds ?? this.teamIds)
         .map((id) => this.asTeamId(id))
         .filter((id): id is TeamId => id !== null),
@@ -544,7 +561,9 @@ export class LocalMatchSimulation {
         lastVisualDelta:
           player.growth.lastVisualDelta === null ? null : { ...player.growth.lastVisualDelta },
       },
-      armyVisualCount: visualMemberCountForArmyLevel(player.growth.levels.army),
+      armyVisualCount:
+        visualMemberCountForArmyLevel(player.growth.levels.army) +
+        this.buildingEffectsFor(player.id).squadVisualMembers,
       respawnRemaining: player.respawnRemaining,
       eliminated: player.eliminated,
       totalDeposited: player.totalDeposited,
@@ -568,7 +587,16 @@ export class LocalMatchSimulation {
     const player = this.players[teamId];
     const match = this.director.getSnapshot();
     if (match.phase === MatchPhase.FinalCollapse) {
-      if (this.finalCollapse?.centerObjectiveOwnerId === null) return CENTER;
+      const ownerId = this.asTeamId(this.finalCollapse?.centerObjectiveOwnerId ?? null);
+      const challenger = this.teamIds
+        .filter((candidateId) => candidateId !== ownerId && !this.players[candidateId].eliminated)
+        .sort(
+          (leftId, rightId) =>
+            distance(this.players[leftId].position, CENTER) -
+              distance(this.players[rightId].position, CENTER) ||
+            leftId.localeCompare(rightId),
+        )[0];
+      if (challenger === teamId) return CENTER;
       return this.closestEnemy(teamId, player.position)?.homePosition ?? CENTER;
     }
     if (match.phase === MatchPhase.Warning || match.phase === MatchPhase.Assault) {
@@ -655,22 +683,36 @@ export class LocalMatchSimulation {
     const canRespawn = this.finalCollapse === null;
     for (const resource of this.resources) {
       if (resource.remaining <= 0) {
-        if (canRespawn) {
+        if (resource.respawns && canRespawn) {
           resource.respawnRemaining = Math.max(0, resource.respawnRemaining - dt);
           if (resource.respawnRemaining === 0) resource.remaining = resource.maxAmount;
         }
         continue;
       }
-      for (const player of Object.values(this.players)) {
-        if (player.eliminated || player.respawnRemaining > 0) continue;
-        if (distance(player.position, resource.position) > COLLECTION_RADIUS) continue;
-        const rate = resource.rare ? 10 : 22;
-        const requested = Math.min(resource.remaining, rate * player.growth.gatherMultiplier * dt);
-        const result = collectResource(player.carried, resource.type, requested);
+      const contenders = Object.values(this.players).filter(
+        (player) =>
+          !player.eliminated &&
+          player.respawnRemaining <= 0 &&
+          distance(player.position, resource.position) <= COLLECTION_RADIUS,
+      );
+      const rate = resource.rare ? 10 : 22;
+      const allocations = allocateContestedResource(
+        resource.remaining,
+        contenders.map((player) => ({
+          id: player.id,
+          requested: rate * player.growth.gatherMultiplier * dt,
+          remainingCapacity: Math.max(
+            0,
+            player.carried.capacity - player.carried.material - player.carried.soul,
+          ),
+        })),
+      );
+      let collectedTotal = 0;
+      for (const player of contenders) {
+        const result = collectResource(player.carried, resource.type, allocations[player.id] ?? 0);
         if (result.collected <= 0) continue;
         player.carried = result.inventory;
-        resource.remaining -= result.collected;
-        if (resource.remaining <= 0) resource.respawnRemaining = 12;
+        collectedTotal += result.collected;
         this.emit({
           code: 'COLLECT',
           message: `${player.displayName}自动采集`,
@@ -683,6 +725,12 @@ export class LocalMatchSimulation {
           targetPosition: { ...player.position },
         });
       }
+      resource.remaining = Math.max(0, resource.remaining - collectedTotal);
+      if (resource.remaining <= 0 && resource.respawns) resource.respawnRemaining = 12;
+    }
+    for (let index = this.resources.length - 1; index >= 0; index -= 1) {
+      const resource = this.resources[index];
+      if (!resource.respawns && resource.remaining <= 0) this.resources.splice(index, 1);
     }
   }
 
@@ -714,12 +762,30 @@ export class LocalMatchSimulation {
 
   private updateBuildings(dt: number): void {
     for (const teamId of this.teamIds) {
-      const active = this.buildings.find(
-        (building) => building.teamId === teamId && building.state.phase !== 'complete',
-      );
-      if (active === undefined) continue;
       const player = this.players[teamId];
-      if (active.state.phase === 'funding') {
+      for (const building of this.buildings.filter((candidate) => candidate.teamId === teamId)) {
+        if (building.state.phase !== 'complete' || building.state.level >= player.growth.baseTier) continue;
+        const upgradeLevel = building.state.level + 1;
+        building.state = beginUpgrade(
+          building.state,
+          {
+            material: Math.ceil(building.state.cost.material * (1 + upgradeLevel * 0.35)),
+            soul: Math.ceil(Math.max(4, building.state.cost.soul) * (1 + upgradeLevel * 0.25)),
+          },
+          building.state.buildSeconds * 1.25,
+        );
+      }
+      const teamBuildings = this.buildings.filter((building) => building.teamId === teamId);
+      const activeStates = selectActiveBuildSites(
+        teamBuildings.map((building) => building.state),
+        player.growth.buildSlots,
+      );
+      const activeBuildings = activeStates
+        .map((state) => teamBuildings.find((building) => building.state.id === state.id))
+        .filter((building): building is MutableBuilding => building !== undefined);
+
+      for (const active of activeBuildings) {
+        if (active.state.phase === 'funding' || active.state.phase === 'upgrading') {
         let warehouse: CarriedInventory = { ...player.stored, capacity: Number.MAX_SAFE_INTEGER };
         for (const resource of ['material', 'soul'] as const) {
           const result = applyBuildDeposit(
@@ -745,20 +811,21 @@ export class LocalMatchSimulation {
           }
         }
         player.stored = { material: warehouse.material, soul: warehouse.soul };
-      }
-      active.state = advanceBuild(active.state, dt);
-      if (active.state.level > active.previousLevel) {
-        active.previousLevel = active.state.level;
-        this.emit({
-          code: 'BUILD_COMPLETE',
-          message: `${player.displayName}的${active.state.buildingType}建成`,
-          teamId,
-          value: active.state.level,
-          sourceId: active.state.id,
-          targetId: active.state.id,
-          sourcePosition: { ...active.position },
-          targetPosition: { ...active.position },
-        });
+        }
+        active.state = advanceBuild(active.state, dt);
+        if (active.state.level > active.previousLevel) {
+          active.previousLevel = active.state.level;
+          this.emit({
+            code: 'BUILD_COMPLETE',
+            message: `${player.displayName}的${active.state.buildingType}建成`,
+            teamId,
+            value: active.state.level,
+            sourceId: active.state.id,
+            targetId: active.state.id,
+            sourcePosition: { ...active.position },
+            targetPosition: { ...active.position },
+          });
+        }
       }
     }
   }
@@ -814,7 +881,7 @@ export class LocalMatchSimulation {
             : canDamageCore(this.director.getSnapshot().waveNumber) ? 0.08 : 0;
           const receivedDamage = applyGrowthDamageReduction(
             damage * protectionMultiplier,
-            target.growth.coreDamageReduction,
+            this.coreDamageReductionFor(target.id),
           );
           target.coreHp = Math.max(0, target.coreHp - receivedDamage);
           const isBossQuake = monster.archetype === 'boss' && monster.attackSequence % 3 === 0;
@@ -860,7 +927,7 @@ export class LocalMatchSimulation {
           const monster = this.monsters.find((candidate) => candidate.id === target.id);
           if (monster === undefined) continue;
           monster.hp = Math.max(0, monster.hp - 12 * player.growth.damageMultiplier);
-          if (monster.hp > 0) this.startAction(monster, 'hurt', 0.2);
+          if (monster.hp > 0) this.startHurt(monster, 0.2);
         }
         const primary = attackTargets[0];
         if (primary !== undefined && player.growth.shockwaveRadius > 0) {
@@ -871,7 +938,7 @@ export class LocalMatchSimulation {
               distance(primary.position, monster.position) > player.growth.shockwaveRadius
             ) continue;
             monster.hp = Math.max(0, monster.hp - 6 * player.growth.damageMultiplier);
-            if (monster.hp > 0) this.startAction(monster, 'hurt', 0.2);
+            if (monster.hp > 0) this.startHurt(monster, 0.2);
           }
         }
         player.attackCooldown = 0.9;
@@ -895,12 +962,15 @@ export class LocalMatchSimulation {
         player.attackCooldown = 0.9;
         this.startAction(player, 'attack', 0.6);
         if (enemy.hp <= 0) this.defeatPlayer(enemy);
-        else this.startAction(enemy, 'hurt', 0.2);
+        else this.startHurt(enemy, 0.2);
       }
     }
 
     for (const player of Object.values(this.players)) {
-      if (player.eliminated || player.respawnRemaining > 0 || player.growth.squadDamagePerSecond <= 0) {
+      const buildingEffects = this.buildingEffectsFor(player.id);
+      const squadDamagePerSecond =
+        player.growth.squadDamagePerSecond + buildingEffects.squadDamagePerSecond;
+      if (player.eliminated || player.respawnRemaining > 0 || squadDamagePerSecond <= 0) {
         continue;
       }
       const target = selectCleaveTargets(
@@ -915,13 +985,13 @@ export class LocalMatchSimulation {
       monster.hp = Math.max(
         0,
         monster.hp - calculateSquadDamage(
-          player.growth.squadDamagePerSecond,
+          squadDamagePerSecond,
           player.growth.squadEliteMultiplier,
           monster.archetype,
           dt,
         ),
       );
-      if (monster.hp > 0) this.startAction(monster, 'hurt', 0.2);
+      if (monster.hp > 0) this.startHurt(monster, 0.2);
     }
 
     for (const building of this.buildings) {
@@ -930,8 +1000,8 @@ export class LocalMatchSimulation {
         .filter((monster) => monster.hp > 0 && distance(building.position, monster.position) <= 190)
         .sort((left, right) => distance(building.position, left.position) - distance(building.position, right.position))[0];
       if (target !== undefined) {
-        target.hp = Math.max(0, target.hp - 8 * dt);
-        if (target.hp > 0) this.startAction(target, 'hurt', 0.2);
+        target.hp = Math.max(0, target.hp - 8 * building.state.level * dt);
+        if (target.hp > 0) this.startHurt(target, 0.2);
       }
     }
     this.stageDefeatedMonsters();
@@ -948,6 +1018,34 @@ export class LocalMatchSimulation {
     player.respawnRemaining = 4;
     player.moveInput = { x: 0, y: 0 };
     this.startAction(player, 'defeat', 0.8);
+    for (const [index, resourceType] of (['material', 'soul'] as const).entries()) {
+      const amount = result.dropped[resourceType];
+      if (amount <= 0) continue;
+      const id = `drop-${++this.dropSerial}-${resourceType}`;
+      const position = { x: player.position.x + (index === 0 ? -10 : 10), y: player.position.y };
+      this.resources.push({
+        id,
+        type: resourceType,
+        rare: resourceType === 'soul',
+        position,
+        remaining: amount,
+        maxAmount: amount,
+        respawnRemaining: 0,
+        respawns: false,
+        sourceKind: 'defeat-drop',
+      });
+      this.emit({
+        code: 'RESOURCE_DROPPED',
+        message: `${player.displayName}掉落可争夺资源`,
+        teamId: player.id,
+        value: amount,
+        resourceType,
+        sourceId: player.id,
+        targetId: id,
+        sourcePosition: { ...player.position },
+        targetPosition: position,
+      });
+    }
     this.emit({ code: 'PLAYER_DEFEATED', message: `${player.displayName}被击倒，4秒后复苏`, teamId: player.id });
   }
 
@@ -971,18 +1069,37 @@ export class LocalMatchSimulation {
     }
   }
 
+  private buildingEffectsFor(teamId: TeamId): ReturnType<typeof deriveBuildingEffects> {
+    return deriveBuildingEffects(
+      this.buildings
+        .filter((building) => building.teamId === teamId)
+        .map((building) => building.state),
+    );
+  }
+
+  private coreDamageReductionFor(teamId: TeamId): number {
+    const growthReduction = this.players[teamId].growth.coreDamageReduction;
+    const buildingReduction = this.buildingEffectsFor(teamId).coreDamageReduction;
+    return Math.min(0.65, 1 - (1 - growthReduction) * (1 - buildingReduction));
+  }
+
   private updateFinalCollapse(dt: number): void {
     if (this.finalCollapse === null) return;
+    const previousOwnerId = this.finalCollapse.centerObjectiveOwnerId;
+    const centerOccupants = this.teamIds.filter((teamId) => {
+      const player = this.players[teamId];
+      return !player.eliminated && player.respawnRemaining <= 0 && distance(player.position, CENTER) <= 58;
+    });
+    this.finalCollapse = advanceCenterCapture(this.finalCollapse, centerOccupants, dt);
+    if (this.finalCollapse.centerObjectiveOwnerId !== previousOwnerId) {
+      const ownerId = this.asTeamId(this.finalCollapse.centerObjectiveOwnerId);
+      if (ownerId !== null) {
+        this.emit({ code: 'CENTER_CLAIMED', message: `${this.players[ownerId].displayName}占领山海界心`, teamId: ownerId });
+      }
+    }
     for (const teamId of this.teamIds) {
       const player = this.players[teamId];
       if (player.eliminated || player.respawnRemaining > 0) continue;
-      if (
-        this.finalCollapse.centerObjectiveOwnerId === null &&
-        distance(player.position, CENTER) <= 58
-      ) {
-        this.finalCollapse = claimCenterObjective(this.finalCollapse, teamId);
-        this.emit({ code: 'CENTER_CLAIMED', message: `${player.displayName}占领山海界心`, teamId });
-      }
       const enemy = this.activeEnemies(teamId)
         .filter((candidate) => distance(player.position, candidate.homePosition) <= 78)
         .sort((left, right) => distance(player.position, left.homePosition) - distance(player.position, right.homePosition) || left.id.localeCompare(right.id))[0];
@@ -991,7 +1108,7 @@ export class LocalMatchSimulation {
       const baseDamage = teamId === 'blue' ? 24 : 21;
       const receivedDamage = applyGrowthDamageReduction(
         baseDamage * multiplier * dt,
-        enemy.growth.coreDamageReduction,
+        this.coreDamageReductionFor(enemy.id),
       );
       enemy.coreHp = Math.max(0, enemy.coreHp - receivedDamage);
       if (enemy.coreHp <= 0) {
@@ -1124,6 +1241,11 @@ export class LocalMatchSimulation {
     actor.actionState = action;
     actor.actionStartedAt = this.elapsedSeconds;
     actor.actionStateUntil = this.elapsedSeconds + durationSeconds;
+  }
+
+  private startHurt(actor: MutablePlayer | MutableMonster, durationSeconds: number): void {
+    if (actor.actionState === 'hurt' && this.elapsedSeconds < actor.actionStateUntil) return;
+    this.startAction(actor, 'hurt', durationSeconds);
   }
 
   private stageDefeatedMonsters(): void {

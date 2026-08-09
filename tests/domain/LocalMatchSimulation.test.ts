@@ -98,6 +98,19 @@ describe('LocalMatchSimulation', () => {
     expect(funded?.targetId).toEqual(expect.any(String));
   });
 
+  it('funds two construction slots in parallel without a build menu or manual selection', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: [] });
+
+    simulation.update(0.1);
+    const fundedTargets = simulation.getSnapshot().events
+      .filter((event) => event.code === 'BUILD_FUNDED' && event.teamId === 'blue')
+      .map((event) => event.targetId);
+
+    expect(fundedTargets).toContain('blue-tower');
+    expect(fundedTargets).toContain('blue-barracks');
+    expect(fundedTargets).not.toContain('blue-territoryMarker');
+  });
+
   it('offers three routes and applies a visible body choice', () => {
     const simulation = new LocalMatchSimulation({
       botTeams: ['red'],
@@ -277,6 +290,49 @@ describe('LocalMatchSimulation', () => {
     expect(activeAgain.respawnRemaining).toBe(0);
     expect(activeAgain.actionState).toBe('idle');
     expect(activeAgain.position).toEqual(activeAgain.homePosition);
+  });
+
+  it('drops carried resources into the battlefield so the victor can auto-collect them', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: [] });
+    simulation.setMoveInput('blue', { x: 1, y: 0.18 });
+    simulation.setMoveInput('red', { x: -1, y: -0.18 });
+    simulation.update(0.8);
+    simulation.setMoveInput('blue', { x: 0, y: 0 });
+    simulation.setMoveInput('red', { x: 0, y: 0 });
+    simulation.update(0.6);
+
+    expect(simulation.getSnapshot().players.blue.carried.material).toBeGreaterThan(0);
+    expect(simulation.getSnapshot().players.red.carried.material).toBeGreaterThan(0);
+
+    simulation.setMoveInput('blue', { x: 1, y: 0.18 });
+    simulation.setMoveInput('red', { x: -1, y: -0.18 });
+    let met = false;
+    for (let index = 0; index < 200; index += 1) {
+      const snapshot = simulation.getSnapshot();
+      const dx = snapshot.players.red.position.x - snapshot.players.blue.position.x;
+      const dy = snapshot.players.red.position.y - snapshot.players.blue.position.y;
+      if (Math.hypot(dx, dy) <= 70) {
+        simulation.setMoveInput('blue', { x: 0, y: 0 });
+        simulation.setMoveInput('red', { x: 0, y: 0 });
+        met = true;
+        break;
+      }
+      simulation.setMoveInput('blue', { x: dx, y: dy });
+      simulation.setMoveInput('red', { x: -dx, y: -dy });
+      simulation.update(0.05);
+    }
+    expect(met).toBe(true);
+    for (let index = 0; index < 500; index += 1) {
+      simulation.update(0.05);
+      if (simulation.getSnapshot().events.some((event) => event.code === 'RESOURCE_DROPPED')) break;
+    }
+    simulation.update(0.2);
+    const events = simulation.getSnapshot().events;
+    const drop = events.find((event) => event.code === 'RESOURCE_DROPPED');
+
+    expect(drop?.targetId).toMatch(/^drop-/);
+    expect(events.some((event) => event.code === 'COLLECT' && event.sourceId === drop?.targetId))
+      .toBe(true);
   });
 
   it('keeps a defeated monster in dissolve long enough to animate before removal', () => {

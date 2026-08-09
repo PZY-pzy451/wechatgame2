@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  advanceCenterCapture,
   claimCenterObjective,
   createFinalCollapse,
   getBuildingDamageMultiplier,
@@ -15,6 +16,8 @@ describe('FinalCollapse', () => {
       coreProtectionEnabled: false,
       centerObjectiveActive: true,
       centerObjectiveOwnerId: null,
+      centerCaptureTeamId: null,
+      centerCaptureProgress: 0,
       survivingCoreIds: ['blue', 'red'],
     });
   });
@@ -34,5 +37,27 @@ describe('FinalCollapse', () => {
 
   it('rejects an eliminated player attempting to claim the objective', () => {
     expect(() => claimCenterObjective(createFinalCollapse(['blue']), 'red')).toThrow(Error);
+  });
+
+  it('requires a three-second uncontested hold and allows the objective to be reclaimed', () => {
+    let state = createFinalCollapse(['blue', 'red']);
+    state = advanceCenterCapture(state, ['blue'], 2.9);
+    expect(state.centerObjectiveOwnerId).toBeNull();
+    expect(state.centerCaptureProgress).toBeCloseTo(2.9 / 3);
+
+    state = advanceCenterCapture(state, ['blue'], 0.1);
+    expect(state.centerObjectiveOwnerId).toBe('blue');
+    expect(state.centerCaptureProgress).toBe(0);
+
+    state = advanceCenterCapture(state, ['red'], 3);
+    expect(state.centerObjectiveOwnerId).toBe('red');
+  });
+
+  it('resets capture progress when multiple teams contest the center', () => {
+    let state = advanceCenterCapture(createFinalCollapse(['blue', 'red']), ['blue'], 1.5);
+    state = advanceCenterCapture(state, ['blue', 'red'], 0.1);
+
+    expect(state.centerCaptureTeamId).toBeNull();
+    expect(state.centerCaptureProgress).toBe(0);
   });
 });
