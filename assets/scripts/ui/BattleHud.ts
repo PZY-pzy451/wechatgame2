@@ -3,10 +3,23 @@ import { Color, Graphics, Node } from 'cc';
 import { MatchPhase } from '../battle/MatchPhase';
 import type { GrowthChoice, GrowthRoute } from '../domain/GrowthRules';
 import type { LocalMatchSnapshot, TeamId, WorldPoint } from '../simulation/LocalMatchSimulation';
-import { addText, createButton, createLayer, drawPanel, UI_COLORS } from '../presentation/UiKit';
+import {
+  addText,
+  createButton,
+  createLayer,
+  drawMaterialIcon,
+  drawPanel,
+  drawSoulIcon,
+  UI_COLORS,
+} from '../presentation/UiKit';
+import {
+  createAccessibilitySettings,
+  type AccessibilitySettings,
+} from './AccessibilitySettings';
 
 export interface BattleHudCallbacks {
   readonly chooseGrowth: (route: GrowthRoute) => void;
+  readonly accessibility?: Partial<AccessibilitySettings>;
 }
 
 const ROUTE_TEXT: Readonly<Record<GrowthRoute, { readonly title: string; readonly description: string }>> = {
@@ -26,10 +39,13 @@ const PHASE_TEXT: Readonly<Record<MatchPhase, string>> = {
   [MatchPhase.Finished]: '对局结束',
 };
 
+const EMPTY_BACKPACK_SEGMENT = new Color(8, 15, 20, 220);
+
 export class BattleHud {
   public readonly root: Node;
   private readonly graphics: Graphics;
   private readonly resourceLabel;
+  private readonly soulLabel;
   private readonly carriedLabel;
   private readonly waveLabel;
   private readonly threatLabel;
@@ -43,19 +59,28 @@ export class BattleHud {
   private growthSignature = '';
   private joystickInput: WorldPoint = { x: 0, y: 0 };
   private joystickActive = false;
+  private readonly accessibility: AccessibilitySettings;
+  private lastStoredMaterial: number | null = null;
+  private lastStoredSoul: number | null = null;
+  private materialPulseUntil = 0;
+  private soulPulseUntil = 0;
+  private materialSpentUntil = 0;
+  private soulSpentUntil = 0;
 
   public constructor(parent: Node, private readonly callbacks: BattleHudCallbacks) {
+    this.accessibility = createAccessibilitySettings(callbacks.accessibility);
     this.root = createLayer(parent, 'BattleHud');
     this.graphics = this.root.addComponent(Graphics);
-    this.resourceLabel = addText(this.root, 'Resources', '', -440, 306, 330, 40, 22);
-    this.carriedLabel = addText(this.root, 'Carried', '', -440, 282, 330, 24, 15, UI_COLORS.muted, 1);
+    this.resourceLabel = addText(this.root, 'MaterialValue', '', -535, 306, 90, 40, 22);
+    this.soulLabel = addText(this.root, 'SoulValue', '', -375, 306, 90, 40, 22);
+    this.carriedLabel = addText(this.root, 'Carried', '', -330, 282, 110, 24, 15, UI_COLORS.muted, 1);
     this.waveLabel = addText(this.root, 'Wave', '', 0, 307, 260, 38, 24, UI_COLORS.gold);
     this.threatLabel = addText(this.root, 'Threat', '', 0, 279, 280, 24, 16, UI_COLORS.ink, 1);
     this.blueCoreLabel = addText(this.root, 'BlueCore', '', -535, 177, 150, 72, 18);
     this.redCoreLabel = addText(this.root, 'RedCore', '', 535, 177, 150, 72, 18);
     this.contextLabel = addText(this.root, 'Context', '', 0, -316, 540, 34, 18, UI_COLORS.ink);
     this.eventLabel = addText(this.root, 'Event', '', 0, 232, 570, 34, 17, UI_COLORS.gold);
-    this.joystickLabel = addText(this.root, 'JoystickHint', '拖动这里移动\n采集·投放·战斗全自动', -520, -280, 180, 52, 15, UI_COLORS.muted, 1);
+    this.joystickLabel = addText(this.root, 'JoystickHint', '', -520, -280, 180, 52, 15, UI_COLORS.muted, 1);
     const minimap = new Node('Minimap');
     minimap.setPosition(515, -260);
     this.root.addChild(minimap);
@@ -73,10 +98,12 @@ export class BattleHud {
 
   public render(snapshot: LocalMatchSnapshot): void {
     const blue = snapshot.players.blue;
+    this.updateResourceDeltas(snapshot);
     const enemyIds = snapshot.teamIds.filter((teamId) => teamId !== 'blue');
     const survivingEnemies = enemyIds.filter((teamId) => !snapshot.players[teamId].eliminated).length;
-    this.resourceLabel.string = `灵材 ${Math.floor(blue.stored.material)}   兽魂 ${Math.floor(blue.stored.soul)}`;
-    this.carriedLabel.string = `随身 ${Math.floor(blue.carried.material + blue.carried.soul)} / ${Math.floor(blue.carried.capacity)}`;
+    this.resourceLabel.string = `${Math.floor(blue.stored.material)}`;
+    this.soulLabel.string = `${Math.floor(blue.stored.soul)}`;
+    this.carriedLabel.string = `${Math.floor(blue.carried.material + blue.carried.soul)} / ${Math.floor(blue.carried.capacity)}`;
     this.waveLabel.string = `第 ${snapshot.match.waveNumber} 波 · ${Math.ceil(snapshot.match.remainingSeconds)}s`;
     this.threatLabel.string = `${PHASE_TEXT[snapshot.match.phase]}  ·  威胁 ${snapshot.match.threatLevel}`;
     this.blueCoreLabel.string = `我方界心\n${Math.ceil(blue.coreHp)} / ${blue.maxCoreHp}`;
@@ -84,7 +111,10 @@ export class BattleHud {
       ? `敌方界心\n${Math.ceil(snapshot.players[enemyIds[0]].coreHp)} / ${snapshot.players[enemyIds[0]].maxCoreHp}`
       : `敌方界心\n${survivingEnemies} / ${enemyIds.length} 座存活`;
     this.contextLabel.string = this.contextText(snapshot);
-    this.eventLabel.string = snapshot.events[snapshot.events.length - 1]?.message ?? '妖潮正在逼近，先出门搜集灵材';
+    this.eventLabel.string = this.eventText(snapshot);
+    this.joystickLabel.string = snapshot.elapsedSeconds < 10 || this.accessibility.showInteractionText
+      ? '拖动移动\n采集·投放·战斗全自动'
+      : '';
     this.drawHud(snapshot);
     this.drawMinimap(snapshot);
     this.renderGrowthChoices(snapshot.pendingGrowthChoices.blue);
@@ -106,7 +136,37 @@ export class BattleHud {
     this.panel(g, 0, 298, 300, 66, phaseColor);
     this.panel(g, -535, 177, 158, 82, UI_COLORS.blueDark);
     this.panel(g, 535, 177, 158, 82, new Color(104, 37, 40, 245));
-    this.panel(g, 0, -316, 560, 38, UI_COLORS.panelSoft);
+    if (this.contextLabel.string.length > 0) {
+      this.panel(g, 0, -316, 560, 38, UI_COLORS.panelSoft);
+    }
+
+    const materialScale = this.resourcePulseScale(
+      snapshot.elapsedSeconds,
+      this.materialPulseUntil,
+    );
+    const soulScale = this.resourcePulseScale(snapshot.elapsedSeconds, this.soulPulseUntil);
+    drawMaterialIcon(g, -590, 306, 10 * materialScale);
+    drawSoulIcon(g, -430, 306, 10 * soulScale);
+    if (snapshot.elapsedSeconds < this.materialSpentUntil) {
+      this.drawSpendNotch(g, -590, 288, UI_COLORS.green);
+    }
+    if (snapshot.elapsedSeconds < this.soulSpentUntil) {
+      this.drawSpendNotch(g, -430, 288, UI_COLORS.soul);
+    }
+
+    const blue = snapshot.players.blue;
+    const capacity = Math.max(1, blue.carried.capacity);
+    const materialSegments = Math.round(Math.min(1, blue.carried.material / capacity) * 10);
+    const filledSegments = Math.round(
+      Math.min(1, (blue.carried.material + blue.carried.soul) / capacity) * 10,
+    );
+    for (let index = 0; index < 10; index += 1) {
+      g.fillColor = index >= filledSegments
+        ? EMPTY_BACKPACK_SEGMENT
+        : index < materialSegments ? UI_COLORS.green : UI_COLORS.soul;
+      g.roundRect(-596 + index * 18, 277, 14, 9, 3);
+      g.fill();
+    }
 
     this.healthBar(g, -585, 126, 100, snapshot.players.blue.coreHp / snapshot.players.blue.maxCoreHp, UI_COLORS.blue);
     const enemyIds = snapshot.teamIds.filter((teamId) => teamId !== 'blue');
@@ -206,6 +266,9 @@ export class BattleHud {
         ? '已占领山海界心：对建筑伤害 +25%'
         : '最终归墟：夺取中央界心，摧毁敌方核心';
     }
+    if (snapshot.match.phase === MatchPhase.Warning) return '红色边框 = 妖潮预警，立即回城';
+    if (snapshot.match.phase === MatchPhase.Assault) return '守界战：英雄、军团与箭塔正在自动迎敌';
+    if (!this.accessibility.showInteractionText) return '';
     const player = snapshot.players.blue;
     const nearHome = Math.hypot(player.position.x - player.homePosition.x, player.position.y - player.homePosition.y) <= 108;
     const nearResource = snapshot.resources.some(
@@ -213,9 +276,54 @@ export class BattleHud {
     );
     if (nearHome && player.carried.material + player.carried.soul > 0) return '回城范围：正在自动投放并投入建设';
     if (nearResource) return '资源范围：正在自动采集，无需点击';
-    if (snapshot.match.phase === MatchPhase.Warning) return '红色边框 = 妖潮预警，立即回城';
-    if (snapshot.match.phase === MatchPhase.Assault) return '守界战：英雄、军团与箭塔正在自动攻击';
     return '拖动左下移动；靠近资源自动采集，回城自动投放';
+  }
+
+  private eventText(snapshot: LocalMatchSnapshot): string {
+    for (let index = snapshot.events.length - 1; index >= 0; index -= 1) {
+      const event = snapshot.events[index];
+      if (snapshot.elapsedSeconds - event.atSeconds > 4) break;
+      if (
+        event.code === 'COLLECT'
+        || event.code === 'DEPOSIT'
+        || event.code === 'BUILD_FUNDED'
+      ) continue;
+      return event.message;
+    }
+    return snapshot.elapsedSeconds < 7 ? '出门靠近资源；采集、投放与建设会自动完成' : '';
+  }
+
+  private updateResourceDeltas(snapshot: LocalMatchSnapshot): void {
+    const stored = snapshot.players.blue.stored;
+    if (this.lastStoredMaterial !== null && stored.material !== this.lastStoredMaterial) {
+      this.materialPulseUntil = snapshot.elapsedSeconds + 0.18;
+      if (stored.material < this.lastStoredMaterial) {
+        this.materialSpentUntil = snapshot.elapsedSeconds + 0.18;
+      }
+    }
+    if (this.lastStoredSoul !== null && stored.soul !== this.lastStoredSoul) {
+      this.soulPulseUntil = snapshot.elapsedSeconds + 0.18;
+      if (stored.soul < this.lastStoredSoul) {
+        this.soulSpentUntil = snapshot.elapsedSeconds + 0.18;
+      }
+    }
+    this.lastStoredMaterial = stored.material;
+    this.lastStoredSoul = stored.soul;
+  }
+
+  private resourcePulseScale(now: number, pulseUntil: number): number {
+    if (this.accessibility.reducedMotion || now >= pulseUntil) return 1;
+    const progress = 1 - (pulseUntil - now) / 0.18;
+    return 1 + Math.sin(Math.PI * Math.max(0, progress)) * 0.12;
+  }
+
+  private drawSpendNotch(graphics: Graphics, x: number, y: number, color: Color): void {
+    graphics.fillColor = color;
+    graphics.moveTo(x - 5, y + 4);
+    graphics.lineTo(x + 5, y + 4);
+    graphics.lineTo(x, y - 5);
+    graphics.close();
+    graphics.fill();
   }
 
   private panel(g: Graphics, x: number, y: number, width: number, height: number, color: Color): void {

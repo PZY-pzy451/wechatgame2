@@ -12,6 +12,10 @@ import type {
   TeamId,
 } from '../simulation/LocalMatchSimulation';
 import { BattleHud } from '../ui/BattleHud';
+import {
+  createAccessibilitySettings,
+  type AccessibilitySettings,
+} from '../ui/AccessibilitySettings';
 import { ResultPanel } from '../ui/ResultPanel';
 import { CocosNodePool, setNodeActive } from './CocosNodePool';
 import {
@@ -31,6 +35,7 @@ import { createLayer, UI_COLORS } from './UiKit';
 export interface BattleViewCallbacks {
   readonly chooseGrowth: (route: GrowthRoute) => void;
   readonly restart: () => void;
+  readonly accessibility?: Partial<AccessibilitySettings>;
 }
 
 export class BattleView {
@@ -48,6 +53,7 @@ export class BattleView {
   private readonly carryPresenter = new CarryPresenter();
   private readonly buildFundingPresenter = new BuildFundingPresenter();
   private readonly resourceTokenPresenter: ResourceTokenPresenter;
+  private readonly accessibility: AccessibilitySettings;
   private resultPanel: ResultPanel | null = null;
   private actorPresenter: ActorPresenter | null = null;
   private lastEventSerial = 0;
@@ -55,6 +61,7 @@ export class BattleView {
   private presentationNow = 0;
 
   public constructor(parent: Node, private readonly callbacks: BattleViewCallbacks) {
+    this.accessibility = createAccessibilitySettings(callbacks.accessibility);
     this.root = createLayer(parent, 'BattleView');
     this.world = createLayer(this.root, 'World');
     this.worldGraphics = this.world.addComponent(Graphics);
@@ -69,7 +76,10 @@ export class BattleView {
       setNodeActive,
       (node) => node.destroy(),
     );
-    this.hud = new BattleHud(this.root, { chooseGrowth: callbacks.chooseGrowth });
+    this.hud = new BattleHud(this.root, {
+      chooseGrowth: callbacks.chooseGrowth,
+      accessibility: this.accessibility,
+    });
   }
 
   public render(snapshot: LocalMatchSnapshot, deltaSeconds = 0): void {
@@ -86,7 +96,11 @@ export class BattleView {
     this.renderMonsters(snapshot.monsters, presentation?.monsterIds);
     this.renderSquads(squads, presentation?.squadIds);
     const visualCues = this.visualEventBridge.consume(snapshot, this.presentationNow);
-    this.resourceTokenPresenter.render(visualCues, this.presentationNow, false);
+    this.resourceTokenPresenter.render(
+      visualCues,
+      this.presentationNow,
+      this.accessibility.reducedMotion,
+    );
     this.hud.render(snapshot);
     if (snapshot.winnerId !== null && this.resultPanel === null) {
       this.resultPanel = new ResultPanel(this.root, snapshot, this.callbacks.restart);

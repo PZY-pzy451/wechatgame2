@@ -87,6 +87,59 @@ export function addText(
   return label;
 }
 
+export function drawMaterialIcon(
+  graphics: Graphics,
+  x: number,
+  y: number,
+  size: number,
+  fill = UI_COLORS.green,
+): void {
+  const notch = size * 0.38;
+  graphics.fillColor = fill;
+  graphics.moveTo(x - size + notch, y + size);
+  graphics.lineTo(x + size, y + size);
+  graphics.lineTo(x + size, y - size + notch);
+  graphics.lineTo(x + size - notch, y - size);
+  graphics.lineTo(x - size, y - size);
+  graphics.lineTo(x - size, y + size - notch);
+  graphics.close();
+  graphics.fill();
+  graphics.strokeColor = UI_COLORS.outline;
+  graphics.lineWidth = 2;
+  graphics.moveTo(x - size + notch, y + size);
+  graphics.lineTo(x + size, y + size);
+  graphics.lineTo(x + size, y - size + notch);
+  graphics.lineTo(x + size - notch, y - size);
+  graphics.lineTo(x - size, y - size);
+  graphics.lineTo(x - size, y + size - notch);
+  graphics.close();
+  graphics.stroke();
+}
+
+export function drawSoulIcon(
+  graphics: Graphics,
+  x: number,
+  y: number,
+  size: number,
+  fill = UI_COLORS.soul,
+): void {
+  graphics.fillColor = fill;
+  graphics.moveTo(x, y + size * 1.2);
+  graphics.lineTo(x + size, y);
+  graphics.lineTo(x, y - size * 1.2);
+  graphics.lineTo(x - size, y);
+  graphics.close();
+  graphics.fill();
+  graphics.strokeColor = UI_COLORS.outline;
+  graphics.lineWidth = 2;
+  graphics.moveTo(x, y + size * 1.2);
+  graphics.lineTo(x + size, y);
+  graphics.lineTo(x, y - size * 1.2);
+  graphics.lineTo(x - size, y);
+  graphics.close();
+  graphics.stroke();
+}
+
 export function createButton(
   parent: Node,
   name: string,

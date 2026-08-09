@@ -106,6 +106,10 @@ export class Boot extends Component {
     this.battleView = new BattleView(this.node, {
       chooseGrowth: (route) => this.chooseGrowth(route),
       restart: () => this.startMatch(),
+      accessibility: {
+        showInteractionText: qa.showInteractionText,
+        reducedMotion: qa.reducedMotion,
+      },
     });
     if (this.artCatalog !== null) this.battleView.setArtCatalog(this.artCatalog);
     this.battleView.render(this.simulation.getSnapshot());
@@ -193,17 +197,31 @@ function normalize(point: WorldPoint): WorldPoint {
   return length <= 0.001 ? { x: 0, y: 0 } : { x: point.x / Math.max(1, length), y: point.y / Math.max(1, length) };
 }
 
-function readQaOptions(): { readonly autoplay: boolean; readonly fast: boolean; readonly playerCount: 2 | 4 } {
+function readQaOptions(): {
+  readonly autoplay: boolean;
+  readonly fast: boolean;
+  readonly playerCount: 2 | 4;
+  readonly showInteractionText: boolean;
+  readonly reducedMotion: boolean;
+} {
   const packagedPlayerCount = (globalThis as typeof globalThis & {
     __SHANHAI_PLAYER_COUNT__?: number;
   }).__SHANHAI_PLAYER_COUNT__;
   if (typeof window === 'undefined') {
-    return { autoplay: false, fast: false, playerCount: packagedPlayerCount === 4 ? 4 : 2 };
+    return {
+      autoplay: false,
+      fast: false,
+      playerCount: packagedPlayerCount === 4 ? 4 : 2,
+      showInteractionText: false,
+      reducedMotion: false,
+    };
   }
   const params = new URLSearchParams(window.location.search);
   return {
     autoplay: params.get('autoplay') === '1',
     fast: params.get('fast') === '1',
     playerCount: packagedPlayerCount === 4 || params.get('players') === '4' ? 4 : 2,
+    showInteractionText: params.get('interactionText') === '1',
+    reducedMotion: params.get('reducedMotion') === '1',
   };
 }
