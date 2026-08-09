@@ -1,0 +1,7 @@
+START HERE
+1) Read AGENTS.md
+2) Read design spec
+3) Read MVP scope
+4) Follow implementation plan task-by-task
+5) Do not add manual gather/deposit/build
+6) Stop after human-validation build

@@ -1,0 +1,54 @@
+{
+  "threatLevels": {
+    "1": {
+      "melee": 8,
+      "ranged": 0,
+      "siege": 0,
+      "elite": 0,
+      "boss": 0
+    },
+    "2": {
+      "melee": 14,
+      "ranged": 0,
+      "siege": 0,
+      "elite": 0,
+      "boss": 0
+    },
+    "3": {
+      "melee": 14,
+      "ranged": 5,
+      "siege": 0,
+      "elite": 0,
+      "boss": 0
+    },
+    "4": {
+      "melee": 18,
+      "ranged": 6,
+      "siege": 0,
+      "elite": 1,
+      "boss": 0
+    },
+    "5": {
+      "melee": 20,
+      "ranged": 8,
+      "siege": 2,
+      "elite": 1,
+      "boss": 0
+    },
+    "6": {
+      "melee": 28,
+      "ranged": 10,
+      "siege": 3,
+      "elite": 2,
+      "boss": 0,
+      "multiDirection": true
+    },
+    "7": {
+      "melee": 18,
+      "ranged": 8,
+      "siege": 2,
+      "elite": 2,
+      "boss": 1
+    }
+  }
+}

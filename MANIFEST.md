@@ -1,0 +1,21 @@
+# Package Manifest
+
+- `README_START_HERE.md` — 使用入口。
+- `AGENTS.md` — Codex 强制规则。
+- `assets/reference/growth_routes_style_reference.png` — 用户提供的画风与成长结构基准。
+- `docs/00_product_brief.md` — 产品定位。
+- `docs/01_core_loop.md` — 核心循环。
+- `docs/02_art_direction.md` — 大色块/Q版/高可读美术规范。
+- `docs/03_growth_routes.md` — 十条巨大成长路线。
+- `docs/04_auto_interaction.md` — 自动采集/投放/建造详细规则。
+- `docs/05_match_flow.md` — 2–8 人动态局长和波次。
+- `docs/06_combat_pvp_pve.md` — PvP/PvE 与淘汰。
+- `docs/07_ui_ux.md` — 战斗 HUD 与自动互动 UI。
+- `docs/08_tech_architecture.md` — Cocos TypeScript 架构。
+- `docs/09_acceptance_criteria.md` — 验收标准。
+- `docs/10_mvp_scope.md` — MVP 冻结范围。
+- `docs/11_content_and_balance.md` — 初始数值原则。
+- `docs/superpowers/specs/2026-08-09-shanhai-shoujie-design.md` — 总设计规格。
+- `docs/superpowers/plans/2026-08-09-shanhai-shoujie-mvp.md` — Codex 分任务实现计划。
+- `configs/*.json` — 配置样例。
+- `prompts/CODEX_MASTER_PROMPT.md` — 可直接交给 Codex 的主提示词。

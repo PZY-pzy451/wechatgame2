@@ -1,0 +1,30 @@
+{
+  "core": {
+    "hp": 3000,
+    "buildable": false
+  },
+  "tower": {
+    "cost": {
+      "material": 120
+    },
+    "hp": 320,
+    "range": 210,
+    "damage": 8,
+    "attackInterval": 0.8
+  },
+  "barracks": {
+    "cost": {
+      "material": 150
+    },
+    "hp": 400,
+    "armyCapAdd": 2
+  },
+  "territoryMarker": {
+    "cost": {
+      "material": 200
+    },
+    "hp": 500,
+    "territoryRadiusMultiplier": 1.12,
+    "buildSlotAdd": 1
+  }
+}

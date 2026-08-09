@@ -1,0 +1,84 @@
+{
+  "equipment": [
+    {
+      "level": 1,
+      "damageMultiplier": 1.12,
+      "visual": "weapon_tier_2"
+    },
+    {
+      "level": 3,
+      "damageMultiplier": 1.18,
+      "rangeMultiplier": 1.08,
+      "visual": "weapon_tier_3"
+    },
+    {
+      "level": 5,
+      "damageMultiplier": 1.25,
+      "visual": "weapon_divine"
+    }
+  ],
+  "body": [
+    {
+      "level": 1,
+      "heroScale": 1.08
+    },
+    {
+      "level": 3,
+      "heroScale": 1.25,
+      "knockbackMultiplier": 1.2
+    },
+    {
+      "level": 5,
+      "heroScale": 1.55,
+      "rangeMultiplier": 1.15
+    }
+  ],
+  "army": [
+    {
+      "level": 1,
+      "armyCapAdd": 2
+    },
+    {
+      "level": 3,
+      "armyCapAdd": 5
+    },
+    {
+      "level": 5,
+      "armyCapAdd": 10,
+      "visual": "war_banner"
+    }
+  ],
+  "economy": [
+    {
+      "level": 1,
+      "gatherMultiplier": 1.15
+    },
+    {
+      "level": 3,
+      "carryCapMultiplier": 1.5,
+      "visual": "resource_cart_1"
+    },
+    {
+      "level": 5,
+      "gatherMultiplier": 1.35,
+      "visual": "resource_convoy"
+    }
+  ],
+  "territory": [
+    {
+      "level": 1,
+      "radiusMultiplier": 1.08
+    },
+    {
+      "level": 3,
+      "radiusMultiplier": 1.15,
+      "buildSlotAdd": 1
+    },
+    {
+      "level": 5,
+      "radiusMultiplier": 1.25,
+      "buildSlotAdd": 2,
+      "visual": "base_tier_3"
+    }
+  ]
+}

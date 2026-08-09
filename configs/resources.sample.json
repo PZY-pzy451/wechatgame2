@@ -1,0 +1,14 @@
+{
+  "material": {
+    "baseTickAmount": 2,
+    "tickSeconds": 0.25,
+    "baseCarryCap": 100
+  },
+  "soul": {
+    "baseTickAmount": 1,
+    "tickSeconds": 0.35,
+    "baseCarryCap": 100
+  },
+  "rareNodeValueMultiplier": 2.5,
+  "depositTickSeconds": 0.1
+}

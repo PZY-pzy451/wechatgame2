@@ -1,0 +1,11 @@
+node_modules/
+library/
+local/
+temp/
+build/
+profiles/
+dist/
+coverage/
+.worktrees/
+*.log
+
