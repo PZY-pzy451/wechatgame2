@@ -111,11 +111,14 @@
     "rightsStatus": "original-generated",
     "sourceFiles": [
       "art_source/generated/AD-008/source/AD-008_source_v001_duel.png",
-      "art_source/generated/AD-008/source/AD-008_source_v002_four-player.png"
+      "art_source/generated/AD-008/source/AD-008_source_v002_four-player.png",
+      "art_source/generated/AD-008/source/AD-008_source_v003_duel-auto-build.png"
     ],
     "runtimeFiles": [],
     "notes": [
       "Both duel and four-player target images are required by the mother list and form one early-to-late visual pair",
+      "v001 duel retained as a rejected interaction-semantics example because its translucent wall could imply manual placement",
+      "Selected candidate pair is v003 duel auto-build plus v002 four-player",
       "Original generated artwork; pending explicit human approval"
     ]
   },
