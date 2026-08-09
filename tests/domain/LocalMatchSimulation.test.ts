@@ -56,15 +56,192 @@ describe('LocalMatchSimulation', () => {
 
   it('moves the human hero but keeps collection and combat automatic', () => {
     const simulation = new LocalMatchSimulation({ botTeams: ['red'] });
-    const before = simulation.getSnapshot().players.blue.position;
+    const before = simulation.getSnapshot().players.blue;
 
     simulation.setMoveInput('blue', { x: 1, y: 0 });
     simulation.update(1);
-    const after = simulation.getSnapshot().players.blue.position;
+    const after = simulation.getSnapshot().players.blue;
 
-    expect(after.x).toBeGreaterThan(before.x);
-    expect(after.y).toBe(before.y);
+    expect(after.position.x).toBeGreaterThan(before.position.x);
+    expect(after.position.y).toBe(before.position.y);
+    expect(after.facing).toBe('right');
+    expect(after.actionState).toBe('move');
+    expect(after.actionStartedAt).toBeGreaterThanOrEqual(0);
     expect(simulation.getSnapshot().interactionMode).toBe('proximity-only');
+  });
+
+  it('locks an automatic hero attack long enough for anticipation and contact frames', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.02,
+      seed: 20260809,
+    });
+
+    let attackerId: 'blue' | 'red' | null = null;
+    let attackStartedAt = -1;
+    for (let index = 0; index < 2400 && attackerId === null; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      for (const teamId of ['blue', 'red'] as const) {
+        if (snapshot.players[teamId].actionState !== 'attack') continue;
+        attackerId = teamId;
+        attackStartedAt = snapshot.players[teamId].actionStartedAt;
+        break;
+      }
+    }
+
+    expect(attackerId).not.toBeNull();
+    if (attackerId === null) throw new Error('expected a deterministic automatic attack');
+    simulation.update(0.2);
+    const duringLock = simulation.getSnapshot().players[attackerId];
+    expect(duringLock.actionState).toBe('attack');
+    expect(duringLock.actionStartedAt).toBe(attackStartedAt);
+  });
+
+  it('locks a monster strike instead of sliding through core damage', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.02,
+      seed: 20260809,
+    });
+
+    let monsterId: string | null = null;
+    let actionStartedAt = -1;
+    for (let index = 0; index < 2400 && monsterId === null; index += 1) {
+      simulation.update(0.05);
+      const attacker = simulation.getSnapshot().monsters.find(
+        (monster) => monster.actionState === 'attack' || monster.actionState === 'quake',
+      );
+      if (attacker === undefined) continue;
+      monsterId = attacker.id;
+      actionStartedAt = attacker.actionStartedAt;
+    }
+
+    expect(monsterId).not.toBeNull();
+    if (monsterId === null) throw new Error('expected a deterministic monster strike');
+    simulation.update(0.2);
+    const duringLock = simulation.getSnapshot().monsters.find((monster) => monster.id === monsterId);
+    expect(duringLock?.actionState === 'attack' || duringLock?.actionState === 'quake').toBe(true);
+    expect(duringLock?.actionStartedAt).toBe(actionStartedAt);
+  });
+
+  it('holds a surviving monster hurt state for readable hit feedback', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.02,
+      seed: 20260809,
+    });
+
+    let monsterId: string | null = null;
+    let actionStartedAt = -1;
+    for (let index = 0; index < 2400 && monsterId === null; index += 1) {
+      simulation.update(0.05);
+      const target = simulation.getSnapshot().monsters.find(
+        (monster) => monster.actionState === 'hurt' && monster.hp > 0,
+      );
+      if (target === undefined) continue;
+      monsterId = target.id;
+      actionStartedAt = target.actionStartedAt;
+    }
+
+    expect(monsterId).not.toBeNull();
+    if (monsterId === null) throw new Error('expected deterministic monster hit feedback');
+    simulation.update(0.1);
+    const duringLock = simulation.getSnapshot().monsters.find((monster) => monster.id === monsterId);
+    expect(duringLock?.actionState).toBe('hurt');
+    expect(duringLock?.actionStartedAt).toBe(actionStartedAt);
+  });
+
+  it('stages hero defeat before respawn and returns to idle only when active', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: [] });
+    simulation.setMoveInput('blue', { x: 1, y: 0.3 });
+    simulation.setMoveInput('red', { x: -1, y: -0.3 });
+
+    for (let index = 0; index < 100; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      const dx = snapshot.players.blue.position.x - snapshot.players.red.position.x;
+      const dy = snapshot.players.blue.position.y - snapshot.players.red.position.y;
+      if (Math.hypot(dx, dy) > 70) continue;
+      simulation.setMoveInput('blue', { x: 0, y: 0 });
+      simulation.setMoveInput('red', { x: 0, y: 0 });
+      break;
+    }
+
+    let defeatedId: 'blue' | 'red' | null = null;
+    for (let index = 0; index < 400 && defeatedId === null; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      defeatedId = (['blue', 'red'] as const).find(
+        (teamId) => snapshot.players[teamId].respawnRemaining > 0,
+      ) ?? null;
+    }
+
+    expect(defeatedId).not.toBeNull();
+    if (defeatedId === null) throw new Error('expected deterministic hero defeat');
+    expect(simulation.getSnapshot().players[defeatedId].actionState).toBe('defeat');
+
+    simulation.update(0.9);
+    expect(simulation.getSnapshot().players[defeatedId].actionState).toBe('respawn');
+
+    simulation.update(4);
+    const activeAgain = simulation.getSnapshot().players[defeatedId];
+    expect(activeAgain.respawnRemaining).toBe(0);
+    expect(activeAgain.actionState).toBe('idle');
+    expect(activeAgain.position).toEqual(activeAgain.homePosition);
+  });
+
+  it('keeps a defeated monster in dissolve long enough to animate before removal', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 1,
+      seed: 20260809,
+    });
+
+    let monsterId: string | null = null;
+    for (let index = 0; index < 2400 && monsterId === null; index += 1) {
+      simulation.update(0.05);
+      const dissolving = simulation.getSnapshot().monsters.find(
+        (monster) => monster.actionState === 'dissolve' && monster.hp === 0,
+      );
+      monsterId = dissolving?.id ?? null;
+    }
+
+    expect(monsterId).not.toBeNull();
+    if (monsterId === null) throw new Error('expected deterministic monster dissolve');
+    simulation.update(0.3);
+    expect(simulation.getSnapshot().monsters.find((monster) => monster.id === monsterId)?.actionState)
+      .toBe('dissolve');
+    simulation.update(0.3);
+    expect(simulation.getSnapshot().monsters.some((monster) => monster.id === monsterId)).toBe(false);
+  });
+
+  it('gives the boss a long quake state instead of only scaled normal attacks', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.35,
+      seed: 20260809,
+    });
+
+    let bossId: string | null = null;
+    let actionStartedAt = -1;
+    for (let index = 0; index < 6000 && bossId === null; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      const boss = snapshot.monsters.find(
+        (monster) => monster.archetype === 'boss' && monster.actionState === 'quake',
+      );
+      if (boss === undefined) continue;
+      bossId = boss.id;
+      actionStartedAt = boss.actionStartedAt;
+    }
+
+    expect(bossId).not.toBeNull();
+    if (bossId === null) throw new Error('expected deterministic boss quake');
+    simulation.update(0.9);
+    const duringLock = simulation.getSnapshot().monsters.find((monster) => monster.id === bossId);
+    expect(duringLock?.actionState).toBe('quake');
+    expect(duringLock?.actionStartedAt).toBe(actionStartedAt);
   });
 
   it('runs a deterministic bot match through final collapse to exactly one core', () => {

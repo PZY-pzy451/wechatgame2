@@ -30,6 +30,12 @@ import {
 } from '../domain/GrowthRules';
 import { createMatchRules, type MatchRules } from '../domain/MatchRules';
 import {
+  deriveFacing,
+  resolveLocomotionAction,
+  type ActorAction,
+  type Facing,
+} from '../domain/PresentationState';
+import {
   collectResource,
   depositResource,
   dropOnDefeat,
@@ -62,6 +68,9 @@ export interface LocalPlayerSnapshot {
   readonly eliminated: boolean;
   readonly totalDeposited: number;
   readonly mainRoute: GrowthRoute | null;
+  readonly facing: Facing;
+  readonly actionState: ActorAction;
+  readonly actionStartedAt: number;
 }
 
 export interface LocalResourceSnapshot {
@@ -92,6 +101,9 @@ export interface LocalMonsterSnapshot {
   readonly maxHp: number;
   readonly visualScale: number;
   readonly targetTeamId: TeamId;
+  readonly facing: Facing;
+  readonly actionState: ActorAction;
+  readonly actionStartedAt: number;
 }
 
 export type MatchEventCode =
@@ -155,6 +167,11 @@ interface MutablePlayer {
   totalRouteLevels: Record<GrowthRoute, number>;
   moveInput: WorldPoint;
   attackCooldown: number;
+  facing: Facing;
+  actionState: ActorAction;
+  actionStartedAt: number;
+  actionStateUntil: number;
+  previousPosition: WorldPoint;
 }
 
 interface MutableResource {
@@ -184,6 +201,13 @@ interface MutableMonster {
   targetTeamId: TeamId;
   attackCooldown: number;
   thinkCooldown: number;
+  facing: Facing;
+  actionState: ActorAction;
+  actionStartedAt: number;
+  actionStateUntil: number;
+  previousPosition: WorldPoint;
+  removalAt: number | null;
+  attackSequence: number;
 }
 
 const ALL_TEAM_IDS: readonly TeamId[] = ['blue', 'red', 'amber', 'violet'];
@@ -358,7 +382,7 @@ export class LocalMatchSimulation {
     if (this.winnerId !== null || deltaSeconds === 0) return;
     const step = Math.min(deltaSeconds, 0.1);
     let remaining = deltaSeconds;
-    while (remaining > 0 && this.winnerId === null) {
+    while (remaining > 1e-9 && this.winnerId === null) {
       const dt = Math.min(step, remaining);
       this.fixedUpdate(dt);
       remaining -= dt;
@@ -400,6 +424,9 @@ export class LocalMatchSimulation {
         maxHp: monster.maxHp,
         visualScale: monster.visualScale,
         targetTeamId: monster.targetTeamId,
+        facing: monster.facing,
+        actionState: monster.actionState,
+        actionStartedAt: monster.actionStartedAt,
       })),
       pendingGrowthChoices: {
         blue: this.pendingGrowthChoices.blue.map((choice) => ({ ...choice })),
@@ -457,6 +484,11 @@ export class LocalMatchSimulation {
       totalRouteLevels: { equipment: 0, body: 0, army: 0, economy: 0, territory: 0 },
       moveInput: { x: 0, y: 0 },
       attackCooldown: 0,
+      facing: id === 'blue' || id === 'amber' ? 'right' : 'left',
+      actionState: 'idle',
+      actionStartedAt: 0,
+      actionStateUntil: 0,
+      previousPosition: { ...homePosition },
     };
   }
 
@@ -485,6 +517,9 @@ export class LocalMatchSimulation {
       eliminated: player.eliminated,
       totalDeposited: player.totalDeposited,
       mainRoute: mainRoute !== undefined && mainRoute[1] > 0 ? mainRoute[0] : null,
+      facing: player.facing,
+      actionState: player.actionState,
+      actionStartedAt: player.actionStartedAt,
     };
   }
 
@@ -567,10 +602,20 @@ export class LocalMatchSimulation {
   private movePlayers(dt: number): void {
     for (const player of Object.values(this.players)) {
       if (player.eliminated || player.respawnRemaining > 0) continue;
+      const previousPosition = player.position;
       player.position = {
         x: clamp(player.position.x + player.moveInput.x * MOVE_SPEED * dt, MAP_BOUNDS.minX, MAP_BOUNDS.maxX),
         y: clamp(player.position.y + player.moveInput.y * MOVE_SPEED * dt, MAP_BOUNDS.minY, MAP_BOUNDS.maxY),
       };
+      player.previousPosition = { ...previousPosition };
+      player.facing = deriveFacing(previousPosition, player.position, player.facing);
+      if (this.elapsedSeconds >= player.actionStateUntil) {
+        const locomotion = resolveLocomotionAction(previousPosition, player.position);
+        if (locomotion !== player.actionState) {
+          player.actionState = locomotion;
+          player.actionStartedAt = this.elapsedSeconds;
+        }
+      }
     }
   }
 
@@ -642,10 +687,17 @@ export class LocalMatchSimulation {
   private updateRespawns(dt: number): void {
     for (const player of Object.values(this.players)) {
       if (player.respawnRemaining <= 0 || player.eliminated) continue;
+      if (player.actionState === 'defeat' && this.elapsedSeconds >= player.actionStateUntil) {
+        this.startAction(player, 'respawn', Number.POSITIVE_INFINITY);
+      }
       player.respawnRemaining = Math.max(0, player.respawnRemaining - dt);
       if (player.respawnRemaining === 0) {
         player.position = { ...player.homePosition };
+        player.previousPosition = { ...player.homePosition };
         player.hp = player.maxHp;
+        player.actionState = 'idle';
+        player.actionStartedAt = this.elapsedSeconds;
+        player.actionStateUntil = this.elapsedSeconds;
       }
     }
   }
@@ -666,6 +718,7 @@ export class LocalMatchSimulation {
       const targetPosition = this.players[monster.targetTeamId].homePosition;
       const range = monster.archetype === 'ranged' ? 105 : monster.archetype === 'boss' ? 95 : 48;
       const currentDistance = distance(monster.position, targetPosition);
+      const previousPosition = monster.position;
       if (currentDistance > range) {
         const speed = monster.archetype === 'siege' ? 34 : monster.archetype === 'boss' ? 28 : 48;
         const movement = direction(monster.position, targetPosition);
@@ -681,11 +734,31 @@ export class LocalMatchSimulation {
             ? 1
             : canDamageCore(this.director.getSnapshot().waveNumber) ? 0.08 : 0;
           target.coreHp = Math.max(0, target.coreHp - damage * protectionMultiplier);
+          const isBossQuake = monster.archetype === 'boss' && monster.attackSequence % 3 === 0;
+          this.startAction(
+            monster,
+            isBossQuake ? 'quake' : 'attack',
+            isBossQuake
+              ? 1.2
+              : monster.archetype === 'siege' || monster.archetype === 'elite' || monster.archetype === 'boss'
+                ? 0.8
+                : 0.6,
+          );
+          monster.attackSequence += 1;
           monster.attackCooldown = monster.archetype === 'boss' ? 1.4 : 1;
         }
       }
+      monster.previousPosition = { ...previousPosition };
+      monster.facing = deriveFacing(previousPosition, monster.position, monster.facing);
+      if (this.elapsedSeconds >= monster.actionStateUntil) {
+        const locomotion = resolveLocomotionAction(previousPosition, monster.position);
+        if (locomotion !== monster.actionState) {
+          monster.actionState = locomotion;
+          monster.actionStartedAt = this.elapsedSeconds;
+        }
+      }
     }
-    this.monsters = this.monsters.filter((monster) => monster.hp > 0);
+    this.removeExpiredMonsters();
     this.resolveDestroyedCores();
   }
 
@@ -699,6 +772,8 @@ export class LocalMatchSimulation {
       if (closestMonster !== undefined && player.attackCooldown <= 0) {
         closestMonster.hp = Math.max(0, closestMonster.hp - 12 * player.growth.damageMultiplier);
         player.attackCooldown = 0.9;
+        this.startAction(player, 'attack', 0.6);
+        if (closestMonster.hp > 0) this.startAction(closestMonster, 'hurt', 0.2);
         continue;
       }
 
@@ -712,7 +787,9 @@ export class LocalMatchSimulation {
       ) {
         enemy.hp = Math.max(0, enemy.hp - 10 * player.growth.damageMultiplier);
         player.attackCooldown = 0.9;
+        this.startAction(player, 'attack', 0.6);
         if (enemy.hp <= 0) this.defeatPlayer(enemy);
+        else this.startAction(enemy, 'hurt', 0.2);
       }
     }
 
@@ -721,9 +798,13 @@ export class LocalMatchSimulation {
       const target = [...this.monsters]
         .filter((monster) => monster.hp > 0 && distance(building.position, monster.position) <= 190)
         .sort((left, right) => distance(building.position, left.position) - distance(building.position, right.position))[0];
-      if (target !== undefined) target.hp = Math.max(0, target.hp - 8 * dt);
+      if (target !== undefined) {
+        target.hp = Math.max(0, target.hp - 8 * dt);
+        if (target.hp > 0) this.startAction(target, 'hurt', 0.2);
+      }
     }
-    this.monsters = this.monsters.filter((monster) => monster.hp > 0);
+    this.stageDefeatedMonsters();
+    this.removeExpiredMonsters();
   }
 
   private defeatPlayer(player: MutablePlayer): void {
@@ -735,6 +816,7 @@ export class LocalMatchSimulation {
     };
     player.respawnRemaining = 4;
     player.moveInput = { x: 0, y: 0 };
+    this.startAction(player, 'defeat', 0.8);
     this.emit('PLAYER_DEFEATED', `${player.displayName}被击倒，4秒后复苏`, player.id);
   }
 
@@ -845,6 +927,19 @@ export class LocalMatchSimulation {
             targetTeamId: activeTeams[index % activeTeams.length],
             attackCooldown: index * 0.05,
             thinkCooldown: 0,
+            facing: group.direction === 'north'
+              ? 'down'
+              : group.direction === 'south'
+                ? 'up'
+                : group.direction === 'east'
+                  ? 'left'
+                  : 'right',
+            actionState: 'idle',
+            actionStartedAt: this.elapsedSeconds,
+            actionStateUntil: this.elapsedSeconds,
+            previousPosition: spawnPosition(group.direction, index, count),
+            removalAt: null,
+            attackSequence: 0,
           });
         }
       }
@@ -856,6 +951,30 @@ export class LocalMatchSimulation {
   private emit(code: MatchEventCode, message: string, teamId?: TeamId, value?: number): void {
     this.events.push({ serial: ++this.eventSerial, code, message, teamId, value });
     if (this.events.length > 100) this.events.splice(0, this.events.length - 100);
+  }
+
+  private startAction(
+    actor: MutablePlayer | MutableMonster,
+    action: ActorAction,
+    durationSeconds: number,
+  ): void {
+    actor.actionState = action;
+    actor.actionStartedAt = this.elapsedSeconds;
+    actor.actionStateUntil = this.elapsedSeconds + durationSeconds;
+  }
+
+  private stageDefeatedMonsters(): void {
+    for (const monster of this.monsters) {
+      if (monster.hp > 0 || monster.removalAt !== null) continue;
+      this.startAction(monster, 'dissolve', 0.5);
+      monster.removalAt = this.elapsedSeconds + 0.5;
+    }
+  }
+
+  private removeExpiredMonsters(): void {
+    this.monsters = this.monsters.filter(
+      (monster) => monster.removalAt === null || this.elapsedSeconds < monster.removalAt,
+    );
   }
 
   private asTeamId(value: string | null): TeamId | null {
