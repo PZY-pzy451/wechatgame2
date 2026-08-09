@@ -22,6 +22,7 @@ import {
 } from './art/ActorPresenter';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
 import { CarryPresenter } from './resource/CarryPresenter';
+import { BuildFundingPresenter } from './resource/BuildFundingPresenter';
 import { ResourceTokenPresenter } from './resource/ResourceTokenPresenter';
 import { ResourceNodePresenter } from './resource/ResourceNodePresenter';
 import { VisualEventBridge } from './resource/VisualEventBridge';
@@ -45,6 +46,7 @@ export class BattleView {
   private readonly visualEventBridge = new VisualEventBridge();
   private readonly resourceNodePresenter = new ResourceNodePresenter();
   private readonly carryPresenter = new CarryPresenter();
+  private readonly buildFundingPresenter = new BuildFundingPresenter();
   private readonly resourceTokenPresenter: ResourceTokenPresenter;
   private resultPanel: ResultPanel | null = null;
   private actorPresenter: ActorPresenter | null = null;
@@ -267,6 +269,7 @@ export class BattleView {
         g.rect(x - 22, y - 16, 44 * building.progressRatio, 32);
         g.fill();
       }
+      this.buildFundingPresenter.draw(g, building);
       return;
     }
     g.fillColor = new Color(25, 35, 41, 255);
@@ -298,6 +301,7 @@ export class BattleView {
       g.rect(x + 7, y + 22, 28, 18);
       g.fill();
     }
+    this.buildFundingPresenter.draw(g, building);
   }
 
   private drawPlayer(

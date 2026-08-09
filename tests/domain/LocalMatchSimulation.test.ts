@@ -40,6 +40,14 @@ describe('LocalMatchSimulation', () => {
 
     expect(snapshot.players.blue.totalDeposited).toBeGreaterThan(0);
     expect(snapshot.buildings.some((site) => site.teamId === 'blue' && site.level > 0)).toBe(true);
+    for (const building of snapshot.buildings) {
+      expect(Number.isFinite(building.materialFundedRatio)).toBe(true);
+      expect(Number.isFinite(building.soulFundedRatio)).toBe(true);
+      expect(building.materialFundedRatio).toBeGreaterThanOrEqual(0);
+      expect(building.materialFundedRatio).toBeLessThanOrEqual(1);
+      expect(building.soulFundedRatio).toBeGreaterThanOrEqual(0);
+      expect(building.soulFundedRatio).toBeLessThanOrEqual(1);
+    }
     expect(observedEvents.some((event) => event.code === 'BUILD_COMPLETE')).toBe(true);
 
     const collect = observedEvents.find((event) => event.code === 'COLLECT');

@@ -5,6 +5,7 @@ import {
   applyDeposit,
   beginUpgrade,
   createBuildSite,
+  getBuildFundingState,
 } from '../../assets/scripts/domain/BuildRules';
 import type { CarriedInventory } from '../../assets/scripts/domain/ResourceRules';
 
@@ -15,6 +16,35 @@ const inventory = (material: number, soul = 0): CarriedInventory => ({
 });
 
 describe('automatic construction funding', () => {
+  it('exposes exact shape-coded funding ratios without duplicating costs in presentation', () => {
+    const site = createBuildSite({
+      id: 'funding-readout',
+      buildingType: 'tower',
+      cost: { material: 10, soul: 4 },
+      buildSeconds: 4,
+    });
+    expect(getBuildFundingState(site)).toEqual({
+      materialFundedRatio: 0,
+      soulFundedRatio: 0,
+      nextRequiredResource: 'material',
+    });
+
+    const material = applyDeposit(site, inventory(5, 4), 'material', 5);
+    expect(getBuildFundingState(material.site)).toEqual({
+      materialFundedRatio: 0.5,
+      soulFundedRatio: 0,
+      nextRequiredResource: 'material',
+    });
+
+    const materialComplete = applyDeposit(material.site, inventory(5, 4), 'material', 5);
+    const fullyFunded = applyDeposit(materialComplete.site, materialComplete.carried, 'soul', 4);
+    expect(getBuildFundingState(fullyFunded.site)).toEqual({
+      materialFundedRatio: 1,
+      soulFundedRatio: 1,
+      nextRequiredResource: null,
+    });
+  });
+
   it('switches from funding to building at the exact cost without confirmation input', () => {
     const site = createBuildSite({
       id: 'tower-a',
@@ -119,4 +149,3 @@ describe('automatic construction timer', () => {
     });
   });
 });
-

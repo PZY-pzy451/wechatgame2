@@ -17,6 +17,7 @@ import {
   advanceBuild,
   applyDeposit as applyBuildDeposit,
   createBuildSite,
+  getBuildFundingState,
   type BuildSiteState,
   type BuildingType,
 } from '../domain/BuildRules';
@@ -92,6 +93,9 @@ export interface LocalBuildingSnapshot {
   readonly phase: BuildSiteState['phase'];
   readonly level: number;
   readonly progressRatio: number;
+  readonly materialFundedRatio: number;
+  readonly soulFundedRatio: number;
+  readonly nextRequiredResource: ResourceType | null;
 }
 
 export interface LocalMonsterSnapshot {
@@ -417,18 +421,22 @@ export class LocalMatchSimulation {
         ...resource,
         position: { ...resource.position },
       })),
-      buildings: this.buildings.map((building) => ({
-        id: building.state.id,
-        teamId: building.teamId,
-        buildingType: building.state.buildingType,
-        position: { ...building.position },
-        phase: building.state.phase,
-        level: building.state.level,
-        progressRatio:
-          building.state.buildSeconds <= 0
-            ? 1
-            : building.state.progressSeconds / building.state.buildSeconds,
-      })),
+      buildings: this.buildings.map((building) => {
+        const funding = getBuildFundingState(building.state);
+        return {
+          id: building.state.id,
+          teamId: building.teamId,
+          buildingType: building.state.buildingType,
+          position: { ...building.position },
+          phase: building.state.phase,
+          level: building.state.level,
+          progressRatio:
+            building.state.buildSeconds <= 0
+              ? 1
+              : building.state.progressSeconds / building.state.buildSeconds,
+          ...funding,
+        };
+      }),
       monsters: this.monsters.map((monster) => ({
         id: monster.id,
         archetype: monster.archetype,

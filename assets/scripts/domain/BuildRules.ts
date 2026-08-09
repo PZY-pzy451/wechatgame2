@@ -28,6 +28,12 @@ export interface BuildDepositResult {
   readonly transferred: number;
 }
 
+export interface BuildFundingState {
+  readonly materialFundedRatio: number;
+  readonly soulFundedRatio: number;
+  readonly nextRequiredResource: ResourceType | null;
+}
+
 function assertDuration(value: number, label: string): void {
   if (!Number.isFinite(value) || value < 0) {
     throw new RangeError(`${label} must be a finite non-negative number; received ${value}`);
@@ -36,6 +42,22 @@ function assertDuration(value: number, label: string): void {
 
 function isFullyFunded(site: BuildSiteState): boolean {
   return site.funded.material >= site.cost.material && site.funded.soul >= site.cost.soul;
+}
+
+export function getBuildFundingState(site: BuildSiteState): BuildFundingState {
+  const materialFundedRatio = fundingRatio(site.funded.material, site.cost.material);
+  const soulFundedRatio = fundingRatio(site.funded.soul, site.cost.soul);
+  return {
+    materialFundedRatio,
+    soulFundedRatio,
+    nextRequiredResource:
+      materialFundedRatio < 1 ? 'material' : soulFundedRatio < 1 ? 'soul' : null,
+  };
+}
+
+function fundingRatio(funded: number, cost: number): number {
+  if (cost <= 0) return 1;
+  return Math.min(1, Math.max(0, funded / cost));
 }
 
 export function createBuildSite(config: BuildSiteConfig): BuildSiteState {
@@ -125,4 +147,3 @@ export function beginUpgrade(
     progressSeconds: 0,
   };
 }
-
