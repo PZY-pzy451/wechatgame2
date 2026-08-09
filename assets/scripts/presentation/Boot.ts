@@ -20,12 +20,15 @@ import {
   type WorldPoint,
 } from '../simulation/LocalMatchSimulation';
 import { BattleView } from './BattleView';
+import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
+import { loadArtBundle } from './art/ArtBundleLoader';
 
 const { ccclass } = _decorator;
 
 interface QaBridge {
   readonly snapshot: LocalMatchSnapshot;
   readonly pooledNodes: { readonly monster: number; readonly squad: number };
+  readonly artError: string | null;
 }
 
 @ccclass('Boot')
@@ -33,6 +36,9 @@ export class Boot extends Component {
   private simulation!: LocalMatchSimulation;
   private battleView!: BattleView;
   private readonly pressedKeys = new Set<KeyCode>();
+  private artCatalog: RuntimeArtCatalog | null = null;
+  private artError: string | null = null;
+  private destroyed = false;
   private touchJoystickActive = false;
   private touchOrigin: WorldPoint = { x: 0, y: 0 };
   private touchId: number | null = null;
@@ -48,6 +54,7 @@ export class Boot extends Component {
     input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.on(Input.EventType.KEY_UP, this.onKeyUp, this);
     this.startMatch();
+    this.loadProductionArt();
   }
 
   protected update(deltaSeconds: number): void {
@@ -58,10 +65,12 @@ export class Boot extends Component {
     (globalThis as typeof globalThis & { __SHANHAI_QA__?: QaBridge }).__SHANHAI_QA__ = {
       snapshot,
       pooledNodes: this.battleView.pooledNodeCounts,
+      artError: this.artError,
     };
   }
 
   protected onDestroy(): void {
+    this.destroyed = true;
     this.node.off(Node.EventType.TOUCH_START, this.onTouchStart, this);
     this.node.off(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
     this.node.off(Node.EventType.TOUCH_END, this.onTouchEnd, this);
@@ -87,7 +96,21 @@ export class Boot extends Component {
       chooseGrowth: (route) => this.chooseGrowth(route),
       restart: () => this.startMatch(),
     });
+    if (this.artCatalog !== null) this.battleView.setArtCatalog(this.artCatalog);
     this.battleView.render(this.simulation.getSnapshot());
+  }
+
+  private loadProductionArt(): void {
+    loadArtBundle((result) => {
+      if (this.destroyed) return;
+      if (!result.ok) {
+        this.artError = result.error;
+        return;
+      }
+      this.artCatalog = result.catalog;
+      this.artError = null;
+      this.battleView.setArtCatalog(result.catalog);
+    });
   }
 
   private chooseGrowth(route: GrowthRoute): void {

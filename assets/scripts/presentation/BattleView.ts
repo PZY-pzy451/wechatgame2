@@ -14,6 +14,7 @@ import type {
 import { BattleHud } from '../ui/BattleHud';
 import { ResultPanel } from '../ui/ResultPanel';
 import { CocosNodePool, setNodeActive } from './CocosNodePool';
+import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
 import { createLayer, UI_COLORS } from './UiKit';
 
 export interface BattleViewCallbacks {
@@ -35,6 +36,7 @@ export class BattleView {
   private readonly monsterPool: CocosNodePool<Node>;
   private readonly squadPool: CocosNodePool<Node>;
   private resultPanel: ResultPanel | null = null;
+  private artCatalog: RuntimeArtCatalog | null = null;
   private lastEventSerial = 0;
   private pulseSeconds = 0;
 
@@ -76,6 +78,10 @@ export class BattleView {
       monster: this.monsterPool.createdCount,
       squad: this.squadPool.createdCount,
     };
+  }
+
+  public setArtCatalog(catalog: RuntimeArtCatalog): void {
+    this.artCatalog = catalog;
   }
 
   public destroy(): void {

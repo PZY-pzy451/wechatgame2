@@ -76,6 +76,17 @@ describe('runtime art manifest', () => {
     expect(catalog.getAnimation('MON-BOSS-001', 'move', 'down')).toBeNull();
   });
 
+  it('indexes actor definitions and loaded frames without depending on Cocos types', () => {
+    const move0 = { name: 'hero_blue_move_down_00' };
+    const move1 = { name: 'hero_blue_move_down_01' };
+    const catalog = RuntimeArtCatalog.from(validManifest(), [move0, move1]);
+
+    expect(catalog.getActor('HERO-BLUE')).toEqual(validManifest().actors[0]);
+    expect(catalog.getActor('MON-BOSS-001')).toBeNull();
+    expect(catalog.getFrame('hero_blue_move_down_01')).toBe(move1);
+    expect(catalog.getFrame('missing_frame')).toBeNull();
+  });
+
   it('seeds the complete first production actor batch', () => {
     const manifest = productionManifest as RuntimeArtManifest;
     expect(validateRuntimeArtManifest(manifest)).toEqual([]);
