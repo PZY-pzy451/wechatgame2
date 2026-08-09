@@ -8,4 +8,4 @@ dist/
 coverage/
 .worktrees/
 *.log
-
+.artifacts/

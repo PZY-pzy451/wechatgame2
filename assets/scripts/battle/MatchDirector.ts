@@ -39,6 +39,12 @@ export class MatchDirector {
     return () => this.listeners.delete(listener);
   }
 
+  public finish(): void {
+    if (this.snapshot.phase === MatchPhase.Finished) return;
+    this.snapshot = { ...this.snapshot, phase: MatchPhase.Finished, remainingSeconds: 0 };
+    this.publish();
+  }
+
   public advance(deltaSeconds: number): void {
     if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
       throw new RangeError(`deltaSeconds must be finite and non-negative; received ${deltaSeconds}`);
@@ -57,7 +63,7 @@ export class MatchDirector {
     while (remainingDelta >= this.snapshot.remainingSeconds) {
       remainingDelta -= this.snapshot.remainingSeconds;
       this.moveToNextPhase();
-      if (this.snapshot.phase === MatchPhase.FinalCollapse || this.snapshot.phase === MatchPhase.Finished) {
+      if (this.isTerminalClockPhase()) {
         break;
       }
     }
@@ -104,6 +110,10 @@ export class MatchDirector {
     this.snapshot = { ...this.snapshot, phase, remainingSeconds };
   }
 
+  private isTerminalClockPhase(): boolean {
+    return this.snapshot.phase === MatchPhase.FinalCollapse || this.snapshot.phase === MatchPhase.Finished;
+  }
+
   private publish(): void {
     const snapshot = this.getSnapshot();
     for (const listener of this.listeners) {
@@ -111,4 +121,3 @@ export class MatchDirector {
     }
   }
 }
-

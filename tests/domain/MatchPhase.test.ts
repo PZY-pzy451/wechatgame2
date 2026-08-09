@@ -87,6 +87,17 @@ describe('MatchDirector', () => {
     });
   });
 
+  it('finishes explicitly whenever external core resolution finds the last city', () => {
+    const director = createDirector();
+
+    director.finish();
+
+    expect(director.getSnapshot()).toMatchObject({
+      phase: MatchPhase.Finished,
+      remainingSeconds: 0,
+    });
+  });
+
   it('publishes immutable snapshots and releases unsubscribed listeners', () => {
     const director = createDirector();
     const received = [] as ReturnType<MatchDirector['getSnapshot']>[];

@@ -19,6 +19,13 @@ const TARGET_PRIORITY: Readonly<Record<MonsterArchetype, readonly MonsterTargetK
 export class MonsterBrain {
   public constructor(public readonly archetype: MonsterArchetype) {}
 
+  public recommendedThinkInterval(distanceToRelevantCombat: number): number {
+    if (!Number.isFinite(distanceToRelevantCombat) || distanceToRelevantCombat < 0) {
+      throw new RangeError('distanceToRelevantCombat must be finite and non-negative');
+    }
+    return distanceToRelevantCombat <= 180 ? 0.1 : 0.5;
+  }
+
   public selectTarget(targets: readonly MonsterTarget[]): MonsterTarget | null {
     const priorities = TARGET_PRIORITY[this.archetype];
     const valid = targets.filter(

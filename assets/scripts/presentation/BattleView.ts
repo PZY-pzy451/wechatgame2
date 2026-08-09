@@ -1,0 +1,429 @@
+import { Color, Graphics, Node } from 'cc';
+
+import { createFormationAnchors } from '../army/SquadFormation';
+import { MatchPhase } from '../battle/MatchPhase';
+import type { GrowthRoute } from '../domain/GrowthRules';
+import type {
+  LocalBuildingSnapshot,
+  LocalMatchSnapshot,
+  LocalMonsterSnapshot,
+  LocalPlayerSnapshot,
+  TeamId,
+  WorldPoint,
+} from '../simulation/LocalMatchSimulation';
+import { BattleHud } from '../ui/BattleHud';
+import { ResultPanel } from '../ui/ResultPanel';
+import { CocosNodePool, setNodeActive } from './CocosNodePool';
+import { createLayer, UI_COLORS } from './UiKit';
+
+export interface BattleViewCallbacks {
+  readonly chooseGrowth: (route: GrowthRoute) => void;
+  readonly restart: () => void;
+}
+
+interface SquadVisualData {
+  readonly teamId: TeamId;
+  readonly position: WorldPoint;
+  readonly tier: number;
+}
+
+export class BattleView {
+  public readonly root: Node;
+  public readonly hud: BattleHud;
+  private readonly world: Node;
+  private readonly worldGraphics: Graphics;
+  private readonly monsterPool: CocosNodePool<Node>;
+  private readonly squadPool: CocosNodePool<Node>;
+  private resultPanel: ResultPanel | null = null;
+  private lastEventSerial = 0;
+  private pulseSeconds = 0;
+
+  public constructor(parent: Node, private readonly callbacks: BattleViewCallbacks) {
+    this.root = createLayer(parent, 'BattleView');
+    this.world = createLayer(this.root, 'World');
+    this.worldGraphics = this.world.addComponent(Graphics);
+    this.monsterPool = new CocosNodePool(
+      () => this.createPooledGraphicsNode('MonsterVisual'),
+      setNodeActive,
+      (node) => node.destroy(),
+    );
+    this.squadPool = new CocosNodePool(
+      () => this.createPooledGraphicsNode('SquadMemberVisual'),
+      setNodeActive,
+      (node) => node.destroy(),
+    );
+    this.hud = new BattleHud(this.root, { chooseGrowth: callbacks.chooseGrowth });
+  }
+
+  public render(snapshot: LocalMatchSnapshot, deltaSeconds = 0): void {
+    this.pulseSeconds += deltaSeconds;
+    const newestSerial = snapshot.events[snapshot.events.length - 1]?.serial ?? 0;
+    if (newestSerial > this.lastEventSerial) {
+      this.pulseSeconds = 0;
+      this.lastEventSerial = newestSerial;
+    }
+    this.drawWorld(snapshot);
+    this.renderMonsters(snapshot.monsters);
+    this.renderSquads(snapshot);
+    this.hud.render(snapshot);
+    if (snapshot.winnerId !== null && this.resultPanel === null) {
+      this.resultPanel = new ResultPanel(this.root, snapshot, this.callbacks.restart);
+    }
+  }
+
+  public get pooledNodeCounts(): { readonly monster: number; readonly squad: number } {
+    return {
+      monster: this.monsterPool.createdCount,
+      squad: this.squadPool.createdCount,
+    };
+  }
+
+  public destroy(): void {
+    this.monsterPool.destroy();
+    this.squadPool.destroy();
+    this.hud.destroy();
+    this.resultPanel?.destroy();
+    this.root.destroy();
+  }
+
+  private drawWorld(snapshot: LocalMatchSnapshot): void {
+    const g = this.worldGraphics;
+    g.clear();
+    g.fillColor = new Color(19, 34, 30, 255);
+    g.rect(-640, -360, 1280, 720);
+    g.fill();
+
+    g.fillColor = new Color(71, 111, 66, 255);
+    g.roundRect(-606, -278, 1212, 528, 34);
+    g.fill();
+    g.lineWidth = 6;
+    g.strokeColor = new Color(39, 71, 49, 255);
+    g.roundRect(-606, -278, 1212, 528, 34);
+    g.stroke();
+
+    g.strokeColor = new Color(169, 133, 70, 125);
+    g.lineWidth = 54;
+    g.moveTo(-500, -160);
+    g.bezierCurveTo(-260, -130, -180, 20, 0, 0);
+    g.bezierCurveTo(180, -20, 260, 130, 500, 160);
+    g.stroke();
+    if (snapshot.teamIds.length === 4) {
+      g.moveTo(-500, 160);
+      g.bezierCurveTo(-260, 130, -180, -20, 0, 0);
+      g.bezierCurveTo(180, 20, 260, -130, 500, -160);
+      g.stroke();
+    }
+
+    this.drawCenterObjective(g, snapshot);
+    for (const teamId of snapshot.teamIds) {
+      this.drawTerritory(g, snapshot.players[teamId], teamColor(teamId));
+    }
+
+    for (const resource of snapshot.resources) {
+      if (resource.remaining <= 0) continue;
+      const size = resource.rare ? 18 : 14;
+      g.fillColor = resource.type === 'soul' ? UI_COLORS.soul : UI_COLORS.green;
+      g.moveTo(resource.position.x, resource.position.y + size);
+      g.lineTo(resource.position.x + size, resource.position.y);
+      g.lineTo(resource.position.x, resource.position.y - size);
+      g.lineTo(resource.position.x - size, resource.position.y);
+      g.close();
+      g.fill();
+      g.lineWidth = resource.rare ? 4 : 2;
+      g.strokeColor = resource.rare ? UI_COLORS.gold : new Color(22, 67, 39, 255);
+      g.moveTo(resource.position.x, resource.position.y + size);
+      g.lineTo(resource.position.x + size, resource.position.y);
+      g.lineTo(resource.position.x, resource.position.y - size);
+      g.lineTo(resource.position.x - size, resource.position.y);
+      g.close();
+      g.stroke();
+    }
+
+    for (const teamId of snapshot.teamIds) {
+      this.drawCore(g, snapshot.players[teamId], teamColor(teamId), teamAccent(teamId));
+    }
+    for (const building of snapshot.buildings) this.drawBuilding(g, building);
+    for (const teamId of snapshot.teamIds) {
+      this.drawPlayer(g, snapshot.players[teamId], teamColor(teamId), teamAccent(teamId));
+    }
+
+    const blue = snapshot.players.blue;
+    const carried = blue.carried.material + blue.carried.soul;
+    const interactionColor = carried > 0 ? UI_COLORS.gold : new Color(228, 245, 232, 130);
+    g.strokeColor = interactionColor;
+    g.lineWidth = 3;
+    g.circle(blue.position.x, blue.position.y, 49 + Math.sin(snapshot.elapsedSeconds * 4) * 3);
+    g.stroke();
+
+    if (snapshot.match.phase === MatchPhase.Warning) {
+      const alpha = Math.round(80 + (Math.sin(snapshot.elapsedSeconds * 8) + 1) * 55);
+      g.fillColor = new Color(176, 24, 48, alpha);
+      g.rect(-640, -360, 1280, 720);
+      g.fill();
+    }
+  }
+
+  private drawCenterObjective(g: Graphics, snapshot: LocalMatchSnapshot): void {
+    const ownerColor = snapshot.centerObjectiveOwnerId === null
+      ? UI_COLORS.gold
+      : teamColor(snapshot.centerObjectiveOwnerId);
+    g.fillColor = new Color(120, 91, 49, 255);
+    g.circle(0, 0, 78);
+    g.fill();
+    g.strokeColor = ownerColor;
+    g.lineWidth = snapshot.match.phase === MatchPhase.FinalCollapse ? 8 : 3;
+    g.circle(0, 0, snapshot.match.phase === MatchPhase.FinalCollapse ? 88 : 78);
+    g.stroke();
+    g.fillColor = ownerColor;
+    g.moveTo(0, 38);
+    g.lineTo(28, 0);
+    g.lineTo(0, -38);
+    g.lineTo(-28, 0);
+    g.close();
+    g.fill();
+  }
+
+  private drawTerritory(g: Graphics, player: LocalPlayerSnapshot, color: Color): void {
+    const radius = player.growth.territoryRadius * 0.58;
+    g.strokeColor = new Color(color.r, color.g, color.b, 125);
+    g.lineWidth = 7 + player.growth.baseTier * 2;
+    g.circle(player.homePosition.x, player.homePosition.y, radius);
+    g.stroke();
+  }
+
+  private drawCore(g: Graphics, player: LocalPlayerSnapshot, color: Color, accent: Color): void {
+    const { x, y } = player.homePosition;
+    const tier = player.growth.baseTier;
+    const width = 68 + tier * 13;
+    const height = 48 + tier * 12;
+    g.fillColor = new Color(20, 29, 36, 255);
+    g.roundRect(x - width / 2, y - height / 2, width, height, 14);
+    g.fill();
+    g.strokeColor = color;
+    g.lineWidth = 5;
+    g.roundRect(x - width / 2, y - height / 2, width, height, 14);
+    g.stroke();
+    g.fillColor = accent;
+    const coreSize = 18 + tier * 4;
+    g.moveTo(x, y + coreSize);
+    g.lineTo(x + coreSize, y);
+    g.lineTo(x, y - coreSize);
+    g.lineTo(x - coreSize, y);
+    g.close();
+    g.fill();
+    if (tier >= 2) {
+      g.strokeColor = accent;
+      g.lineWidth = 4;
+      g.moveTo(x - width / 2, y + height / 2);
+      g.lineTo(x - width / 2, y + height / 2 + 35);
+      g.lineTo(x - width / 2 + 25, y + height / 2 + 25);
+      g.stroke();
+    }
+  }
+
+  private drawBuilding(g: Graphics, building: LocalBuildingSnapshot): void {
+    const color = teamColor(building.teamId);
+    const { x, y } = building.position;
+    if (building.level <= 0) {
+      g.strokeColor = new Color(color.r, color.g, color.b, 155);
+      g.lineWidth = 3;
+      g.roundRect(x - 24, y - 18, 48, 36, 8);
+      g.stroke();
+      if (building.phase === 'building') {
+        g.fillColor = new Color(color.r, color.g, color.b, 150);
+        g.rect(x - 22, y - 16, 44 * building.progressRatio, 32);
+        g.fill();
+      }
+      return;
+    }
+    g.fillColor = new Color(25, 35, 41, 255);
+    g.roundRect(x - 28, y - 24, 56, 48, 8);
+    g.fill();
+    g.strokeColor = color;
+    g.lineWidth = 4;
+    g.roundRect(x - 28, y - 24, 56, 48, 8);
+    g.stroke();
+    g.fillColor = color;
+    if (building.buildingType === 'tower') {
+      g.rect(x - 10, y - 8, 20, 38);
+      g.fill();
+      g.moveTo(x - 18, y + 24);
+      g.lineTo(x, y + 42);
+      g.lineTo(x + 18, y + 24);
+      g.close();
+      g.fill();
+    } else if (building.buildingType === 'barracks') {
+      g.moveTo(x - 28, y + 15);
+      g.lineTo(x, y + 38);
+      g.lineTo(x + 28, y + 15);
+      g.close();
+      g.fill();
+    } else {
+      g.rect(x - 7, y - 8, 14, 54);
+      g.fill();
+      g.fillColor = teamAccent(building.teamId);
+      g.rect(x + 7, y + 22, 28, 18);
+      g.fill();
+    }
+  }
+
+  private drawPlayer(g: Graphics, player: LocalPlayerSnapshot, color: Color, accent: Color): void {
+    if (player.eliminated || player.respawnRemaining > 0) return;
+    const scale = player.growth.heroScale;
+    const x = player.position.x;
+    const y = player.position.y;
+    const bodyWidth = 30 * scale;
+    const bodyHeight = 38 * scale;
+    g.fillColor = new Color(16, 24, 31, 255);
+    g.roundRect(x - bodyWidth / 2 - 3, y - bodyHeight / 2 - 3, bodyWidth + 6, bodyHeight + 6, 12);
+    g.fill();
+    g.fillColor = color;
+    g.roundRect(x - bodyWidth / 2, y - bodyHeight / 2, bodyWidth, bodyHeight, 10);
+    g.fill();
+    g.fillColor = new Color(247, 206, 159, 255);
+    g.circle(x, y + bodyHeight * 0.55, 13 * scale);
+    g.fill();
+    g.fillColor = accent;
+    g.moveTo(x - 13 * scale, y + bodyHeight * 0.63);
+    g.lineTo(x, y + bodyHeight * 0.98);
+    g.lineTo(x + 13 * scale, y + bodyHeight * 0.63);
+    g.close();
+    g.fill();
+
+    const weaponLength = 25 + player.growth.weaponTier * 9;
+    g.strokeColor = accent;
+    g.lineWidth = 5 + player.growth.weaponTier;
+    const directionSign = player.homePosition.x < 0 ? 1 : -1;
+    g.moveTo(x + directionSign * bodyWidth * 0.35, y + 4);
+    g.lineTo(x + directionSign * weaponLength, y + 18);
+    g.stroke();
+
+    const carriedRatio = (player.carried.material + player.carried.soul) / player.carried.capacity;
+    if (carriedRatio > 0.02) {
+      g.fillColor = new Color(128, 83, 38, 255);
+      const bag = 10 + carriedRatio * 20;
+      g.circle(x - directionSign * bodyWidth * 0.55, y - 5, bag);
+      g.fill();
+    }
+    const hpRatio = player.hp / player.maxHp;
+    g.fillColor = new Color(20, 28, 31, 230);
+    g.roundRect(x - 24, y + 48 * scale, 48, 6, 3);
+    g.fill();
+    g.fillColor = color;
+    g.roundRect(x - 24, y + 48 * scale, 48 * hpRatio, 6, 3);
+    g.fill();
+  }
+
+  private renderMonsters(monsters: readonly LocalMonsterSnapshot[]): void {
+    this.monsterPool.sync(monsters, (node, monster) => {
+      node.setPosition(monster.position.x, monster.position.y);
+      const g = node.getComponent(Graphics) as Graphics;
+      g.clear();
+      const scale = monster.visualScale;
+      const radius = (monster.archetype === 'boss' ? 28 : monster.archetype === 'elite' ? 18 : 12) * scale * (monster.archetype === 'boss' ? 0.45 : 1);
+      g.fillColor = monster.archetype === 'boss'
+        ? new Color(82, 25, 91, 255)
+        : monster.archetype === 'siege'
+          ? new Color(104, 37, 51, 255)
+          : UI_COLORS.purple;
+      g.circle(0, 0, radius);
+      g.fill();
+      g.strokeColor = monster.archetype === 'boss' ? UI_COLORS.threat : new Color(46, 16, 52, 255);
+      g.lineWidth = monster.archetype === 'boss' ? 8 : 3;
+      g.circle(0, 0, radius);
+      g.stroke();
+      g.fillColor = UI_COLORS.threat;
+      const horn = radius * 0.65;
+      g.moveTo(-radius * 0.6, radius * 0.5);
+      g.lineTo(-radius * 0.25, radius + horn);
+      g.lineTo(0, radius * 0.6);
+      g.close();
+      g.fill();
+      g.moveTo(radius * 0.6, radius * 0.5);
+      g.lineTo(radius * 0.25, radius + horn);
+      g.lineTo(0, radius * 0.6);
+      g.close();
+      g.fill();
+      if (monster.archetype === 'ranged') {
+        g.strokeColor = UI_COLORS.soul;
+        g.lineWidth = 3;
+        g.circle(0, 0, radius + 7);
+        g.stroke();
+      }
+      if (monster.archetype === 'siege') {
+        g.fillColor = new Color(36, 31, 35, 255);
+        g.rect(-radius - 8, -6, radius * 2 + 16, 12);
+        g.fill();
+      }
+      const hpRatio = monster.hp / monster.maxHp;
+      g.fillColor = new Color(18, 17, 22, 230);
+      g.rect(-radius, radius + 8, radius * 2, 4);
+      g.fill();
+      g.fillColor = UI_COLORS.threat;
+      g.rect(-radius, radius + 8, radius * 2 * hpRatio, 4);
+      g.fill();
+    });
+  }
+
+  private renderSquads(snapshot: LocalMatchSnapshot): void {
+    const data: SquadVisualData[] = [];
+    for (const teamId of snapshot.teamIds) {
+      const player = snapshot.players[teamId];
+      if (player.eliminated || player.respawnRemaining > 0) continue;
+      const anchors = createFormationAnchors(player.armyVisualCount, 24);
+      for (const anchor of anchors) {
+        data.push({
+          teamId,
+          position: {
+            x: player.position.x + anchor.x * 0.6,
+            y: player.position.y + anchor.y * (player.homePosition.y < 0 ? 0.58 : -0.58),
+          },
+          tier: player.growth.levels.army,
+        });
+      }
+    }
+    this.squadPool.sync(data, (node, member) => {
+      node.setPosition(member.position.x, member.position.y);
+      const g = node.getComponent(Graphics) as Graphics;
+      g.clear();
+      const size = 5 + Math.min(3, member.tier * 0.5);
+      const color = teamColor(member.teamId);
+      g.fillColor = new Color(15, 22, 28, 255);
+      g.circle(0, 0, size + 2);
+      g.fill();
+      g.fillColor = color;
+      g.circle(0, 0, size);
+      g.fill();
+      g.strokeColor = teamAccent(member.teamId);
+      g.lineWidth = 2;
+      g.moveTo(size, 0);
+      g.lineTo(size + 7, 4);
+      g.stroke();
+    });
+  }
+
+  private createPooledGraphicsNode(name: string): Node {
+    const node = new Node(name);
+    this.world.addChild(node);
+    node.addComponent(Graphics);
+    return node;
+  }
+}
+
+function teamColor(teamId: TeamId): Color {
+  switch (teamId) {
+    case 'blue': return UI_COLORS.blue;
+    case 'red': return UI_COLORS.red;
+    case 'amber': return UI_COLORS.amber;
+    case 'violet': return UI_COLORS.violet;
+  }
+}
+
+function teamAccent(teamId: TeamId): Color {
+  switch (teamId) {
+    case 'blue': return UI_COLORS.gold;
+    case 'red': return UI_COLORS.orange;
+    case 'amber': return new Color(255, 220, 105, 255);
+    case 'violet': return UI_COLORS.soul;
+  }
+}

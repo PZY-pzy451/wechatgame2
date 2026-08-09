@@ -1,0 +1,18 @@
+{
+  "platform": "wechatgame",
+  "debug": false,
+  "buildPath": "project://build",
+  "outputName": "wechatgame-4p",
+  "md5Cache": false,
+  "startScene": "9ace6f2f-adf3-45a1-9bd0-fe553abcc368",
+  "mainBundleCompressionType": "merge_dep",
+  "mainBundleIsRemote": false,
+  "packages": {
+    "wechatgame": {
+      "appid": "touristappid",
+      "orientation": "landscape",
+      "separateEngine": false,
+      "highPerformanceMode": false
+    }
+  }
+}

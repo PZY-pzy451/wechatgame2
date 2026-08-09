@@ -4,6 +4,7 @@
 - `requirements/001-mvp-development-brief.md`：本轮 MVP 的实施基线与跨技能审计结论。
 - `progress.md`：当前工作快照。
 - `memory/`：按日期记录决定、尝试、风险和下一步。
-- `performance-checklist.md`、`playtest-script.md`、`playtest-results-template.md`：将在对应里程碑生成。
+- `performance-checklist.md`：自动压力测试、对象池与真机性能门槛。
+- `playtest-script.md`、`playtest-results-template.md`：首轮无引导真人测试流程与记录模板。
+- `reviews/001-release-readiness-critique.md`：基于游戏设计、心理学与美术 Skill 的发布锐评。
 - `superpowers/`：原始设计规格与任务级实现计划。
-

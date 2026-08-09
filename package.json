@@ -3,9 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "uuid": "5f8d1f10-9f81-4e8c-85d1-202608090809",
+  "creator": {
+    "version": "3.8.8"
+  },
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:stress": "vitest run tests/performance/LocalMatchStress.test.ts --reporter=verbose",
+    "typecheck:domain": "tsc -p tsconfig.test.json --noEmit",
+    "typecheck:cocos": "tsc -p tsconfig.cocos.json --noEmit",
+    "build:cocos:web": "node tools/build-cocos.mjs web",
+    "build:cocos:wechat": "node tools/build-cocos.mjs wechat",
+    "build:cocos:wechat4": "node tools/build-cocos.mjs wechat4",
+    "serve:web": "node tools/serve-build.mjs build/web-mobile"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

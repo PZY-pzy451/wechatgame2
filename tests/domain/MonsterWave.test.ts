@@ -66,4 +66,11 @@ describe('MonsterBrain', () => {
   it('makes siege beasts visibly purposeful by prioritizing structures', () => {
     expect(new MonsterBrain('siege').selectTarget(targets)?.id).toBe('wall-far');
   });
+
+  it('reduces expensive decision frequency outside combat relevance range', () => {
+    const brain = new MonsterBrain('melee');
+
+    expect(brain.recommendedThinkInterval(180)).toBe(0.1);
+    expect(brain.recommendedThinkInterval(181)).toBe(0.5);
+  });
 });

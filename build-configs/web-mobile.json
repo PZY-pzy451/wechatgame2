@@ -1,0 +1,15 @@
+{
+  "platform": "web-mobile",
+  "debug": false,
+  "polyfills": {
+    "asyncFunctions": false,
+    "coreJs": false
+  },
+  "buildScriptTargets": "Chrome >= 90, iOS >= 14, Android >= 9",
+  "buildPath": "project://build",
+  "outputName": "web-mobile",
+  "md5Cache": false,
+  "startScene": "9ace6f2f-adf3-45a1-9bd0-fe553abcc368",
+  "mainBundleCompressionType": "merge_dep",
+  "mainBundleIsRemote": false
+}

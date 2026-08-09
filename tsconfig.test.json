@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["assets/scripts/**/*.ts", "tests/**/*.ts"],
+  "exclude": [
+    "assets/scripts/presentation/**/*.ts",
+    "assets/scripts/ui/**/*.ts",
+    "node_modules",
+    "build",
+    "library",
+    "temp"
+  ]
+}

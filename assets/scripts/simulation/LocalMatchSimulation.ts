@@ -1,0 +1,910 @@
+import { BotBrain, type BotDecision } from '../ai/BotBrain';
+import { MonsterBrain, type MonsterArchetype } from '../ai/MonsterBrain';
+import { visualMemberCountForArmyLevel } from '../army/Squad';
+import { canDamageCore } from '../base/BaseCore';
+import {
+  claimCenterObjective,
+  createFinalCollapse,
+  getBuildingDamageMultiplier,
+  removeDestroyedCore,
+  resolveFinalWinner,
+  type FinalCollapseState,
+} from '../battle/FinalCollapse';
+import { MatchDirector, type MatchSnapshot } from '../battle/MatchDirector';
+import { MatchPhase } from '../battle/MatchPhase';
+import { createSpawnPlan, type AssaultDirection } from '../battle/SpawnDirector';
+import {
+  advanceBuild,
+  applyDeposit as applyBuildDeposit,
+  createBuildSite,
+  type BuildSiteState,
+  type BuildingType,
+} from '../domain/BuildRules';
+import {
+  applyGrowthChoice,
+  createGrowthState,
+  rollUpgradeChoices,
+  type GrowthChoice,
+  type GrowthRoute,
+  type GrowthState,
+} from '../domain/GrowthRules';
+import { createMatchRules, type MatchRules } from '../domain/MatchRules';
+import {
+  collectResource,
+  depositResource,
+  dropOnDefeat,
+  type CarriedInventory,
+  type ResourceType,
+  type StoredInventory,
+} from '../domain/ResourceRules';
+
+export type TeamId = 'blue' | 'red' | 'amber' | 'violet';
+
+export interface WorldPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface LocalPlayerSnapshot {
+  readonly id: TeamId;
+  readonly displayName: string;
+  readonly position: WorldPoint;
+  readonly homePosition: WorldPoint;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly coreHp: number;
+  readonly maxCoreHp: number;
+  readonly carried: CarriedInventory;
+  readonly stored: StoredInventory;
+  readonly growth: GrowthState;
+  readonly armyVisualCount: number;
+  readonly respawnRemaining: number;
+  readonly eliminated: boolean;
+  readonly totalDeposited: number;
+  readonly mainRoute: GrowthRoute | null;
+}
+
+export interface LocalResourceSnapshot {
+  readonly id: string;
+  readonly type: ResourceType;
+  readonly rare: boolean;
+  readonly position: WorldPoint;
+  readonly remaining: number;
+  readonly maxAmount: number;
+  readonly respawnRemaining: number;
+}
+
+export interface LocalBuildingSnapshot {
+  readonly id: string;
+  readonly teamId: TeamId;
+  readonly buildingType: BuildingType;
+  readonly position: WorldPoint;
+  readonly phase: BuildSiteState['phase'];
+  readonly level: number;
+  readonly progressRatio: number;
+}
+
+export interface LocalMonsterSnapshot {
+  readonly id: string;
+  readonly archetype: MonsterArchetype;
+  readonly position: WorldPoint;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly visualScale: number;
+  readonly targetTeamId: TeamId;
+}
+
+export type MatchEventCode =
+  | 'COLLECT'
+  | 'DEPOSIT'
+  | 'BUILD_COMPLETE'
+  | 'WAVE_WARNING'
+  | 'WAVE_SPAWN'
+  | 'GROWTH_APPLIED'
+  | 'PLAYER_DEFEATED'
+  | 'CORE_DESTROYED'
+  | 'CENTER_CLAIMED'
+  | 'MATCH_FINISHED';
+
+export interface LocalMatchEvent {
+  readonly serial: number;
+  readonly code: MatchEventCode;
+  readonly teamId?: TeamId;
+  readonly value?: number;
+  readonly message: string;
+}
+
+export interface LocalMatchSnapshot {
+  readonly elapsedSeconds: number;
+  readonly match: MatchSnapshot;
+  readonly teamIds: readonly TeamId[];
+  readonly players: Readonly<Record<TeamId, LocalPlayerSnapshot>>;
+  readonly resources: readonly LocalResourceSnapshot[];
+  readonly buildings: readonly LocalBuildingSnapshot[];
+  readonly monsters: readonly LocalMonsterSnapshot[];
+  readonly pendingGrowthChoices: Readonly<Record<TeamId, readonly GrowthChoice[]>>;
+  readonly centerObjectiveOwnerId: TeamId | null;
+  readonly survivingCoreIds: readonly TeamId[];
+  readonly winnerId: TeamId | null;
+  readonly events: readonly LocalMatchEvent[];
+  readonly interactionMode: 'proximity-only';
+}
+
+export interface LocalMatchSimulationOptions {
+  readonly seed?: number;
+  readonly botTeams?: readonly TeamId[];
+  readonly phaseDurationScale?: number;
+  readonly playerCount?: 2 | 4;
+}
+
+interface MutablePlayer {
+  id: TeamId;
+  displayName: string;
+  position: WorldPoint;
+  homePosition: WorldPoint;
+  hp: number;
+  maxHp: number;
+  coreHp: number;
+  maxCoreHp: number;
+  carried: CarriedInventory;
+  stored: StoredInventory;
+  growth: GrowthState;
+  respawnRemaining: number;
+  eliminated: boolean;
+  totalDeposited: number;
+  totalRouteLevels: Record<GrowthRoute, number>;
+  moveInput: WorldPoint;
+  attackCooldown: number;
+}
+
+interface MutableResource {
+  id: string;
+  type: ResourceType;
+  rare: boolean;
+  position: WorldPoint;
+  remaining: number;
+  maxAmount: number;
+  respawnRemaining: number;
+}
+
+interface MutableBuilding {
+  teamId: TeamId;
+  position: WorldPoint;
+  state: BuildSiteState;
+  previousLevel: number;
+}
+
+interface MutableMonster {
+  id: string;
+  archetype: MonsterArchetype;
+  position: WorldPoint;
+  hp: number;
+  maxHp: number;
+  visualScale: number;
+  targetTeamId: TeamId;
+  attackCooldown: number;
+  thinkCooldown: number;
+}
+
+const ALL_TEAM_IDS: readonly TeamId[] = ['blue', 'red', 'amber', 'violet'];
+const MAP_BOUNDS = { minX: -580, maxX: 580, minY: -260, maxY: 240 } as const;
+const MOVE_SPEED = 215;
+const COLLECTION_RADIUS = 46;
+const DEPOSIT_RADIUS = 108;
+const CENTER = { x: 0, y: 0 } as const;
+const MONSTER_BRAINS: Readonly<Record<MonsterArchetype, MonsterBrain>> = {
+  melee: new MonsterBrain('melee'),
+  ranged: new MonsterBrain('ranged'),
+  siege: new MonsterBrain('siege'),
+  elite: new MonsterBrain('elite'),
+  boss: new MonsterBrain('boss'),
+};
+
+const RESOURCE_LAYOUT: readonly Omit<MutableResource, 'remaining' | 'respawnRemaining'>[] = [
+  { id: 'material-west', type: 'material', rare: false, position: { x: -275, y: -105 }, maxAmount: 240 },
+  { id: 'material-east', type: 'material', rare: false, position: { x: 275, y: 105 }, maxAmount: 240 },
+  { id: 'material-north', type: 'material', rare: false, position: { x: -90, y: 170 }, maxAmount: 220 },
+  { id: 'material-south', type: 'material', rare: false, position: { x: 90, y: -170 }, maxAmount: 220 },
+  { id: 'soul-center-a', type: 'soul', rare: true, position: { x: -55, y: 30 }, maxAmount: 150 },
+  { id: 'soul-center-b', type: 'soul', rare: true, position: { x: 55, y: -30 }, maxAmount: 150 },
+];
+
+const BUILD_LAYOUT: Readonly<Record<TeamId, readonly WorldPoint[]>> = {
+  blue: [
+    { x: -515, y: -40 },
+    { x: -350, y: -205 },
+    { x: -515, y: -220 },
+  ],
+  red: [
+    { x: 515, y: 40 },
+    { x: 350, y: 205 },
+    { x: 515, y: 220 },
+  ],
+  amber: [
+    { x: -515, y: 40 },
+    { x: -350, y: 205 },
+    { x: -515, y: 220 },
+  ],
+  violet: [
+    { x: 515, y: -40 },
+    { x: 350, y: -205 },
+    { x: 515, y: -220 },
+  ],
+};
+
+const BUILD_CONFIGS: readonly {
+  readonly buildingType: BuildingType;
+  readonly material: number;
+  readonly soul: number;
+  readonly seconds: number;
+}[] = [
+  { buildingType: 'tower', material: 45, soul: 0, seconds: 4 },
+  { buildingType: 'barracks', material: 70, soul: 10, seconds: 5 },
+  { buildingType: 'territoryMarker', material: 90, soul: 20, seconds: 6 },
+];
+
+export class LocalMatchSimulation {
+  private readonly seed: number;
+  private readonly teamIds: readonly TeamId[];
+  private readonly botTeams: ReadonlySet<TeamId>;
+  private readonly director: MatchDirector;
+  private readonly rules: MatchRules;
+  private readonly players: Record<TeamId, MutablePlayer>;
+  private readonly resources: MutableResource[];
+  private readonly buildings: MutableBuilding[];
+  private monsters: MutableMonster[] = [];
+  private readonly pendingGrowthChoices: Record<TeamId, GrowthChoice[]> = {
+    blue: [],
+    red: [],
+    amber: [],
+    violet: [],
+  };
+  private readonly brains: Record<TeamId, BotBrain> = {
+    blue: new BotBrain('economy', { visionRadius: 360 }),
+    red: new BotBrain('raider', { visionRadius: 360 }),
+    amber: new BotBrain('economy', { visionRadius: 360 }),
+    violet: new BotBrain('raider', { visionRadius: 360 }),
+  };
+  private finalCollapse: FinalCollapseState | null = null;
+  private winnerId: TeamId | null = null;
+  private elapsedSeconds = 0;
+  private eventSerial = 0;
+  private readonly events: LocalMatchEvent[] = [];
+  private monsterSerial = 0;
+
+  public constructor(options: LocalMatchSimulationOptions = {}) {
+    const scale = options.phaseDurationScale ?? 1;
+    if (!Number.isFinite(scale) || scale <= 0) {
+      throw new RangeError(`phaseDurationScale must be finite and positive; received ${scale}`);
+    }
+    this.seed = options.seed ?? 1;
+    const playerCount = options.playerCount ?? 2;
+    this.teamIds = ALL_TEAM_IDS.slice(0, playerCount);
+    this.botTeams = new Set(options.botTeams ?? ['red']);
+    const baseRules = createMatchRules(playerCount);
+    this.rules = {
+      ...baseRules,
+      gatherSeconds: baseRules.gatherSeconds * scale,
+      finalSeconds: baseRules.finalSeconds * scale,
+    };
+    this.director = new MatchDirector(this.rules, {
+      warningSeconds: 8 * scale,
+      growthChoiceSeconds: 8 * scale,
+      assaultSecondsByThreat: {
+        1: 30 * scale,
+        2: 32 * scale,
+        3: 35 * scale,
+        4: 38 * scale,
+        5: 42 * scale,
+        6: 46 * scale,
+        7: 50 * scale,
+      },
+    });
+    this.players = {
+      blue: this.createPlayer('blue', '青霄守界者', { x: -445, y: -135 }),
+      red: this.createPlayer('red', '赤魇掠夺者', { x: 445, y: 135 }),
+      amber: this.createPlayer('amber', '玄甲镇山者', { x: -445, y: 135 }),
+      violet: this.createPlayer('violet', '紫宸逐月者', { x: 445, y: -135 }),
+    };
+    for (const teamId of ALL_TEAM_IDS) {
+      if (this.teamIds.includes(teamId)) continue;
+      this.players[teamId].eliminated = true;
+      this.players[teamId].coreHp = 0;
+    }
+    this.resources = RESOURCE_LAYOUT.map((resource) => ({
+      ...resource,
+      position: { ...resource.position },
+      remaining: resource.maxAmount,
+      respawnRemaining: 0,
+    }));
+    this.buildings = this.teamIds.flatMap((teamId) =>
+      BUILD_CONFIGS.map((config, index) => ({
+        teamId,
+        position: { ...BUILD_LAYOUT[teamId][index] },
+        state: createBuildSite({
+          id: `${teamId}-${config.buildingType}`,
+          buildingType: config.buildingType,
+          cost: { material: config.material, soul: config.soul },
+          buildSeconds: config.seconds,
+        }),
+        previousLevel: 0,
+      })),
+    );
+  }
+
+  public setMoveInput(teamId: TeamId, input: WorldPoint): void {
+    const length = Math.hypot(input.x, input.y);
+    if (!Number.isFinite(length)) throw new RangeError('move input must be finite');
+    this.players[teamId].moveInput = length > 1
+      ? { x: input.x / length, y: input.y / length }
+      : { x: input.x, y: input.y };
+  }
+
+  public chooseGrowth(teamId: TeamId, route: GrowthRoute): boolean {
+    const player = this.players[teamId];
+    const choice = this.pendingGrowthChoices[teamId].find((candidate) => candidate.route === route);
+    if (choice === undefined || player.eliminated) return false;
+    player.growth = applyGrowthChoice(player.growth, choice);
+    player.totalRouteLevels[route] += 1;
+    this.pendingGrowthChoices[teamId] = [];
+    this.emit('GROWTH_APPLIED', `${player.displayName}选择${route}成长`, teamId, choice.nextLevel);
+    return true;
+  }
+
+  public update(deltaSeconds: number): void {
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
+      throw new RangeError(`deltaSeconds must be finite and non-negative; received ${deltaSeconds}`);
+    }
+    if (this.winnerId !== null || deltaSeconds === 0) return;
+    const step = Math.min(deltaSeconds, 0.1);
+    let remaining = deltaSeconds;
+    while (remaining > 0 && this.winnerId === null) {
+      const dt = Math.min(step, remaining);
+      this.fixedUpdate(dt);
+      remaining -= dt;
+    }
+  }
+
+  public getSnapshot(): LocalMatchSnapshot {
+    return {
+      elapsedSeconds: this.elapsedSeconds,
+      match: this.director.getSnapshot(),
+      teamIds: [...this.teamIds],
+      players: {
+        blue: this.snapshotPlayer(this.players.blue),
+        red: this.snapshotPlayer(this.players.red),
+        amber: this.snapshotPlayer(this.players.amber),
+        violet: this.snapshotPlayer(this.players.violet),
+      },
+      resources: this.resources.map((resource) => ({
+        ...resource,
+        position: { ...resource.position },
+      })),
+      buildings: this.buildings.map((building) => ({
+        id: building.state.id,
+        teamId: building.teamId,
+        buildingType: building.state.buildingType,
+        position: { ...building.position },
+        phase: building.state.phase,
+        level: building.state.level,
+        progressRatio:
+          building.state.buildSeconds <= 0
+            ? 1
+            : building.state.progressSeconds / building.state.buildSeconds,
+      })),
+      monsters: this.monsters.map((monster) => ({
+        id: monster.id,
+        archetype: monster.archetype,
+        position: { ...monster.position },
+        hp: monster.hp,
+        maxHp: monster.maxHp,
+        visualScale: monster.visualScale,
+        targetTeamId: monster.targetTeamId,
+      })),
+      pendingGrowthChoices: {
+        blue: this.pendingGrowthChoices.blue.map((choice) => ({ ...choice })),
+        red: this.pendingGrowthChoices.red.map((choice) => ({ ...choice })),
+        amber: this.pendingGrowthChoices.amber.map((choice) => ({ ...choice })),
+        violet: this.pendingGrowthChoices.violet.map((choice) => ({ ...choice })),
+      },
+      centerObjectiveOwnerId: this.asTeamId(this.finalCollapse?.centerObjectiveOwnerId ?? null),
+      survivingCoreIds: (this.finalCollapse?.survivingCoreIds ?? this.teamIds)
+        .map((id) => this.asTeamId(id))
+        .filter((id): id is TeamId => id !== null),
+      winnerId: this.winnerId,
+      events: this.events.map((event) => ({ ...event })),
+      interactionMode: 'proximity-only',
+    };
+  }
+
+  private fixedUpdate(dt: number): void {
+    const before = this.director.getSnapshot();
+    this.elapsedSeconds += dt;
+    this.updateRespawns(dt);
+    this.updateBotInputs();
+    this.movePlayers(dt);
+    this.updateResources(dt);
+    this.updateDeposits();
+    this.updateBuildings(dt);
+    this.updateMonsters(dt);
+    this.updateAutomaticCombat(dt);
+    this.updateFinalCollapse(dt);
+    if (this.winnerId !== null) return;
+
+    this.director.advance(dt);
+    const after = this.director.getSnapshot();
+    if (before.phase !== after.phase || before.waveNumber !== after.waveNumber) {
+      this.handlePhaseTransition(before, after);
+    }
+  }
+
+  private createPlayer(id: TeamId, displayName: string, homePosition: WorldPoint): MutablePlayer {
+    return {
+      id,
+      displayName,
+      position: { ...homePosition },
+      homePosition: { ...homePosition },
+      hp: 100,
+      maxHp: 100,
+      coreHp: 600,
+      maxCoreHp: 600,
+      carried: { material: 0, soul: 0, capacity: 100 },
+      stored: { material: 20, soul: 0 },
+      growth: createGrowthState(),
+      respawnRemaining: 0,
+      eliminated: false,
+      totalDeposited: 0,
+      totalRouteLevels: { equipment: 0, body: 0, army: 0, economy: 0, territory: 0 },
+      moveInput: { x: 0, y: 0 },
+      attackCooldown: 0,
+    };
+  }
+
+  private snapshotPlayer(player: MutablePlayer): LocalPlayerSnapshot {
+    const mainRoute = (Object.entries(player.totalRouteLevels) as [GrowthRoute, number][])
+      .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))[0];
+    return {
+      id: player.id,
+      displayName: player.displayName,
+      position: { ...player.position },
+      homePosition: { ...player.homePosition },
+      hp: player.hp,
+      maxHp: player.maxHp,
+      coreHp: player.coreHp,
+      maxCoreHp: player.maxCoreHp,
+      carried: { ...player.carried },
+      stored: { ...player.stored },
+      growth: {
+        ...player.growth,
+        levels: { ...player.growth.levels },
+        lastVisualDelta:
+          player.growth.lastVisualDelta === null ? null : { ...player.growth.lastVisualDelta },
+      },
+      armyVisualCount: visualMemberCountForArmyLevel(player.growth.levels.army),
+      respawnRemaining: player.respawnRemaining,
+      eliminated: player.eliminated,
+      totalDeposited: player.totalDeposited,
+      mainRoute: mainRoute !== undefined && mainRoute[1] > 0 ? mainRoute[0] : null,
+    };
+  }
+
+  private updateBotInputs(): void {
+    for (const teamId of this.teamIds) {
+      const player = this.players[teamId];
+      if (!this.botTeams.has(teamId) || player.eliminated || player.respawnRemaining > 0) continue;
+      const goal = this.botGoal(teamId);
+      this.setMoveInput(teamId, goal === null ? { x: 0, y: 0 } : direction(player.position, goal));
+    }
+  }
+
+  private botGoal(teamId: TeamId): WorldPoint | null {
+    const player = this.players[teamId];
+    const match = this.director.getSnapshot();
+    if (match.phase === MatchPhase.FinalCollapse) {
+      if (this.finalCollapse?.centerObjectiveOwnerId === null) return CENTER;
+      return this.closestEnemy(teamId, player.position)?.homePosition ?? CENTER;
+    }
+    if (match.phase === MatchPhase.Warning || match.phase === MatchPhase.Assault) {
+      return player.homePosition;
+    }
+    if (match.phase === MatchPhase.GrowthChoice) return player.homePosition;
+
+    const fill = player.carried.material + player.carried.soul;
+    if (fill >= player.carried.capacity * 0.7) return player.homePosition;
+    const decision = this.brains[teamId].decide({
+      carriedAmount: fill,
+      carryCapacity: player.carried.capacity,
+      healthRatio: player.hp / player.maxHp,
+      distanceToHome: distance(player.position, player.homePosition),
+      secondsUntilAssault: match.remainingSeconds,
+      baseThreat: this.monsters.some((monster) => monster.targetTeamId === teamId) ? 0.9 : 0,
+      visibleResources: this.resources.map((resource) => ({
+        id: resource.id,
+        kind: resource.rare ? 'rare' : 'normal',
+        distance: distance(player.position, resource.position),
+        value: resource.rare ? 55 : 35,
+        enabled: resource.remaining > 0,
+      })),
+      visibleEnemies: this.activeEnemies(teamId).map((enemy) => ({
+        id: enemy.id,
+        distance: distance(player.position, enemy.position),
+        carriedAmount: enemy.carried.material + enemy.carried.soul,
+        healthRatio: enemy.hp / enemy.maxHp,
+        eliminated: enemy.eliminated || enemy.respawnRemaining > 0,
+      })),
+    });
+    return this.resolveDecisionGoal(teamId, decision);
+  }
+
+  private resolveDecisionGoal(teamId: TeamId, decision: BotDecision): WorldPoint | null {
+    if (decision.action === 'returnHome' || decision.action === 'defendBase') {
+      return this.players[teamId].homePosition;
+    }
+    if (decision.action === 'raid') {
+      const target = decision.targetId === undefined ? undefined : this.players[this.asTeamId(decision.targetId) ?? teamId];
+      if (target !== undefined && target.id !== teamId && !target.eliminated) return target.position;
+      return this.closestEnemy(teamId, this.players[teamId].position)?.position ?? null;
+    }
+    if (decision.action === 'collect') {
+      return this.resources.find((resource) => resource.id === decision.targetId)?.position ?? null;
+    }
+    return direction({ x: 0, y: 0 }, this.players[teamId].homePosition).x < 0
+      ? { x: -120, y: this.players[teamId].homePosition.y > 0 ? 35 : -35 }
+      : { x: 120, y: this.players[teamId].homePosition.y > 0 ? 35 : -35 };
+  }
+
+  private activeEnemies(teamId: TeamId): MutablePlayer[] {
+    return this.teamIds
+      .filter((candidateId) => candidateId !== teamId && !this.players[candidateId].eliminated)
+      .map((candidateId) => this.players[candidateId]);
+  }
+
+  private closestEnemy(teamId: TeamId, origin: WorldPoint): MutablePlayer | null {
+    return this.activeEnemies(teamId)
+      .sort((left, right) => distance(origin, left.position) - distance(origin, right.position) || left.id.localeCompare(right.id))[0] ?? null;
+  }
+
+  private movePlayers(dt: number): void {
+    for (const player of Object.values(this.players)) {
+      if (player.eliminated || player.respawnRemaining > 0) continue;
+      player.position = {
+        x: clamp(player.position.x + player.moveInput.x * MOVE_SPEED * dt, MAP_BOUNDS.minX, MAP_BOUNDS.maxX),
+        y: clamp(player.position.y + player.moveInput.y * MOVE_SPEED * dt, MAP_BOUNDS.minY, MAP_BOUNDS.maxY),
+      };
+    }
+  }
+
+  private updateResources(dt: number): void {
+    const canRespawn = this.finalCollapse === null;
+    for (const resource of this.resources) {
+      if (resource.remaining <= 0) {
+        if (canRespawn) {
+          resource.respawnRemaining = Math.max(0, resource.respawnRemaining - dt);
+          if (resource.respawnRemaining === 0) resource.remaining = resource.maxAmount;
+        }
+        continue;
+      }
+      for (const player of Object.values(this.players)) {
+        if (player.eliminated || player.respawnRemaining > 0) continue;
+        if (distance(player.position, resource.position) > COLLECTION_RADIUS) continue;
+        const rate = resource.rare ? 10 : 22;
+        const requested = Math.min(resource.remaining, rate * player.growth.gatherMultiplier * dt);
+        const result = collectResource(player.carried, resource.type, requested);
+        if (result.collected <= 0) continue;
+        player.carried = result.inventory;
+        resource.remaining -= result.collected;
+        if (resource.remaining <= 0) resource.respawnRemaining = 12;
+        this.emit('COLLECT', `${player.displayName}自动采集`, player.id, result.collected);
+      }
+    }
+  }
+
+  private updateDeposits(): void {
+    for (const player of Object.values(this.players)) {
+      if (player.eliminated || player.respawnRemaining > 0) continue;
+      if (distance(player.position, player.homePosition) > DEPOSIT_RADIUS) continue;
+      for (const type of ['material', 'soul'] as const) {
+        const result = depositResource(player.carried, player.stored, type, player.carried[type]);
+        player.carried = result.carried;
+        player.stored = result.stored;
+        player.totalDeposited += result.deposited;
+        if (result.deposited > 0) {
+          this.emit('DEPOSIT', `${player.displayName}回城自动投放`, player.id, result.deposited);
+        }
+      }
+    }
+  }
+
+  private updateBuildings(dt: number): void {
+    for (const teamId of this.teamIds) {
+      const active = this.buildings.find(
+        (building) => building.teamId === teamId && building.state.phase !== 'complete',
+      );
+      if (active === undefined) continue;
+      const player = this.players[teamId];
+      if (active.state.phase === 'funding') {
+        let warehouse: CarriedInventory = { ...player.stored, capacity: Number.MAX_SAFE_INTEGER };
+        for (const resource of ['material', 'soul'] as const) {
+          const result = applyBuildDeposit(active.state, warehouse, resource, 24 * dt);
+          active.state = result.site;
+          warehouse = result.carried;
+        }
+        player.stored = { material: warehouse.material, soul: warehouse.soul };
+      }
+      active.state = advanceBuild(active.state, dt);
+      if (active.state.level > active.previousLevel) {
+        active.previousLevel = active.state.level;
+        this.emit('BUILD_COMPLETE', `${player.displayName}的${active.state.buildingType}建成`, teamId, active.state.level);
+      }
+    }
+  }
+
+  private updateRespawns(dt: number): void {
+    for (const player of Object.values(this.players)) {
+      if (player.respawnRemaining <= 0 || player.eliminated) continue;
+      player.respawnRemaining = Math.max(0, player.respawnRemaining - dt);
+      if (player.respawnRemaining === 0) {
+        player.position = { ...player.homePosition };
+        player.hp = player.maxHp;
+      }
+    }
+  }
+
+  private updateMonsters(dt: number): void {
+    for (const monster of this.monsters) {
+      if (monster.hp <= 0) continue;
+      monster.thinkCooldown = Math.max(0, monster.thinkCooldown - dt);
+      if (monster.thinkCooldown <= 0) {
+        if (this.players[monster.targetTeamId].eliminated) {
+          const replacement = this.closestEnemy(monster.targetTeamId, monster.position);
+          if (replacement !== null) monster.targetTeamId = replacement.id;
+        }
+        const relevanceDistance = distance(monster.position, this.players[monster.targetTeamId].homePosition);
+        monster.thinkCooldown = MONSTER_BRAINS[monster.archetype].recommendedThinkInterval(relevanceDistance);
+      }
+      const target = this.players[monster.targetTeamId];
+      const targetPosition = this.players[monster.targetTeamId].homePosition;
+      const range = monster.archetype === 'ranged' ? 105 : monster.archetype === 'boss' ? 95 : 48;
+      const currentDistance = distance(monster.position, targetPosition);
+      if (currentDistance > range) {
+        const speed = monster.archetype === 'siege' ? 34 : monster.archetype === 'boss' ? 28 : 48;
+        const movement = direction(monster.position, targetPosition);
+        monster.position = {
+          x: monster.position.x + movement.x * speed * dt,
+          y: monster.position.y + movement.y * speed * dt,
+        };
+      } else {
+        monster.attackCooldown -= dt;
+        if (monster.attackCooldown <= 0) {
+          const damage = monster.archetype === 'boss' ? 28 : monster.archetype === 'siege' ? 16 : 5;
+          const protectionMultiplier = this.finalCollapse !== null
+            ? 1
+            : canDamageCore(this.director.getSnapshot().waveNumber) ? 0.08 : 0;
+          target.coreHp = Math.max(0, target.coreHp - damage * protectionMultiplier);
+          monster.attackCooldown = monster.archetype === 'boss' ? 1.4 : 1;
+        }
+      }
+    }
+    this.monsters = this.monsters.filter((monster) => monster.hp > 0);
+    this.resolveDestroyedCores();
+  }
+
+  private updateAutomaticCombat(dt: number): void {
+    for (const player of Object.values(this.players)) {
+      if (player.eliminated || player.respawnRemaining > 0) continue;
+      player.attackCooldown = Math.max(0, player.attackCooldown - dt);
+      const closestMonster = [...this.monsters]
+        .filter((monster) => monster.hp > 0 && distance(player.position, monster.position) <= 105 * player.growth.attackRangeMultiplier)
+        .sort((left, right) => distance(player.position, left.position) - distance(player.position, right.position) || left.id.localeCompare(right.id))[0];
+      if (closestMonster !== undefined && player.attackCooldown <= 0) {
+        closestMonster.hp = Math.max(0, closestMonster.hp - 12 * player.growth.damageMultiplier);
+        player.attackCooldown = 0.9;
+        continue;
+      }
+
+      const enemy = this.closestEnemy(player.id, player.position);
+      if (
+        enemy !== null &&
+        !enemy.eliminated &&
+        enemy.respawnRemaining <= 0 &&
+        distance(player.position, enemy.position) <= 82 &&
+        player.attackCooldown <= 0
+      ) {
+        enemy.hp = Math.max(0, enemy.hp - 10 * player.growth.damageMultiplier);
+        player.attackCooldown = 0.9;
+        if (enemy.hp <= 0) this.defeatPlayer(enemy);
+      }
+    }
+
+    for (const building of this.buildings) {
+      if (building.state.buildingType !== 'tower' || building.state.level <= 0) continue;
+      const target = [...this.monsters]
+        .filter((monster) => monster.hp > 0 && distance(building.position, monster.position) <= 190)
+        .sort((left, right) => distance(building.position, left.position) - distance(building.position, right.position))[0];
+      if (target !== undefined) target.hp = Math.max(0, target.hp - 8 * dt);
+    }
+    this.monsters = this.monsters.filter((monster) => monster.hp > 0);
+  }
+
+  private defeatPlayer(player: MutablePlayer): void {
+    const result = dropOnDefeat(player.carried);
+    player.carried = result.carried;
+    player.stored = {
+      material: player.stored.material + result.recovered.material,
+      soul: player.stored.soul + result.recovered.soul,
+    };
+    player.respawnRemaining = 4;
+    player.moveInput = { x: 0, y: 0 };
+    this.emit('PLAYER_DEFEATED', `${player.displayName}被击倒，4秒后复苏`, player.id);
+  }
+
+  private updateFinalCollapse(dt: number): void {
+    if (this.finalCollapse === null) return;
+    for (const teamId of this.teamIds) {
+      const player = this.players[teamId];
+      if (player.eliminated || player.respawnRemaining > 0) continue;
+      if (
+        this.finalCollapse.centerObjectiveOwnerId === null &&
+        distance(player.position, CENTER) <= 58
+      ) {
+        this.finalCollapse = claimCenterObjective(this.finalCollapse, teamId);
+        this.emit('CENTER_CLAIMED', `${player.displayName}占领山海界心`, teamId);
+      }
+      const enemy = this.activeEnemies(teamId)
+        .filter((candidate) => distance(player.position, candidate.homePosition) <= 78)
+        .sort((left, right) => distance(player.position, left.homePosition) - distance(player.position, right.homePosition) || left.id.localeCompare(right.id))[0];
+      if (enemy === undefined) continue;
+      const multiplier = getBuildingDamageMultiplier(this.finalCollapse, teamId);
+      const baseDamage = teamId === 'blue' ? 24 : 21;
+      enemy.coreHp = Math.max(0, enemy.coreHp - baseDamage * multiplier * dt);
+      if (enemy.coreHp <= 0) {
+        this.destroyCore(enemy);
+        if (this.winnerId !== null) return;
+      }
+    }
+  }
+
+  private resolveDestroyedCores(): void {
+    for (const player of Object.values(this.players)) {
+      if (!player.eliminated && player.coreHp <= 0) this.destroyCore(player);
+    }
+  }
+
+  private destroyCore(player: MutablePlayer): void {
+    player.eliminated = true;
+    player.moveInput = { x: 0, y: 0 };
+    this.emit('CORE_DESTROYED', `${player.displayName}的界心被摧毁`, player.id);
+    if (this.finalCollapse === null) {
+      this.finalCollapse = createFinalCollapse(this.teamIds.filter((id) => !this.players[id].eliminated));
+    } else {
+      this.finalCollapse = removeDestroyedCore(this.finalCollapse, player.id);
+    }
+    const winner = resolveFinalWinner(this.finalCollapse);
+    if (winner !== null) {
+      const winningTeam = this.asTeamId(winner);
+      if (winningTeam === null) throw new Error(`unknown winner id ${winner}`);
+      this.winnerId = winningTeam;
+      this.director.finish();
+      this.emit('MATCH_FINISHED', `${this.players[winningTeam].displayName}成为最后一城`, winningTeam);
+    }
+  }
+
+  private handlePhaseTransition(before: MatchSnapshot, after: MatchSnapshot): void {
+    if (before.phase === MatchPhase.Assault && after.phase === MatchPhase.GrowthChoice) {
+      if (before.threatLevel < 7) this.monsters = [];
+      this.prepareGrowthChoices(after.waveNumber);
+      return;
+    }
+    if (after.phase === MatchPhase.Warning) {
+      this.emit('WAVE_WARNING', `威胁${after.threatLevel}即将从边界来袭`);
+      return;
+    }
+    if (after.phase === MatchPhase.Assault) {
+      this.spawnWave(after.threatLevel);
+      return;
+    }
+    if (before.phase === MatchPhase.GrowthChoice) {
+      for (const teamId of this.teamIds) {
+        const first = this.pendingGrowthChoices[teamId][0];
+        if (first !== undefined) this.chooseGrowth(teamId, first.route);
+      }
+    }
+    if (after.phase === MatchPhase.FinalCollapse) {
+      this.finalCollapse = createFinalCollapse(this.teamIds.filter((teamId) => !this.players[teamId].eliminated));
+      this.monsters = this.monsters.filter((monster) => monster.archetype === 'boss');
+    }
+  }
+
+  private prepareGrowthChoices(waveNumber: number): void {
+    for (const [teamIndex, teamId] of this.teamIds.entries()) {
+      const seed = this.seed + waveNumber - 1 + teamIndex * 1000;
+      this.pendingGrowthChoices[teamId] = rollUpgradeChoices(seed, this.players[teamId].growth);
+      if (this.botTeams.has(teamId)) {
+        const first = this.pendingGrowthChoices[teamId][0];
+        if (first !== undefined) this.chooseGrowth(teamId, first.route);
+      }
+    }
+  }
+
+  private spawnWave(threatLevel: number): void {
+    const activeTeams = this.teamIds.filter((teamId) => !this.players[teamId].eliminated);
+    const plan = createSpawnPlan(threatLevel, activeTeams);
+    const monsters: MutableMonster[] = [];
+    for (const group of plan.groups) {
+      for (const archetype of ['melee', 'ranged', 'siege', 'elite', 'boss'] as const) {
+        const count = group.composition[archetype];
+        for (let index = 0; index < count; index += 1) {
+          const stats = monsterStats(archetype, threatLevel);
+          monsters.push({
+            id: `monster-${++this.monsterSerial}`,
+            archetype,
+            position: spawnPosition(group.direction, index, count),
+            hp: stats.hp,
+            maxHp: stats.hp,
+            visualScale: archetype === 'boss' ? plan.boss?.visualScale ?? 3.4 : stats.scale,
+            targetTeamId: activeTeams[index % activeTeams.length],
+            attackCooldown: index * 0.05,
+            thinkCooldown: 0,
+          });
+        }
+      }
+    }
+    this.monsters = monsters;
+    this.emit('WAVE_SPAWN', `威胁${threatLevel}妖潮已进入战场`, undefined, monsters.length);
+  }
+
+  private emit(code: MatchEventCode, message: string, teamId?: TeamId, value?: number): void {
+    this.events.push({ serial: ++this.eventSerial, code, message, teamId, value });
+    if (this.events.length > 100) this.events.splice(0, this.events.length - 100);
+  }
+
+  private asTeamId(value: string | null): TeamId | null {
+    return value === 'blue' || value === 'red' || value === 'amber' || value === 'violet'
+      ? value
+      : null;
+  }
+}
+
+function distance(left: WorldPoint, right: WorldPoint): number {
+  return Math.hypot(left.x - right.x, left.y - right.y);
+}
+
+function direction(from: WorldPoint, to: WorldPoint): WorldPoint {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  return length <= 0.0001 ? { x: 0, y: 0 } : { x: dx / length, y: dy / length };
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
+function monsterStats(
+  archetype: MonsterArchetype,
+  threatLevel: number,
+): { readonly hp: number; readonly scale: number } {
+  const threatHp = 1 + (threatLevel - 1) * 0.12;
+  const base = {
+    melee: { hp: 38, scale: 0.8 },
+    ranged: { hp: 32, scale: 0.9 },
+    siege: { hp: 115, scale: 1.6 },
+    elite: { hp: 150, scale: 2 },
+    boss: { hp: 900, scale: 3.4 },
+  }[archetype];
+  return { hp: Math.round(base.hp * threatHp), scale: base.scale };
+}
+
+function spawnPosition(directionName: AssaultDirection, index: number, count: number): WorldPoint {
+  const offset = (index - (count - 1) / 2) * 18;
+  switch (directionName) {
+    case 'north':
+      return { x: clamp(offset, -520, 520), y: 285 };
+    case 'south':
+      return { x: clamp(offset, -520, 520), y: -300 };
+    case 'east':
+      return { x: 610, y: clamp(offset, -230, 210) };
+    case 'west':
+      return { x: -610, y: clamp(offset, -230, 210) };
+  }
+}

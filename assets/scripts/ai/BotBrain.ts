@@ -99,7 +99,7 @@ export class BotBrain {
       options.push({
         action: 'collect',
         targetId: resource.id,
-        score: (resource.value / Math.max(1, resource.distance)) * 100 - waveUrgency * 1.5,
+        score: (resource.value / Math.max(50, resource.distance)) * 100 - waveUrgency * 1.5,
         reasons: [resource.kind === 'rare' ? 'visible-rare-resource' : 'visible-resource-value'],
       });
     }
