@@ -21,7 +21,9 @@ import {
   type SquadPresentationState,
 } from './art/ActorPresenter';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
+import { CarryPresenter } from './resource/CarryPresenter';
 import { ResourceTokenPresenter } from './resource/ResourceTokenPresenter';
+import { ResourceNodePresenter } from './resource/ResourceNodePresenter';
 import { VisualEventBridge } from './resource/VisualEventBridge';
 import { createLayer, UI_COLORS } from './UiKit';
 
@@ -41,6 +43,8 @@ export class BattleView {
   private readonly squadData: SquadPresentationState[] = [];
   private readonly squadFallback: SquadPresentationState[] = [];
   private readonly visualEventBridge = new VisualEventBridge();
+  private readonly resourceNodePresenter = new ResourceNodePresenter();
+  private readonly carryPresenter = new CarryPresenter();
   private readonly resourceTokenPresenter: ResourceTokenPresenter;
   private resultPanel: ResultPanel | null = null;
   private actorPresenter: ActorPresenter | null = null;
@@ -159,23 +163,7 @@ export class BattleView {
     }
 
     for (const resource of snapshot.resources) {
-      if (resource.remaining <= 0) continue;
-      const size = resource.rare ? 18 : 14;
-      g.fillColor = resource.type === 'soul' ? UI_COLORS.soul : UI_COLORS.green;
-      g.moveTo(resource.position.x, resource.position.y + size);
-      g.lineTo(resource.position.x + size, resource.position.y);
-      g.lineTo(resource.position.x, resource.position.y - size);
-      g.lineTo(resource.position.x - size, resource.position.y);
-      g.close();
-      g.fill();
-      g.lineWidth = resource.rare ? 4 : 2;
-      g.strokeColor = resource.rare ? UI_COLORS.gold : new Color(22, 67, 39, 255);
-      g.moveTo(resource.position.x, resource.position.y + size);
-      g.lineTo(resource.position.x + size, resource.position.y);
-      g.lineTo(resource.position.x, resource.position.y - size);
-      g.lineTo(resource.position.x - size, resource.position.y);
-      g.close();
-      g.stroke();
+      this.resourceNodePresenter.draw(g, resource);
     }
 
     for (const teamId of snapshot.teamIds) {
@@ -351,13 +339,7 @@ export class BattleView {
       g.stroke();
     }
 
-    const carriedRatio = (player.carried.material + player.carried.soul) / player.carried.capacity;
-    if (carriedRatio > 0.02) {
-      g.fillColor = new Color(128, 83, 38, 255);
-      const bag = 10 + carriedRatio * 20;
-      g.circle(x - directionSign * bodyWidth * 0.55, y - 5, bag);
-      g.fill();
-    }
+    this.carryPresenter.draw(g, player, directionSign);
     const hpRatio = player.hp / player.maxHp;
     g.fillColor = new Color(20, 28, 31, 230);
     g.roundRect(x - 24, y + 48 * scale, 48, 6, 3);
