@@ -27,11 +27,34 @@ describe('LocalMatchSimulation', () => {
 
   it('lets bots collect, return, auto-deposit, and complete a fixed build site', () => {
     const simulation = new LocalMatchSimulation({ botTeams: ['blue', 'red'] });
-    const snapshot = runFor(simulation, 28);
+    const observedEvents: LocalMatchSnapshot['events'][number][] = [];
+    let lastSerial = 0;
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 280; index += 1) {
+      simulation.update(0.1);
+      snapshot = simulation.getSnapshot();
+      const fresh = snapshot.events.filter((event) => event.serial > lastSerial);
+      observedEvents.push(...fresh);
+      lastSerial = fresh[fresh.length - 1]?.serial ?? lastSerial;
+    }
 
     expect(snapshot.players.blue.totalDeposited).toBeGreaterThan(0);
     expect(snapshot.buildings.some((site) => site.teamId === 'blue' && site.level > 0)).toBe(true);
-    expect(snapshot.events.some((event) => event.code === 'BUILD_COMPLETE')).toBe(true);
+    expect(observedEvents.some((event) => event.code === 'BUILD_COMPLETE')).toBe(true);
+
+    const collect = observedEvents.find((event) => event.code === 'COLLECT');
+    const deposit = observedEvents.find((event) => event.code === 'DEPOSIT');
+    const funded = observedEvents.find((event) => event.code === 'BUILD_FUNDED');
+    expect(collect).toMatchObject({
+      resourceType: expect.stringMatching(/material|soul/),
+      sourceId: expect.any(String),
+      targetId: expect.any(String),
+      atSeconds: expect.any(Number),
+    });
+    expect(collect?.sourcePosition).toBeDefined();
+    expect(collect?.targetPosition).toBeDefined();
+    expect(deposit?.targetPosition).toBeDefined();
+    expect(funded?.targetId).toEqual(expect.any(String));
   });
 
   it('offers three routes and applies a visible body choice', () => {

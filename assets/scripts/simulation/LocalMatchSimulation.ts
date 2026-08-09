@@ -35,6 +35,7 @@ import {
   type ActorAction,
   type Facing,
 } from '../domain/PresentationState';
+import type { ResourceEventFields } from '../domain/VisualEventTypes';
 import {
   collectResource,
   depositResource,
@@ -109,6 +110,7 @@ export interface LocalMonsterSnapshot {
 export type MatchEventCode =
   | 'COLLECT'
   | 'DEPOSIT'
+  | 'BUILD_FUNDED'
   | 'BUILD_COMPLETE'
   | 'WAVE_WARNING'
   | 'WAVE_SPAWN'
@@ -120,9 +122,15 @@ export type MatchEventCode =
 
 export interface LocalMatchEvent {
   readonly serial: number;
+  readonly atSeconds: number;
   readonly code: MatchEventCode;
   readonly teamId?: TeamId;
   readonly value?: number;
+  readonly resourceType?: ResourceEventFields['resourceType'];
+  readonly sourceId?: string;
+  readonly targetId?: string;
+  readonly sourcePosition?: WorldPoint;
+  readonly targetPosition?: WorldPoint;
   readonly message: string;
 }
 
@@ -371,7 +379,12 @@ export class LocalMatchSimulation {
     player.growth = applyGrowthChoice(player.growth, choice);
     player.totalRouteLevels[route] += 1;
     this.pendingGrowthChoices[teamId] = [];
-    this.emit('GROWTH_APPLIED', `${player.displayName}选择${route}成长`, teamId, choice.nextLevel);
+    this.emit({
+      code: 'GROWTH_APPLIED',
+      message: `${player.displayName}选择${route}成长`,
+      teamId,
+      value: choice.nextLevel,
+    });
     return true;
   }
 
@@ -639,7 +652,17 @@ export class LocalMatchSimulation {
         player.carried = result.inventory;
         resource.remaining -= result.collected;
         if (resource.remaining <= 0) resource.respawnRemaining = 12;
-        this.emit('COLLECT', `${player.displayName}自动采集`, player.id, result.collected);
+        this.emit({
+          code: 'COLLECT',
+          message: `${player.displayName}自动采集`,
+          teamId: player.id,
+          value: result.collected,
+          resourceType: resource.type,
+          sourceId: resource.id,
+          targetId: player.id,
+          sourcePosition: { ...resource.position },
+          targetPosition: { ...player.position },
+        });
       }
     }
   }
@@ -654,7 +677,17 @@ export class LocalMatchSimulation {
         player.stored = result.stored;
         player.totalDeposited += result.deposited;
         if (result.deposited > 0) {
-          this.emit('DEPOSIT', `${player.displayName}回城自动投放`, player.id, result.deposited);
+          this.emit({
+            code: 'DEPOSIT',
+            message: `${player.displayName}回城自动投放`,
+            teamId: player.id,
+            value: result.deposited,
+            resourceType: type,
+            sourceId: player.id,
+            targetId: `${player.id}-core`,
+            sourcePosition: { ...player.position },
+            targetPosition: { ...player.homePosition },
+          });
         }
       }
     }
@@ -673,13 +706,35 @@ export class LocalMatchSimulation {
           const result = applyBuildDeposit(active.state, warehouse, resource, 24 * dt);
           active.state = result.site;
           warehouse = result.carried;
+          if (result.transferred > 0) {
+            this.emit({
+              code: 'BUILD_FUNDED',
+              message: `${player.displayName}的建设点自动吸收资源`,
+              teamId,
+              value: result.transferred,
+              resourceType: resource,
+              sourceId: `${teamId}-core`,
+              targetId: active.state.id,
+              sourcePosition: { ...player.homePosition },
+              targetPosition: { ...active.position },
+            });
+          }
         }
         player.stored = { material: warehouse.material, soul: warehouse.soul };
       }
       active.state = advanceBuild(active.state, dt);
       if (active.state.level > active.previousLevel) {
         active.previousLevel = active.state.level;
-        this.emit('BUILD_COMPLETE', `${player.displayName}的${active.state.buildingType}建成`, teamId, active.state.level);
+        this.emit({
+          code: 'BUILD_COMPLETE',
+          message: `${player.displayName}的${active.state.buildingType}建成`,
+          teamId,
+          value: active.state.level,
+          sourceId: active.state.id,
+          targetId: active.state.id,
+          sourcePosition: { ...active.position },
+          targetPosition: { ...active.position },
+        });
       }
     }
   }
@@ -817,7 +872,7 @@ export class LocalMatchSimulation {
     player.respawnRemaining = 4;
     player.moveInput = { x: 0, y: 0 };
     this.startAction(player, 'defeat', 0.8);
-    this.emit('PLAYER_DEFEATED', `${player.displayName}被击倒，4秒后复苏`, player.id);
+    this.emit({ code: 'PLAYER_DEFEATED', message: `${player.displayName}被击倒，4秒后复苏`, teamId: player.id });
   }
 
   private updateFinalCollapse(dt: number): void {
@@ -830,7 +885,7 @@ export class LocalMatchSimulation {
         distance(player.position, CENTER) <= 58
       ) {
         this.finalCollapse = claimCenterObjective(this.finalCollapse, teamId);
-        this.emit('CENTER_CLAIMED', `${player.displayName}占领山海界心`, teamId);
+        this.emit({ code: 'CENTER_CLAIMED', message: `${player.displayName}占领山海界心`, teamId });
       }
       const enemy = this.activeEnemies(teamId)
         .filter((candidate) => distance(player.position, candidate.homePosition) <= 78)
@@ -855,7 +910,7 @@ export class LocalMatchSimulation {
   private destroyCore(player: MutablePlayer): void {
     player.eliminated = true;
     player.moveInput = { x: 0, y: 0 };
-    this.emit('CORE_DESTROYED', `${player.displayName}的界心被摧毁`, player.id);
+    this.emit({ code: 'CORE_DESTROYED', message: `${player.displayName}的界心被摧毁`, teamId: player.id });
     if (this.finalCollapse === null) {
       this.finalCollapse = createFinalCollapse(this.teamIds.filter((id) => !this.players[id].eliminated));
     } else {
@@ -867,7 +922,11 @@ export class LocalMatchSimulation {
       if (winningTeam === null) throw new Error(`unknown winner id ${winner}`);
       this.winnerId = winningTeam;
       this.director.finish();
-      this.emit('MATCH_FINISHED', `${this.players[winningTeam].displayName}成为最后一城`, winningTeam);
+      this.emit({
+        code: 'MATCH_FINISHED',
+        message: `${this.players[winningTeam].displayName}成为最后一城`,
+        teamId: winningTeam,
+      });
     }
   }
 
@@ -878,7 +937,7 @@ export class LocalMatchSimulation {
       return;
     }
     if (after.phase === MatchPhase.Warning) {
-      this.emit('WAVE_WARNING', `威胁${after.threatLevel}即将从边界来袭`);
+      this.emit({ code: 'WAVE_WARNING', message: `威胁${after.threatLevel}即将从边界来袭` });
       return;
     }
     if (after.phase === MatchPhase.Assault) {
@@ -945,11 +1004,15 @@ export class LocalMatchSimulation {
       }
     }
     this.monsters = monsters;
-    this.emit('WAVE_SPAWN', `威胁${threatLevel}妖潮已进入战场`, undefined, monsters.length);
+    this.emit({
+      code: 'WAVE_SPAWN',
+      message: `威胁${threatLevel}妖潮已进入战场`,
+      value: monsters.length,
+    });
   }
 
-  private emit(code: MatchEventCode, message: string, teamId?: TeamId, value?: number): void {
-    this.events.push({ serial: ++this.eventSerial, code, message, teamId, value });
+  private emit(event: Omit<LocalMatchEvent, 'serial' | 'atSeconds'>): void {
+    this.events.push({ serial: ++this.eventSerial, atSeconds: this.elapsedSeconds, ...event });
     if (this.events.length > 100) this.events.splice(0, this.events.length - 100);
   }
 
