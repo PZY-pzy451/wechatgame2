@@ -28,14 +28,25 @@ export interface GrowthChoice {
 
 export interface GrowthState {
   readonly levels: GrowthLevels;
+  readonly mainRoute: GrowthRoute | null;
   readonly damageMultiplier: number;
   readonly attackRangeMultiplier: number;
+  readonly cleaveTargets: number;
   readonly heroScale: number;
+  readonly maxHpMultiplier: number;
+  readonly damageReduction: number;
+  readonly shockwaveRadius: number;
   readonly armyCap: number;
+  readonly squadDamagePerSecond: number;
+  readonly squadEliteMultiplier: number;
   readonly gatherMultiplier: number;
   readonly carryCapacity: number;
+  readonly defeatDropRate: number;
+  readonly buildTransferMultiplier: number;
   readonly territoryRadius: number;
   readonly buildSlots: number;
+  readonly coreDamageReduction: number;
+  readonly coreRepairPerSecond: number;
   readonly weaponTier: number;
   readonly resourceCartTier: number;
   readonly baseTier: number;
@@ -43,21 +54,33 @@ export interface GrowthState {
 }
 
 const ROUTES: readonly GrowthRoute[] = ['equipment', 'body', 'army', 'economy', 'territory'];
-const MAX_LEVEL = 5;
-const BODY_SCALES = [1, 1.08, 1.16, 1.25, 1.38, 1.55] as const;
-const SQUAD_VISUAL_COUNTS = [2, 6, 6, 12, 12, 20] as const;
+const MAX_LEVEL = 3;
+const BODY_SCALES = [1, 1.15, 1.32, 1.55] as const;
+const SQUAD_VISUAL_COUNTS = [2, 6, 12, 20] as const;
+const TERRITORY_RADII = [180, 210, 245, 290] as const;
 
 export function createGrowthState(): GrowthState {
   return {
     levels: { equipment: 0, body: 0, army: 0, economy: 0, territory: 0 },
+    mainRoute: null,
     damageMultiplier: 1,
     attackRangeMultiplier: 1,
+    cleaveTargets: 1,
     heroScale: 1,
+    maxHpMultiplier: 1,
+    damageReduction: 0,
+    shockwaveRadius: 0,
     armyCap: 2,
+    squadDamagePerSecond: 0,
+    squadEliteMultiplier: 1,
     gatherMultiplier: 1,
     carryCapacity: 100,
+    defeatDropRate: 0.35,
+    buildTransferMultiplier: 1,
     territoryRadius: 180,
     buildSlots: 2,
+    coreDamageReduction: 0,
+    coreRepairPerSecond: 0,
     weaponTier: 1,
     resourceCartTier: 0,
     baseTier: 1,
@@ -86,23 +109,21 @@ function previewVisualDelta(
       return {
         route,
         level,
-        weaponTier: level >= 5 ? 4 : level >= 3 ? 3 : 2,
+        weaponTier: level + 1,
       };
     case 'body':
       return { route, level, heroScale: BODY_SCALES[level] };
     case 'army':
       return { route, level, squadVisualCount: SQUAD_VISUAL_COUNTS[level] };
     case 'economy':
-      return { route, level, resourceCartTier: level >= 5 ? 2 : level >= 3 ? 1 : state.resourceCartTier };
+      return { route, level, resourceCartTier: level >= 2 ? 2 : 1 };
     case 'territory': {
-      const radiusMultiplier = level === 1 ? 1.08 : level === 3 ? 1.15 : level === 5 ? 1.25 : 1;
-      const slotAdd = level === 3 ? 1 : level === 5 ? 2 : 0;
       return {
         route,
         level,
-        territoryRadius: state.territoryRadius * radiusMultiplier,
-        buildSlots: state.buildSlots + slotAdd,
-        baseTier: level >= 5 ? 3 : level >= 3 ? 2 : state.baseTier,
+        territoryRadius: TERRITORY_RADII[level],
+        buildSlots: level >= 2 ? 3 : 2,
+        baseTier: level,
       };
     }
   }
@@ -120,11 +141,16 @@ function createChoice(route: GrowthRoute, state: GrowthState): GrowthChoice {
 export function rollUpgradeChoices(seed: number, state: GrowthState): GrowthChoice[] {
   const random = seededRandom(seed);
   const eligible = ROUTES.filter((route) => state.levels[route] < MAX_LEVEL);
-  for (let index = eligible.length - 1; index > 0; index -= 1) {
+  const mainRoute = state.mainRoute !== null && eligible.includes(state.mainRoute)
+    ? state.mainRoute
+    : null;
+  const shuffled = eligible.filter((route) => route !== mainRoute);
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
     const other = Math.floor(random() * (index + 1));
-    [eligible[index], eligible[other]] = [eligible[other], eligible[index]];
+    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
   }
-  return eligible.slice(0, 3).map((route) => createChoice(route, state));
+  const choices = mainRoute === null ? shuffled.slice(0, 3) : [mainRoute, ...shuffled.slice(0, 2)];
+  return choices.map((route) => createChoice(route, state));
 }
 
 export function applyGrowthChoice(state: GrowthState, choice: GrowthChoice): GrowthState {
@@ -137,16 +163,17 @@ export function applyGrowthChoice(state: GrowthState, choice: GrowthChoice): Gro
   const next: GrowthState = {
     ...state,
     levels: { ...state.levels, [choice.route]: level },
+    mainRoute: state.mainRoute ?? choice.route,
     lastVisualDelta: visualDelta,
   };
 
   switch (choice.route) {
     case 'equipment': {
-      const damageStep = [1, 1.12, 1.12, 1.18, 1.18, 1.25][level];
       return {
         ...next,
-        damageMultiplier: state.damageMultiplier * damageStep,
-        attackRangeMultiplier: level === 3 ? state.attackRangeMultiplier * 1.08 : state.attackRangeMultiplier,
+        damageMultiplier: [1, 1.18, 1.32, 1.62][level],
+        attackRangeMultiplier: level === 3 ? 1.15 : state.attackRangeMultiplier,
+        cleaveTargets: level >= 2 ? 2 : 1,
         weaponTier: visualDelta.weaponTier ?? state.weaponTier,
       };
     }
@@ -154,29 +181,24 @@ export function applyGrowthChoice(state: GrowthState, choice: GrowthChoice): Gro
       return {
         ...next,
         heroScale: BODY_SCALES[level],
-        attackRangeMultiplier: level === 5 ? state.attackRangeMultiplier * 1.15 : state.attackRangeMultiplier,
+        maxHpMultiplier: 1.25,
+        damageReduction: level >= 2 ? 0.15 : 0,
+        shockwaveRadius: level >= 3 ? 42 : 0,
       };
-    case 'army': {
-      const armyCapAdd = [0, 2, 2, 5, 5, 10][level];
-      return { ...next, armyCap: state.armyCap + armyCapAdd };
-    }
+    case 'army':
+      return {
+        ...next,
+        armyCap: SQUAD_VISUAL_COUNTS[level],
+        squadDamagePerSecond: [0, 6, 12, 20][level],
+        squadEliteMultiplier: level >= 3 ? 1.35 : 1,
+      };
     case 'economy':
       return {
         ...next,
-        gatherMultiplier:
-          level === 1
-            ? state.gatherMultiplier * 1.15
-            : level === 4
-              ? state.gatherMultiplier * 1.15
-              : level === 5
-                ? state.gatherMultiplier * 1.35
-                : state.gatherMultiplier,
-        carryCapacity:
-          level === 2
-            ? state.carryCapacity * 1.25
-            : level === 3
-              ? state.carryCapacity * 1.2
-              : state.carryCapacity,
+        gatherMultiplier: [1, 1.2, 1.2, 1.6][level],
+        carryCapacity: [100, 100, 140, 180][level],
+        defeatDropRate: [0.35, 0.35, 0.25, 0.2][level],
+        buildTransferMultiplier: [1, 1, 1.15, 1.5][level],
         resourceCartTier: visualDelta.resourceCartTier ?? state.resourceCartTier,
       };
     case 'territory':
@@ -185,7 +207,8 @@ export function applyGrowthChoice(state: GrowthState, choice: GrowthChoice): Gro
         territoryRadius: visualDelta.territoryRadius ?? state.territoryRadius,
         buildSlots: visualDelta.buildSlots ?? state.buildSlots,
         baseTier: visualDelta.baseTier ?? state.baseTier,
+        coreDamageReduction: [0, 0.08, 0.12, 0.18][level],
+        coreRepairPerSecond: level >= 3 ? 2 : 0,
       };
   }
 }
-
