@@ -16,8 +16,8 @@ MVP 纵切完成自动验收，进入真人与目标微信设备发布门槛。
 - 900 秒自动 Bot 压测到达威胁 7，妖怪峰值 31，事件缓存上限 100，结算后状态不再变化。
 - 正式 Web 浏览器验收覆盖首屏、威胁 3、成长选择、最终归墟和结果面板；最终局无脚本或网络错误。
 - `build/web-mobile/index.html`、`build/wechatgame/game.json` 与独立四人包 `build/wechatgame-4p/game.json` 均由 Creator CLI 成功生成。
-- 已完成 `requirements/002-art-asset-production-list-and-prompts.md`：按参考目标画风拆解当前 MVP 的 A–K 美术资产包、143 个唯一资产/资产组 ID、生成提示词、四方向动画、切图/导入、Cocos 替换和验收契约。
-- 用户已确认正式美术方案 A；`superpowers/specs/2026-08-09-art-production-and-runtime-integration-design.md` 已冻结妖潮同画风、逐帧动作、少文字资源反馈、生成去底、Cocos 替换和降级设计，等待书面复核后进入实施计划。
+- 已完成 `requirements/002-art-asset-production-list-and-prompts.md`：按参考目标画风拆解当前 MVP 的 A–K 美术资产包、142 个唯一资产/资产组 ID、生成提示词、四方向动画、切图/导入、Cocos 替换和验收契约。
+- 用户已批准正式美术方案 A 书面规格；实施拆为美术管线/P0、运行时 Sprite、资源视觉反馈、全量 B–K 与发布验收四份计划，等待选择执行方式后从 P0 开始。
 
 ## 本轮修复的发布缺陷
 
@@ -35,7 +35,7 @@ MVP 纵切完成自动验收，进入真人与目标微信设备发布门槛。
 
 ## 下一发布检查点
 
-1. 复核方案 A 书面设计，随后编写正式美术实施计划并生成 AD-001–008 标准图。
+1. 按已批准方案选择执行方式，从美术台账与 AD-001–008 标准图开始。
 2. 进行目标微信设备性能与触控测试。
 3. 用 `playtest-script.md` 完成至少 5 名目标玩家的无引导测试。
 4. 依据玩测与风格标准图锁定正式音画资产和首轮平衡，再进入公开提审。
