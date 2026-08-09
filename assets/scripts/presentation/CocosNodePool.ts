@@ -1,5 +1,3 @@
-import { Node } from 'cc';
-
 export class CocosNodePool<T> {
   private readonly active: T[] = [];
   private readonly inactive: T[] = [];
@@ -17,6 +15,14 @@ export class CocosNodePool<T> {
 
   public get createdCount(): number {
     return this.totalCreated;
+  }
+
+  public get activeCount(): number {
+    return this.active.length;
+  }
+
+  public get inactiveCount(): number {
+    return this.inactive.length;
   }
 
   public sync<TData>(items: readonly TData[], configure: (item: T, data: TData, index: number) => void): void {
@@ -49,6 +55,6 @@ export class CocosNodePool<T> {
   }
 }
 
-export function setNodeActive(node: Node, active: boolean): void {
+export function setNodeActive(node: { active: boolean }, active: boolean): void {
   node.active = active;
 }

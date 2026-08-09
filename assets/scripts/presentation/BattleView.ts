@@ -21,6 +21,8 @@ import {
   type SquadPresentationState,
 } from './art/ActorPresenter';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
+import { ResourceTokenPresenter } from './resource/ResourceTokenPresenter';
+import { VisualEventBridge } from './resource/VisualEventBridge';
 import { createLayer, UI_COLORS } from './UiKit';
 
 export interface BattleViewCallbacks {
@@ -38,15 +40,19 @@ export class BattleView {
   private readonly monsterFallback: LocalMonsterSnapshot[] = [];
   private readonly squadData: SquadPresentationState[] = [];
   private readonly squadFallback: SquadPresentationState[] = [];
+  private readonly visualEventBridge = new VisualEventBridge();
+  private readonly resourceTokenPresenter: ResourceTokenPresenter;
   private resultPanel: ResultPanel | null = null;
   private actorPresenter: ActorPresenter | null = null;
   private lastEventSerial = 0;
   private pulseSeconds = 0;
+  private presentationNow = 0;
 
   public constructor(parent: Node, private readonly callbacks: BattleViewCallbacks) {
     this.root = createLayer(parent, 'BattleView');
     this.world = createLayer(this.root, 'World');
     this.worldGraphics = this.world.addComponent(Graphics);
+    this.resourceTokenPresenter = new ResourceTokenPresenter(this.world);
     this.monsterPool = new CocosNodePool(
       () => this.createPooledGraphicsNode('MonsterVisual'),
       setNodeActive,
@@ -61,6 +67,7 @@ export class BattleView {
   }
 
   public render(snapshot: LocalMatchSnapshot, deltaSeconds = 0): void {
+    this.presentationNow = Math.max(snapshot.elapsedSeconds, this.presentationNow + deltaSeconds);
     this.pulseSeconds += deltaSeconds;
     const newestSerial = snapshot.events[snapshot.events.length - 1]?.serial ?? 0;
     if (newestSerial > this.lastEventSerial) {
@@ -72,16 +79,25 @@ export class BattleView {
     this.drawWorld(snapshot, presentation?.heroTeamIds);
     this.renderMonsters(snapshot.monsters, presentation?.monsterIds);
     this.renderSquads(squads, presentation?.squadIds);
+    const visualCues = this.visualEventBridge.consume(snapshot, this.presentationNow);
+    this.resourceTokenPresenter.render(visualCues, this.presentationNow, false);
     this.hud.render(snapshot);
     if (snapshot.winnerId !== null && this.resultPanel === null) {
       this.resultPanel = new ResultPanel(this.root, snapshot, this.callbacks.restart);
     }
   }
 
-  public get pooledNodeCounts(): { readonly monster: number; readonly squad: number } {
+  public get pooledNodeCounts(): {
+    readonly monster: number;
+    readonly squad: number;
+    readonly resourceToken: number;
+    readonly visualCue: number;
+  } {
     return {
       monster: this.monsterPool.createdCount,
       squad: this.squadPool.createdCount,
+      resourceToken: this.resourceTokenPresenter.createdCount,
+      visualCue: this.visualEventBridge.activeCueCount,
     };
   }
 
@@ -102,6 +118,8 @@ export class BattleView {
     this.monsterPool.destroy();
     this.squadPool.destroy();
     this.actorPresenter?.destroy();
+    this.resourceTokenPresenter.destroy();
+    this.visualEventBridge.clear();
     this.hud.destroy();
     this.resultPanel?.destroy();
     this.root.destroy();

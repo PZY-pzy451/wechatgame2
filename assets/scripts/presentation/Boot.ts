@@ -29,7 +29,12 @@ const { ccclass } = _decorator;
 
 interface QaBridge {
   readonly snapshot: LocalMatchSnapshot;
-  readonly pooledNodes: { readonly monster: number; readonly squad: number };
+  readonly pooledNodes: {
+    readonly monster: number;
+    readonly squad: number;
+    readonly resourceToken: number;
+    readonly visualCue: number;
+  };
   readonly spritePools: SpritePoolCounts;
   readonly artMode: ArtMode;
   readonly artError: string | null;
