@@ -29,6 +29,12 @@ import {
   type GrowthRoute,
   type GrowthState,
 } from '../domain/GrowthRules';
+import {
+  applyGrowthDamageReduction,
+  calculateSquadDamage,
+  repairCore,
+  selectCleaveTargets,
+} from '../domain/GrowthCombatRules';
 import { createMatchRules, type MatchRules } from '../domain/MatchRules';
 import {
   deriveFacing,
@@ -380,7 +386,11 @@ export class LocalMatchSimulation {
     const player = this.players[teamId];
     const choice = this.pendingGrowthChoices[teamId].find((candidate) => candidate.route === route);
     if (choice === undefined || player.eliminated) return false;
+    const previousMaximumHp = player.maxHp;
     player.growth = applyGrowthChoice(player.growth, choice);
+    player.carried = { ...player.carried, capacity: player.growth.carryCapacity };
+    player.maxHp = Math.round(100 * player.growth.maxHpMultiplier);
+    player.hp = Math.min(player.maxHp, player.hp + Math.max(0, player.maxHp - previousMaximumHp));
     player.totalRouteLevels[route] += 1;
     this.pendingGrowthChoices[teamId] = [];
     this.emit({
@@ -476,6 +486,7 @@ export class LocalMatchSimulation {
     this.updateBuildings(dt);
     this.updateMonsters(dt);
     this.updateAutomaticCombat(dt);
+    this.updateCoreRepair(dt);
     this.updateFinalCollapse(dt);
     if (this.winnerId !== null) return;
 
@@ -711,7 +722,12 @@ export class LocalMatchSimulation {
       if (active.state.phase === 'funding') {
         let warehouse: CarriedInventory = { ...player.stored, capacity: Number.MAX_SAFE_INTEGER };
         for (const resource of ['material', 'soul'] as const) {
-          const result = applyBuildDeposit(active.state, warehouse, resource, 24 * dt);
+          const result = applyBuildDeposit(
+            active.state,
+            warehouse,
+            resource,
+            24 * player.growth.buildTransferMultiplier * dt,
+          );
           active.state = result.site;
           warehouse = result.carried;
           if (result.transferred > 0) {
@@ -796,7 +812,11 @@ export class LocalMatchSimulation {
           const protectionMultiplier = this.finalCollapse !== null
             ? 1
             : canDamageCore(this.director.getSnapshot().waveNumber) ? 0.08 : 0;
-          target.coreHp = Math.max(0, target.coreHp - damage * protectionMultiplier);
+          const receivedDamage = applyGrowthDamageReduction(
+            damage * protectionMultiplier,
+            target.growth.coreDamageReduction,
+          );
+          target.coreHp = Math.max(0, target.coreHp - receivedDamage);
           const isBossQuake = monster.archetype === 'boss' && monster.attackSequence % 3 === 0;
           this.startAction(
             monster,
@@ -829,14 +849,33 @@ export class LocalMatchSimulation {
     for (const player of Object.values(this.players)) {
       if (player.eliminated || player.respawnRemaining > 0) continue;
       player.attackCooldown = Math.max(0, player.attackCooldown - dt);
-      const closestMonster = [...this.monsters]
-        .filter((monster) => monster.hp > 0 && distance(player.position, monster.position) <= 105 * player.growth.attackRangeMultiplier)
-        .sort((left, right) => distance(player.position, left.position) - distance(player.position, right.position) || left.id.localeCompare(right.id))[0];
-      if (closestMonster !== undefined && player.attackCooldown <= 0) {
-        closestMonster.hp = Math.max(0, closestMonster.hp - 12 * player.growth.damageMultiplier);
+      const attackTargets = selectCleaveTargets(
+        player.position,
+        this.monsters.map((monster) => ({ ...monster, active: monster.hp > 0 })),
+        105 * player.growth.attackRangeMultiplier,
+        player.growth.cleaveTargets,
+      );
+      if (attackTargets.length > 0 && player.attackCooldown <= 0) {
+        for (const target of attackTargets) {
+          const monster = this.monsters.find((candidate) => candidate.id === target.id);
+          if (monster === undefined) continue;
+          monster.hp = Math.max(0, monster.hp - 12 * player.growth.damageMultiplier);
+          if (monster.hp > 0) this.startAction(monster, 'hurt', 0.2);
+        }
+        const primary = attackTargets[0];
+        if (primary !== undefined && player.growth.shockwaveRadius > 0) {
+          for (const monster of this.monsters) {
+            if (
+              monster.hp <= 0 ||
+              attackTargets.some((target) => target.id === monster.id) ||
+              distance(primary.position, monster.position) > player.growth.shockwaveRadius
+            ) continue;
+            monster.hp = Math.max(0, monster.hp - 6 * player.growth.damageMultiplier);
+            if (monster.hp > 0) this.startAction(monster, 'hurt', 0.2);
+          }
+        }
         player.attackCooldown = 0.9;
         this.startAction(player, 'attack', 0.6);
-        if (closestMonster.hp > 0) this.startAction(closestMonster, 'hurt', 0.2);
         continue;
       }
 
@@ -848,12 +887,41 @@ export class LocalMatchSimulation {
         distance(player.position, enemy.position) <= 82 &&
         player.attackCooldown <= 0
       ) {
-        enemy.hp = Math.max(0, enemy.hp - 10 * player.growth.damageMultiplier);
+        const receivedDamage = applyGrowthDamageReduction(
+          10 * player.growth.damageMultiplier,
+          enemy.growth.damageReduction,
+        );
+        enemy.hp = Math.max(0, enemy.hp - receivedDamage);
         player.attackCooldown = 0.9;
         this.startAction(player, 'attack', 0.6);
         if (enemy.hp <= 0) this.defeatPlayer(enemy);
         else this.startAction(enemy, 'hurt', 0.2);
       }
+    }
+
+    for (const player of Object.values(this.players)) {
+      if (player.eliminated || player.respawnRemaining > 0 || player.growth.squadDamagePerSecond <= 0) {
+        continue;
+      }
+      const target = selectCleaveTargets(
+        player.position,
+        this.monsters.map((monster) => ({ ...monster, active: monster.hp > 0 })),
+        140,
+        1,
+      )[0];
+      if (target === undefined) continue;
+      const monster = this.monsters.find((candidate) => candidate.id === target.id);
+      if (monster === undefined) continue;
+      monster.hp = Math.max(
+        0,
+        monster.hp - calculateSquadDamage(
+          player.growth.squadDamagePerSecond,
+          player.growth.squadEliteMultiplier,
+          monster.archetype,
+          dt,
+        ),
+      );
+      if (monster.hp > 0) this.startAction(monster, 'hurt', 0.2);
     }
 
     for (const building of this.buildings) {
@@ -871,7 +939,7 @@ export class LocalMatchSimulation {
   }
 
   private defeatPlayer(player: MutablePlayer): void {
-    const result = dropOnDefeat(player.carried);
+    const result = dropOnDefeat(player.carried, player.growth.defeatDropRate);
     player.carried = result.carried;
     player.stored = {
       material: player.stored.material + result.recovered.material,
@@ -881,6 +949,26 @@ export class LocalMatchSimulation {
     player.moveInput = { x: 0, y: 0 };
     this.startAction(player, 'defeat', 0.8);
     this.emit({ code: 'PLAYER_DEFEATED', message: `${player.displayName}被击倒，4秒后复苏`, teamId: player.id });
+  }
+
+  private updateCoreRepair(dt: number): void {
+    for (const teamId of this.teamIds) {
+      const player = this.players[teamId];
+      if (player.eliminated || this.finalCollapse !== null) continue;
+      const underAttack = this.monsters.some(
+        (monster) =>
+          monster.hp > 0 &&
+          monster.targetTeamId === teamId &&
+          distance(monster.position, player.homePosition) <= player.growth.territoryRadius,
+      );
+      player.coreHp = repairCore(
+        player.coreHp,
+        player.maxCoreHp,
+        player.growth.coreRepairPerSecond,
+        dt,
+        underAttack,
+      );
+    }
   }
 
   private updateFinalCollapse(dt: number): void {
@@ -901,7 +989,11 @@ export class LocalMatchSimulation {
       if (enemy === undefined) continue;
       const multiplier = getBuildingDamageMultiplier(this.finalCollapse, teamId);
       const baseDamage = teamId === 'blue' ? 24 : 21;
-      enemy.coreHp = Math.max(0, enemy.coreHp - baseDamage * multiplier * dt);
+      const receivedDamage = applyGrowthDamageReduction(
+        baseDamage * multiplier * dt,
+        enemy.growth.coreDamageReduction,
+      );
+      enemy.coreHp = Math.max(0, enemy.coreHp - receivedDamage);
       if (enemy.coreHp <= 0) {
         this.destroyCore(enemy);
         if (this.winnerId !== null) return;

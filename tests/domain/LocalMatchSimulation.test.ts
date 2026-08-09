@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { MatchPhase } from '../../assets/scripts/battle/MatchPhase';
 import {
+  createGrowthState,
+  rollUpgradeChoices,
+  type GrowthRoute,
+} from '../../assets/scripts/domain/GrowthRules';
+import {
   LocalMatchSimulation,
   type LocalMatchSnapshot,
 } from '../../assets/scripts/simulation/LocalMatchSimulation';
@@ -9,6 +14,34 @@ import {
 function runFor(simulation: LocalMatchSimulation, seconds: number, step = 0.1): LocalMatchSnapshot {
   for (let elapsed = 0; elapsed < seconds; elapsed += step) simulation.update(step);
   return simulation.getSnapshot();
+}
+
+function seedOffering(route: GrowthRoute): number {
+  for (let seed = 1; seed <= 100; seed += 1) {
+    if (rollUpgradeChoices(seed, createGrowthState()).some((choice) => choice.route === route)) {
+      return seed;
+    }
+  }
+  throw new Error(`expected a deterministic seed offering ${route}`);
+}
+
+function advanceAndChooseGrowth(
+  simulation: LocalMatchSimulation,
+  route: GrowthRoute,
+  nextLevel: number,
+): LocalMatchSnapshot {
+  for (let index = 0; index < 5000; index += 1) {
+    const snapshot = simulation.getSnapshot();
+    const choice = snapshot.pendingGrowthChoices.blue.find(
+      (candidate) => candidate.route === route && candidate.nextLevel === nextLevel,
+    );
+    if (choice !== undefined) {
+      expect(simulation.chooseGrowth('blue', route)).toBe(true);
+      return simulation.getSnapshot();
+    }
+    simulation.update(0.05);
+  }
+  throw new Error(`timed out waiting for ${route} level ${nextLevel}`);
 }
 
 describe('LocalMatchSimulation', () => {
@@ -85,6 +118,29 @@ describe('LocalMatchSimulation', () => {
     expect(simulation.getSnapshot().players.blue.growth.heroScale).toBeGreaterThan(1);
   });
 
+  it('synchronizes body health and economy carrying capacity with live player state', () => {
+    const bodySimulation = new LocalMatchSimulation({
+      botTeams: ['red'],
+      phaseDurationScale: 0.01,
+      seed: seedOffering('body'),
+    });
+    const bodySnapshot = advanceAndChooseGrowth(bodySimulation, 'body', 1);
+
+    expect(bodySnapshot.players.blue.maxHp).toBe(125);
+    expect(bodySnapshot.players.blue.hp).toBe(125);
+
+    const economySimulation = new LocalMatchSimulation({
+      botTeams: ['red'],
+      phaseDurationScale: 0.01,
+      seed: seedOffering('economy'),
+    });
+    advanceAndChooseGrowth(economySimulation, 'economy', 1);
+    const economySnapshot = advanceAndChooseGrowth(economySimulation, 'economy', 2);
+
+    expect(economySnapshot.players.blue.carried.capacity).toBe(140);
+    expect(economySnapshot.players.blue.growth.carryCapacity).toBe(140);
+  });
+
   it('moves the human hero but keeps collection and combat automatic', () => {
     const simulation = new LocalMatchSimulation({ botTeams: ['red'] });
     const before = simulation.getSnapshot().players.blue;
@@ -133,7 +189,8 @@ describe('LocalMatchSimulation', () => {
     const simulation = new LocalMatchSimulation({
       botTeams: ['blue', 'red'],
       phaseDurationScale: 0.02,
-      seed: 20260809,
+      // Both bots avoid the army route so at least one monster reaches a core.
+      seed: 8,
     });
 
     let monsterId: string | null = null;
