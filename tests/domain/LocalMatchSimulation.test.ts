@@ -379,6 +379,38 @@ describe('LocalMatchSimulation', () => {
     expect(simulation.getSnapshot().monsters.some((monster) => monster.id === monsterId)).toBe(false);
   });
 
+  it('stages surviving tide monsters in retreat before reclaiming them after an assault', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: [],
+      phaseDurationScale: 1,
+      seed: 20260809,
+    });
+
+    let previousPhase = simulation.getSnapshot().match.phase;
+    let retreating: LocalMatchSnapshot | null = null;
+    for (let index = 0; index < 5000 && retreating === null; index += 1) {
+      simulation.update(0.02);
+      const snapshot = simulation.getSnapshot();
+      if (
+        previousPhase === MatchPhase.Assault &&
+        snapshot.match.phase === MatchPhase.GrowthChoice &&
+        snapshot.match.waveNumber === 1
+      ) {
+        retreating = snapshot;
+      }
+      previousPhase = snapshot.match.phase;
+    }
+
+    expect(retreating).not.toBeNull();
+    expect(retreating?.monsters.filter((monster) => monster.hp > 0))
+      .toSatisfy((monsters: LocalMatchSnapshot['monsters']) =>
+        monsters.length > 0 && monsters.every((monster) => monster.actionState === 'retreat'),
+      );
+
+    simulation.update(2.2);
+    expect(simulation.getSnapshot().monsters).toHaveLength(0);
+  });
+
   it('gives the boss a long quake state instead of only scaled normal attacks', () => {
     const simulation = new LocalMatchSimulation({
       botTeams: ['blue', 'red'],

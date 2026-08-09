@@ -250,6 +250,7 @@ interface MutableMonster {
   actionStateUntil: number;
   previousPosition: WorldPoint;
   removalAt: number | null;
+  retreatTarget: WorldPoint | null;
   attackSequence: number;
 }
 
@@ -881,6 +882,10 @@ export class LocalMatchSimulation {
   private updateMonsters(dt: number): void {
     for (const monster of this.monsters) {
       if (monster.hp <= 0) continue;
+      if (monster.retreatTarget !== null) {
+        this.updateRetreatingMonster(monster, dt);
+        continue;
+      }
       const brain = MONSTER_BRAINS[monster.archetype];
       monster.thinkCooldown = Math.max(0, monster.thinkCooldown - dt);
       if (monster.thinkCooldown <= 0) {
@@ -1014,6 +1019,22 @@ export class LocalMatchSimulation {
       })),
     );
     return selected === null ? null : candidates.get(selected.id) ?? null;
+  }
+
+  private updateRetreatingMonster(monster: MutableMonster, dt: number): void {
+    const previousPosition = monster.position;
+    const movement = direction(monster.position, monster.retreatTarget as WorldPoint);
+    monster.position = {
+      x: monster.position.x + movement.x * 360 * dt,
+      y: monster.position.y + movement.y * 360 * dt,
+    };
+    monster.previousPosition = { ...previousPosition };
+    monster.facing = deriveFacing(previousPosition, monster.position, monster.facing);
+    if (monster.actionState !== 'hurt' || this.elapsedSeconds >= monster.actionStateUntil) {
+      if (monster.actionState !== 'retreat') monster.actionStartedAt = this.elapsedSeconds;
+      monster.actionState = 'retreat';
+      monster.actionStateUntil = monster.removalAt ?? this.elapsedSeconds;
+    }
   }
 
   private resolveMonsterTarget(monster: MutableMonster): MonsterRuntimeTarget | null {
@@ -1369,7 +1390,7 @@ export class LocalMatchSimulation {
 
   private handlePhaseTransition(before: MatchSnapshot, after: MatchSnapshot): void {
     if (before.phase === MatchPhase.Assault && after.phase === MatchPhase.GrowthChoice) {
-      if (before.threatLevel < 7) this.monsters = [];
+      this.stageSurvivingMonsterRetreats(before.threatLevel);
       this.prepareGrowthChoices(after.waveNumber);
       return;
     }
@@ -1437,6 +1458,7 @@ export class LocalMatchSimulation {
             actionStateUntil: this.elapsedSeconds,
             previousPosition: spawnPosition(group.direction, index, count),
             removalAt: null,
+            retreatTarget: null,
             attackSequence: 0,
           });
         }
@@ -1467,7 +1489,20 @@ export class LocalMatchSimulation {
 
   private startHurt(actor: MutablePlayer | MutableMonster, durationSeconds: number): void {
     if (actor.actionState === 'hurt' && this.elapsedSeconds < actor.actionStateUntil) return;
+    if (
+      (actor.actionState === 'attack' || actor.actionState === 'quake') &&
+      this.elapsedSeconds < actor.actionStateUntil
+    ) return;
     this.startAction(actor, 'hurt', durationSeconds);
+  }
+
+  private stageSurvivingMonsterRetreats(threatLevel: number): void {
+    for (const monster of this.monsters) {
+      if (monster.hp <= 0 || (threatLevel >= 7 && monster.archetype === 'boss')) continue;
+      monster.retreatTarget = nearestBoundaryExit(monster.position);
+      monster.removalAt = this.elapsedSeconds + 1.8;
+      this.startAction(monster, 'retreat', 1.8);
+    }
   }
 
   private stageDefeatedMonsters(): void {
@@ -1528,6 +1563,17 @@ function monsterAttackDamage(archetype: MonsterArchetype): number {
     case 'elite': return 14;
     case 'boss': return 28;
   }
+}
+
+function nearestBoundaryExit(position: WorldPoint): WorldPoint {
+  const candidates = [
+    { distance: Math.abs(position.x - MAP_BOUNDS.minX), point: { x: MAP_BOUNDS.minX - 60, y: position.y } },
+    { distance: Math.abs(MAP_BOUNDS.maxX - position.x), point: { x: MAP_BOUNDS.maxX + 60, y: position.y } },
+    { distance: Math.abs(position.y - MAP_BOUNDS.minY), point: { x: position.x, y: MAP_BOUNDS.minY - 60 } },
+    { distance: Math.abs(MAP_BOUNDS.maxY - position.y), point: { x: position.x, y: MAP_BOUNDS.maxY + 60 } },
+  ];
+  candidates.sort((left, right) => left.distance - right.distance);
+  return candidates[0].point;
 }
 
 function buildingMaximumHp(buildingType: BuildingType, level: number): number {

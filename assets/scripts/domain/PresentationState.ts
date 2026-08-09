@@ -8,6 +8,7 @@ export type ActorAction =
   | 'defeat'
   | 'respawn'
   | 'dissolve'
+  | 'retreat'
   | 'quake';
 
 export interface PresentationPoint {
