@@ -1,4 +1,4 @@
-import { BotBrain, type BotDecision } from '../ai/BotBrain';
+import { BotBrain, type BotAction, type BotDecision } from '../ai/BotBrain';
 import {
   MonsterBrain,
   type MonsterArchetype,
@@ -40,6 +40,7 @@ import {
   type CatchupContender,
   type CatchupState,
 } from '../domain/ComebackRules';
+import { chooseAssaultBotIntent } from '../domain/BotAssaultStrategy';
 import {
   canCollectDefeatDrop,
   createDefeatDropLifecycle,
@@ -119,6 +120,8 @@ export interface LocalPlayerSnapshot {
   readonly buildPriority: BuildingType;
   readonly catchupActive: boolean;
   readonly catchupGatherMultiplier: 1 | 1.15;
+  readonly botIntent: BotAction | 'defend' | null;
+  readonly botIntentTargetId: string | null;
 }
 
 export interface LocalResourceSnapshot {
@@ -261,6 +264,13 @@ interface MutablePlayer {
   retreatChargeRemaining: number;
   retreatDestination: WorldPoint | null;
   buildPriority: BuildingType;
+  botIntent: BotAction | 'defend' | null;
+  botIntentTargetId: string | null;
+}
+
+interface BotGatherCommitment {
+  readonly targetId: string;
+  readonly untilSeconds: number;
 }
 
 interface MutableResource {
@@ -426,6 +436,12 @@ export class LocalMatchSimulation {
     red: inactiveCatchupState(),
     amber: inactiveCatchupState(),
     violet: inactiveCatchupState(),
+  };
+  private readonly botGatherCommitments: Record<TeamId, BotGatherCommitment | null> = {
+    blue: null,
+    red: null,
+    amber: null,
+    violet: null,
   };
   private monsterSerial = 0;
   private dropSerial = 0;
@@ -779,6 +795,8 @@ export class LocalMatchSimulation {
       retreatChargeRemaining: 0,
       retreatDestination: null,
       buildPriority: initialBuildPriority(id),
+      botIntent: null,
+      botIntentTargetId: null,
     };
   }
 
@@ -823,6 +841,8 @@ export class LocalMatchSimulation {
       buildPriority: player.buildPriority,
       catchupActive: this.catchupStates[player.id].active,
       catchupGatherMultiplier: this.catchupStates[player.id].gatherMultiplier,
+      botIntent: player.botIntent,
+      botIntentTargetId: player.botIntentTargetId,
     };
   }
 
@@ -882,7 +902,12 @@ export class LocalMatchSimulation {
   private updateBotInputs(): void {
     for (const teamId of this.teamIds) {
       const player = this.players[teamId];
-      if (!this.botTeams.has(teamId) || player.eliminated || player.respawnRemaining > 0) continue;
+      if (!this.botTeams.has(teamId)) continue;
+      if (player.eliminated || player.respawnRemaining > 0) {
+        player.botIntent = null;
+        player.botIntentTargetId = null;
+        continue;
+      }
       const goal = this.botGoal(teamId);
       this.setMoveInput(teamId, goal === null ? { x: 0, y: 0 } : direction(player.position, goal));
     }
@@ -892,6 +917,7 @@ export class LocalMatchSimulation {
     const player = this.players[teamId];
     const match = this.director.getSnapshot();
     if (match.phase === MatchPhase.FinalCollapse) {
+      this.botGatherCommitments[teamId] = null;
       const ownerId = this.asTeamId(this.finalCollapse?.centerObjectiveOwnerId ?? null);
       const challenger = this.teamIds
         .filter((candidateId) => candidateId !== ownerId && !this.players[candidateId].eliminated)
@@ -901,16 +927,72 @@ export class LocalMatchSimulation {
               distance(this.players[rightId].position, CENTER) ||
             leftId.localeCompare(rightId),
         )[0];
-      if (challenger === teamId) return CENTER;
-      return this.closestEnemy(teamId, player.position)?.homePosition ?? CENTER;
+      player.botIntent = 'raid';
+      if (challenger === teamId) {
+        player.botIntentTargetId = 'center-objective';
+        return CENTER;
+      }
+      const target = this.closestEnemy(teamId, player.position);
+      player.botIntentTargetId = target?.id ?? 'center-objective';
+      return target?.homePosition ?? CENTER;
     }
-    if (match.phase === MatchPhase.Warning || match.phase === MatchPhase.Assault) {
+    if (match.phase === MatchPhase.Warning) {
+      this.botGatherCommitments[teamId] = null;
+      player.botIntent = 'defend';
+      player.botIntentTargetId = `${teamId}-core`;
       return player.homePosition;
     }
-    if (match.phase === MatchPhase.GrowthChoice) return player.homePosition;
+    if (match.phase === MatchPhase.Assault) {
+      this.botGatherCommitments[teamId] = null;
+      const assaultIntent = chooseAssaultBotIntent({
+        personality: this.brains[teamId].personality,
+        ownCoreHp: player.coreHp,
+        ownMaxCoreHp: player.maxCoreHp,
+        carriedAmount: player.carried.material + player.carried.soul,
+        carryCapacity: player.carried.capacity,
+        enemies: this.activeEnemies(teamId).map((enemy) => ({
+          id: enemy.id,
+          coreHp: enemy.coreHp,
+          maxCoreHp: enemy.maxCoreHp,
+          eliminated: enemy.eliminated,
+        })),
+      });
+      if (assaultIntent.action === 'defend') {
+        player.botIntent = 'defend';
+        player.botIntentTargetId = `${teamId}-core`;
+        return player.homePosition;
+      }
+      const targetId = this.asTeamId(assaultIntent.targetId);
+      const target = targetId === null ? null : this.players[targetId];
+      player.botIntent = 'raid';
+      player.botIntentTargetId = target?.id ?? null;
+      return target?.homePosition ?? player.homePosition;
+    }
+    if (match.phase === MatchPhase.GrowthChoice) {
+      this.botGatherCommitments[teamId] = null;
+      player.botIntent = 'returnHome';
+      player.botIntentTargetId = `${teamId}-core`;
+      return player.homePosition;
+    }
 
     const fill = player.carried.material + player.carried.soul;
-    if (fill >= player.carried.capacity * 0.7) return player.homePosition;
+    const commitment = this.botGatherCommitments[teamId];
+    if (commitment !== null && commitment.untilSeconds > this.elapsedSeconds) {
+      const target = this.resources.find((resource) =>
+        resource.id === commitment.targetId && resource.remaining > 0
+      );
+      if (target !== undefined && fill < player.carried.capacity) {
+        player.botIntent = 'collect';
+        player.botIntentTargetId = target.id;
+        return target.position;
+      }
+      this.botGatherCommitments[teamId] = null;
+    }
+    if (fill >= player.carried.capacity * 0.7) {
+      player.botIntent = 'returnHome';
+      player.botIntentTargetId = `${teamId}-core`;
+      return player.homePosition;
+    }
     const decision = this.brains[teamId].decide({
       carriedAmount: fill,
       carryCapacity: player.carried.capacity,
@@ -933,6 +1015,16 @@ export class LocalMatchSimulation {
         eliminated: enemy.eliminated || enemy.respawnRemaining > 0,
       })),
     });
+    player.botIntent = decision.action;
+    player.botIntentTargetId = decision.targetId;
+    if (decision.action === 'collect') {
+      this.botGatherCommitments[teamId] = {
+        targetId: decision.targetId,
+        untilSeconds: this.elapsedSeconds + 1.5,
+      };
+    } else {
+      this.botGatherCommitments[teamId] = null;
+    }
     return this.resolveDecisionGoal(teamId, decision);
   }
 

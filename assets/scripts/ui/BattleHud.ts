@@ -412,12 +412,69 @@ export class BattleHud {
       g.lineWidth = 2;
       g.circle(player.homePosition.x * 0.11, player.homePosition.y * 0.11, 9);
       g.stroke();
+      this.drawBotIntentGlyph(
+        g,
+        snapshot,
+        teamId,
+        player.position.x * 0.11,
+        player.position.y * 0.11,
+        color,
+      );
     }
     g.fillColor = UI_COLORS.purple;
     for (const monster of snapshot.monsters) {
       g.circle(monster.position.x * 0.11, monster.position.y * 0.11, monster.archetype === 'boss' ? 5 : 2.5);
       g.fill();
     }
+  }
+
+  private drawBotIntentGlyph(
+    g: Graphics,
+    snapshot: LocalMatchSnapshot,
+    teamId: TeamId,
+    x: number,
+    y: number,
+    color: Color,
+  ): void {
+    const player = snapshot.players[teamId];
+    const intent = player.botIntent;
+    if (intent === null) return;
+    g.strokeColor = color;
+    g.fillColor = color;
+    g.lineWidth = 2;
+    if (intent === 'collect') {
+      g.circle(x, y, 9);
+      g.stroke();
+      return;
+    }
+    if (intent === 'defend' || intent === 'defendBase' || intent === 'returnHome') {
+      g.moveTo(x, y + 11);
+      g.lineTo(x + 8, y + 6);
+      g.lineTo(x + 6, y - 7);
+      g.lineTo(x, y - 11);
+      g.lineTo(x - 6, y - 7);
+      g.lineTo(x - 8, y + 6);
+      g.close();
+      g.stroke();
+      return;
+    }
+    if (intent !== 'raid') return;
+    const targetId = player.botIntentTargetId as TeamId | 'center-objective' | null;
+    const target = targetId === 'center-objective' || targetId === null
+      ? { x: 0, y: 0 }
+      : snapshot.players[targetId]?.homePosition ?? { x: 0, y: 0 };
+    const dx = target.x * 0.11 - x;
+    const dy = target.y * 0.11 - y;
+    const length = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / length;
+    const uy = dy / length;
+    const sideX = -uy;
+    const sideY = ux;
+    g.moveTo(x + ux * 14, y + uy * 14);
+    g.lineTo(x - ux * 3 + sideX * 6, y - uy * 3 + sideY * 6);
+    g.lineTo(x - ux * 3 - sideX * 6, y - uy * 3 - sideY * 6);
+    g.close();
+    g.fill();
   }
 
   private renderGrowthChoices(choices: readonly GrowthChoice[]): void {

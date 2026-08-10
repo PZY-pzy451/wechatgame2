@@ -141,6 +141,30 @@ describe('LocalMatchSimulation', () => {
     expect(funded?.targetId).toEqual(expect.any(String));
   });
 
+  it('keeps a valid bot gather target committed for short readable movement', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: ['red'], seed: 9 });
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 80; index += 1) {
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+      if (snapshot.players.red.botIntent === 'collect') break;
+    }
+    const targetId = snapshot.players.red.botIntentTargetId;
+    expect(snapshot.players.red.botIntent).toBe('collect');
+    expect(targetId).toEqual(expect.any(String));
+
+    for (let index = 0; index < 5; index += 1) {
+      const target = snapshot.resources.find((resource) => resource.id === targetId);
+      const carried = snapshot.players.red.carried;
+      if (target === undefined || target.remaining <= 0) break;
+      if (carried.material + carried.soul >= carried.capacity) break;
+      simulation.update(0.1);
+      snapshot = simulation.getSnapshot();
+      expect(snapshot.players.red.botIntent).toBe('collect');
+      expect(snapshot.players.red.botIntentTargetId).toBe(targetId);
+    }
+  });
+
   it('funds two construction slots in parallel without a build menu or manual selection', () => {
     const simulation = new LocalMatchSimulation({ botTeams: [] });
 
@@ -720,6 +744,38 @@ describe('LocalMatchSimulation', () => {
 
     expect(trailing).not.toBeNull();
     expect(trailing?.catchupGatherMultiplier).toBe(1.15);
+  });
+
+  it('keeps economy bots defending while a qualifying raider pressures a weak core', () => {
+    const simulation = new LocalMatchSimulation({
+      playerCount: 4,
+      botTeams: ['blue', 'red', 'amber', 'violet'],
+      phaseDurationScale: 1,
+      seed: 31,
+    });
+    let economyDefenseObserved = false;
+    let raidObserved = false;
+    for (let index = 0; index < 20000 && simulation.getSnapshot().winnerId === null; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      if (snapshot.match.phase !== MatchPhase.Assault) continue;
+      if (!snapshot.players.amber.eliminated && snapshot.players.amber.respawnRemaining <= 0) {
+        economyDefenseObserved ||= snapshot.players.amber.botIntent === 'defend';
+      }
+      for (const teamId of ['red', 'violet'] as const) {
+        const raider = snapshot.players[teamId];
+        if (raider.botIntent !== 'raid' || raider.botIntentTargetId === null) continue;
+        const targetId = raider.botIntentTargetId as TeamId;
+        const target = snapshot.players[targetId];
+        expect(target.coreHp / target.maxCoreHp).toBeLessThanOrEqual(0.75);
+        raidObserved = true;
+        break;
+      }
+      if (economyDefenseObserved && raidObserved) break;
+    }
+
+    expect(economyDefenseObserved).toBe(true);
+    expect(raidObserved).toBe(true);
   });
 
   it('runs a four-side bot match to one surviving core', () => {
