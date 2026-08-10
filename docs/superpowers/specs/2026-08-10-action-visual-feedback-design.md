@@ -1,6 +1,7 @@
 # 玩家操作视觉反馈 P0 设计规格
 
-批准来源：`docs/reviews/010-player-action-visual-feedback-critique.md` 及用户后续“帮我完成优化”  
+批准来源：`docs/reviews/010-player-action-visual-feedback-critique.md` 及用户后续“帮我完成优化”
+
 目标平台：Cocos Creator 3.x、微信小游戏、1280×720 设计坐标
 
 ## 1. 目标
