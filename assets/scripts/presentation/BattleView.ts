@@ -4,6 +4,10 @@ import type { SpriteFrame } from 'cc';
 import { createFormationAnchors } from '../army/SquadFormation';
 import type { MonsterArchetype } from '../ai/MonsterBrain';
 import { MatchPhase } from '../battle/MatchPhase';
+import {
+  planBuildFeedback,
+  type BuildFeedbackPlan,
+} from '../domain/BuildFeedbackPlanner';
 import type { GrowthRoute } from '../domain/GrowthRules';
 import { planFtueCue, type FtueCue } from '../domain/FtueCuePlanner';
 import type {
@@ -265,16 +269,27 @@ export class BattleView {
         this.drawCore(g, snapshot.players[teamId], teamColor(teamId), teamAccent(teamId));
       }
     }
+    const ftueCue = this.planFtueCue(snapshot);
     for (const building of snapshot.buildings) {
-      if (staticPresentation?.buildingIds.has(building.id) ?? false) {
-        this.buildFundingPresenter.draw(g, building);
-      } else {
+      const feedback = planBuildFeedback({
+        buildingId: building.id,
+        isOwned: building.teamId === 'blue',
+        isPreferred: building.buildingType === snapshot.players.blue.buildPriority,
+        phase: building.phase,
+        level: building.level,
+        progressRatio: building.progressRatio,
+        ftueCue,
+        events: snapshot.events,
+        nowSeconds: snapshot.elapsedSeconds,
+      });
+      if (!(staticPresentation?.buildingIds.has(building.id) ?? false)) {
         this.drawBuilding(g, building);
       }
+      this.buildFundingPresenter.draw(g, building, feedback.constructionStage);
       this.drawBuildingHealth(g, building);
-      this.drawBuildPriorityBeacon(g, building, snapshot.players.blue.buildPriority);
+      this.drawBuildPriorityBeacon(g, building, feedback);
     }
-    this.drawFtueCue(g, snapshot);
+    this.drawFtueCue(g, snapshot.players.blue.position, ftueCue);
     for (const teamId of snapshot.teamIds) {
       this.drawPlayer(
         g,
@@ -297,9 +312,9 @@ export class BattleView {
     if (snapshot.match.phase === MatchPhase.Warning) this.drawThreatWarning(g, snapshot);
   }
 
-  private drawFtueCue(g: Graphics, snapshot: LocalMatchSnapshot): void {
+  private planFtueCue(snapshot: LocalMatchSnapshot): FtueCue | null {
     const blue = snapshot.players.blue;
-    const cue = planFtueCue({
+    return planFtueCue({
       elapsedSeconds: snapshot.elapsedSeconds,
       player: {
         position: blue.position,
@@ -312,13 +327,20 @@ export class BattleView {
       resources: snapshot.resources,
       buildings: snapshot.buildings,
     });
+  }
+
+  private drawFtueCue(
+    g: Graphics,
+    playerPosition: LocalPlayerSnapshot['position'],
+    cue: FtueCue | null,
+  ): void {
     if (cue === null) return;
 
-    const dx = cue.target.x - blue.position.x;
-    const dy = cue.target.y - blue.position.y;
+    const dx = cue.target.x - playerPosition.x;
+    const dy = cue.target.y - playerPosition.y;
     const length = Math.hypot(dx, dy);
     const color = ftueColor(cue);
-    const pulse = this.effectsReduced ? 0 : Math.sin(snapshot.elapsedSeconds * 5) * 4;
+    const pulse = this.effectsReduced ? 0 : Math.sin(this.presentationNow * 5) * 4;
     g.strokeColor = color;
     g.lineWidth = 5;
     g.circle(cue.target.x, cue.target.y, 31 + pulse);
@@ -330,8 +352,8 @@ export class BattleView {
 
     const ux = dx / length;
     const uy = dy / length;
-    const startX = blue.position.x + ux * 54;
-    const startY = blue.position.y + uy * 54;
+    const startX = playerPosition.x + ux * 54;
+    const startY = playerPosition.y + uy * 54;
     const endX = cue.target.x - ux * 48;
     const endY = cue.target.y - uy * 48;
     g.lineWidth = 7;
@@ -522,7 +544,6 @@ export class BattleView {
         g.rect(x - 22, y - 16, 44 * building.progressRatio, 32);
         g.fill();
       }
-      this.buildFundingPresenter.draw(g, building);
       return;
     }
     g.fillColor = new Color(25, 35, 41, 255);
@@ -554,7 +575,6 @@ export class BattleView {
       g.rect(x + 7, y + 22, 28, 18);
       g.fill();
     }
-    this.buildFundingPresenter.draw(g, building);
   }
 
   private drawBuildingHealth(g: Graphics, building: LocalBuildingSnapshot): void {
@@ -572,42 +592,59 @@ export class BattleView {
   private drawBuildPriorityBeacon(
     g: Graphics,
     building: LocalBuildingSnapshot,
-    preferred: LocalPlayerSnapshot['buildPriority'],
+    feedback: BuildFeedbackPlan,
   ): void {
-    if (building.teamId !== 'blue' || building.phase === 'complete') return;
-    const active = building.buildingType === preferred;
+    if (feedback.beacon === 'hidden') return;
+    const active = feedback.beacon === 'primary' || feedback.beacon === 'accepted';
+    const accepted = feedback.beacon === 'accepted';
     const { x, y } = building.position;
     g.strokeColor = active ? UI_COLORS.gold : new Color(102, 186, 255, 155);
     g.fillColor = active ? UI_COLORS.gold : new Color(102, 186, 255, 190);
     g.lineWidth = active ? 5 : 2;
-    if (active) {
-      g.circle(x, y, 36);
+    if (!active) {
+      g.circle(x, y, 32);
       g.stroke();
-      g.circle(x, y, 43);
+      return;
+    }
+
+    const acceptedScale = accepted ? 1 + feedback.acceptedProgress * 0.12 : 1;
+    g.circle(x, y, 36 * acceptedScale);
+    g.stroke();
+    g.circle(x, y, 43 * acceptedScale);
+    g.stroke();
+    if (accepted) {
+      const closure = 1 - feedback.acceptedProgress;
+      g.lineWidth = 3;
+      g.arc(x, y, 49, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * closure, false);
       g.stroke();
     }
     if (building.level > 0) return;
+    const glyphScale = acceptedScale;
     if (building.buildingType === 'tower') {
-      g.moveTo(x, y + 18);
-      g.lineTo(x + 12, y - 8);
-      g.lineTo(x - 12, y - 8);
+      g.moveTo(x, y + 18 * glyphScale);
+      g.lineTo(x + 12 * glyphScale, y - 8 * glyphScale);
+      g.lineTo(x - 12 * glyphScale, y - 8 * glyphScale);
       g.close();
       g.fill();
       return;
     }
     if (building.buildingType === 'barracks') {
       for (const offset of [-11, 0, 11]) {
-        g.circle(x + offset, y + (offset === 0 ? 7 : -2), 5);
+        g.circle(
+          x + offset * glyphScale,
+          y + (offset === 0 ? 7 : -2) * glyphScale,
+          5 * glyphScale,
+        );
         g.fill();
       }
       return;
     }
-    g.moveTo(x - 6, y - 15);
-    g.lineTo(x - 6, y + 17);
+    g.moveTo(x - 6 * glyphScale, y - 15 * glyphScale);
+    g.lineTo(x - 6 * glyphScale, y + 17 * glyphScale);
     g.stroke();
-    g.moveTo(x - 5, y + 15);
-    g.lineTo(x + 14, y + 8);
-    g.lineTo(x - 5, y + 2);
+    g.moveTo(x - 5 * glyphScale, y + 15 * glyphScale);
+    g.lineTo(x + 14 * glyphScale, y + 8 * glyphScale);
+    g.lineTo(x - 5 * glyphScale, y + 2 * glyphScale);
     g.close();
     g.fill();
   }
