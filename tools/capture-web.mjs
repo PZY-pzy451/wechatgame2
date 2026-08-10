@@ -9,7 +9,9 @@ const requestedUrl = process.argv[2] ?? 'http://127.0.0.1:7456/';
 const output = resolve(process.argv[3] ?? '.artifacts/qa/web-capture.png');
 const settleMs = Number(process.env.CAPTURE_WAIT_MS ?? 500);
 const targetPhase = process.env.CAPTURE_PHASE;
+const targetWave = parseTargetWave(process.env.CAPTURE_WAVE);
 const openSettings = process.env.CAPTURE_SETTINGS === '1';
+const growthChoiceIndex = parseGrowthChoiceIndex(process.env.CAPTURE_GROWTH_CHOICE_INDEX);
 const captureUrl = new URL(requestedUrl);
 captureUrl.searchParams.set('qa', '1');
 if (openSettings) captureUrl.searchParams.set('settings', '1');
@@ -76,11 +78,20 @@ try {
   await waitForQaBridge(cdp, 20000);
   if (new URL(url).searchParams.get('graybox') !== '1') await waitForArtLoaded(cdp, 20000);
   const viewport = await readViewport(cdp);
-  if (targetPhase !== undefined) await waitForPhase(cdp, targetPhase, captureTimeoutMs);
+  if (targetPhase !== undefined || targetWave !== null) {
+    await waitForState(cdp, targetPhase, targetWave, captureTimeoutMs);
+  }
   if (openSettings) {
     if (!await waitForSettingsVisible(cdp, 2500)) {
       throw new Error('settings panel did not open in explicit QA settings mode');
     }
+  }
+  if (growthChoiceIndex !== null) {
+    const beforeChoice = await readQaBridge(cdp);
+    if (beforeChoice?.phase !== 'GrowthChoice') {
+      throw new Error('growth choice capture requires the GrowthChoice phase');
+    }
+    await clickGrowthChoice(cdp, viewport, growthChoiceIndex);
   }
   await delay(settleMs);
   const qa = await readQaBridge(cdp);
@@ -157,6 +168,7 @@ async function readQaBridge(cdp) {
         teamIds: snapshot.teamIds,
         wave: snapshot.match.waveNumber,
         threat: snapshot.match.threatLevel,
+        nextThreat: snapshot.nextThreatLevel,
         winnerId: snapshot.winnerId,
         centerObjectiveOwnerId: snapshot.centerObjectiveOwnerId,
         survivingCoreIds: snapshot.survivingCoreIds,
@@ -165,6 +177,7 @@ async function readQaBridge(cdp) {
         playtestTelemetry: snapshot.playtestTelemetry,
         blueDeposited: snapshot.players.blue.totalDeposited,
         completedBuildings: snapshot.buildings.filter((building) => building.level > 0).length,
+        pendingBlueGrowthRoutes: snapshot.pendingGrowthChoices.blue.map((choice) => choice.route),
         playerStates: Object.fromEntries(snapshot.teamIds.map((teamId) => {
           const player = snapshot.players[teamId];
           return [teamId, {
@@ -190,6 +203,7 @@ async function readQaBridge(cdp) {
         pooledNodes: qa.pooledNodes,
         spritePools: qa.spritePools,
         artMode: qa.artMode,
+        artError: qa.artError,
         animationFallbacks: Array.from(qa.animationFallbacks ?? [], (entry) => String(entry)),
         animationHybrids: Array.from(qa.animationHybrids ?? [], (entry) => String(entry)),
         settingsVisible: qa.settingsVisible,
@@ -203,16 +217,59 @@ async function readQaBridge(cdp) {
   return result.result?.value ?? null;
 }
 
-async function waitForPhase(cdp, expectedPhase, timeoutMs) {
+function parseGrowthChoiceIndex(value) {
+  if (value === undefined) return null;
+  const index = Number(value);
+  if (!Number.isInteger(index) || index < 0 || index > 2) {
+    throw new RangeError(`CAPTURE_GROWTH_CHOICE_INDEX must be 0, 1 or 2; received ${String(value)}`);
+  }
+  return index;
+}
+
+function parseTargetWave(value) {
+  if (value === undefined) return null;
+  const wave = Number(value);
+  if (!Number.isInteger(wave) || wave < 1) {
+    throw new RangeError(`CAPTURE_WAVE must be a positive integer; received ${String(value)}`);
+  }
+  return wave;
+}
+
+async function clickGrowthChoice(cdp, viewport, index) {
+  const scale = Math.min(viewport.canvas.width / 1280, viewport.canvas.height / 720);
+  const designX = (index - 1) * 300;
+  const designY = -20;
+  const x = viewport.canvas.x + viewport.canvas.width / 2 + designX * scale;
+  const y = viewport.canvas.y + viewport.canvas.height / 2 - designY * scale;
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    x,
+    y,
+    button: 'left',
+    clickCount: 1,
+  });
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    x,
+    y,
+    button: 'left',
+    clickCount: 1,
+  });
+  await delay(16);
+}
+
+async function waitForState(cdp, expectedPhase, expectedWave, timeoutMs) {
   const started = Date.now();
   let lastQa = null;
   while (Date.now() - started < timeoutMs) {
     lastQa = await readQaBridge(cdp);
-    if (lastQa?.phase === expectedPhase) return lastQa;
+    const phaseMatches = expectedPhase === undefined || lastQa?.phase === expectedPhase;
+    const waveMatches = expectedWave === null || lastQa?.wave === expectedWave;
+    if (phaseMatches && waveMatches) return lastQa;
     await delay(50);
   }
   throw new Error(
-    `phase ${expectedPhase} was not reached within ${String(timeoutMs)}ms; last QA state: ${JSON.stringify(lastQa)}`,
+    `state phase=${String(expectedPhase)} wave=${String(expectedWave)} was not reached within ${String(timeoutMs)}ms; last QA state: ${JSON.stringify(lastQa)}`,
   );
 }
 

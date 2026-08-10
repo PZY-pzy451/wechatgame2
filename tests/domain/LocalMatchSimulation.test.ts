@@ -233,6 +233,29 @@ describe('LocalMatchSimulation', () => {
     expect(simulation.getSnapshot().players.blue.growth.heroScale).toBeGreaterThan(1);
   });
 
+  it('exposes the next wave threat while presenting growth choices', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['red'],
+      phaseDurationScale: 0.01,
+    });
+
+    let snapshot = simulation.getSnapshot();
+    for (
+      let index = 0;
+      index < 2000 && !(
+        snapshot.match.phase === MatchPhase.GrowthChoice
+        && snapshot.match.waveNumber === 3
+      );
+      index += 1
+    ) {
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+    }
+
+    expect(snapshot.match.threatLevel).toBe(5);
+    expect(snapshot.nextThreatLevel).toBe(7);
+  });
+
   it('synchronizes body health and economy carrying capacity with live player state', () => {
     const bodySimulation = new LocalMatchSimulation({
       botTeams: ['red'],

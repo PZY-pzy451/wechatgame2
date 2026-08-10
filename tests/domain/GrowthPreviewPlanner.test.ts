@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { planGrowthPreview } from '../../assets/scripts/domain/GrowthPreviewPlanner';
+import {
+  GROWTH_SELECTION_ACCEPTANCE_SECONDS,
+  growthSelectionAcceptanceProgress,
+  planGrowthPreview,
+} from '../../assets/scripts/domain/GrowthPreviewPlanner';
 import {
   createGrowthState,
   type GrowthChoice,
@@ -75,5 +79,16 @@ describe('planGrowthPreview', () => {
   it('keeps body focused on bosses at every threat level', () => {
     expect(planGrowthPreview(CHOICES.body, createGrowthState(), 1).effectiveAgainst).toBe('boss');
     expect(planGrowthPreview(CHOICES.body, createGrowthState(), 7).effectiveAgainst).toBe('boss');
+  });
+
+  it('holds a growth selection acceptance lock for 220 milliseconds', () => {
+    const selectedAtSeconds = 10;
+
+    expect(GROWTH_SELECTION_ACCEPTANCE_SECONDS).toBe(0.22);
+    expect(growthSelectionAcceptanceProgress(selectedAtSeconds, 10)).toBe(1);
+    expect(growthSelectionAcceptanceProgress(selectedAtSeconds, 10.11)).toBeCloseTo(0.5, 6);
+    expect(growthSelectionAcceptanceProgress(selectedAtSeconds, 10.219)).toBeGreaterThan(0);
+    expect(growthSelectionAcceptanceProgress(selectedAtSeconds, 10.22)).toBe(0);
+    expect(growthSelectionAcceptanceProgress(selectedAtSeconds, 11)).toBe(0);
   });
 });

@@ -3,6 +3,7 @@ import { Color, Graphics, Label, Node } from 'cc';
 import { MatchPhase } from '../battle/MatchPhase';
 import { BATTLE_HUD_LAYOUT } from '../domain/BattleHudLayout';
 import {
+  growthSelectionAcceptanceProgress,
   planGrowthPreview,
   type GrowthEffectiveTarget,
   type GrowthOpportunityCost,
@@ -78,7 +79,14 @@ export class BattleHud {
   private readonly retreatButtonLabel: Label;
   private readonly minimapGraphics: Graphics;
   private growthOverlay: Node | null = null;
+  private growthAcceptanceGraphics: Graphics | null = null;
+  private growthSelection: {
+    readonly route: GrowthRoute;
+    readonly cardX: number;
+    readonly selectedAtSeconds: number;
+  } | null = null;
   private growthSignature = '';
+  private lastPresentationSeconds = 0;
   private joystickInput: WorldPoint = { x: 0, y: 0 };
   private joystickActive = false;
   private accessibility: AccessibilitySettings;
@@ -144,10 +152,10 @@ export class BattleHud {
       this.root,
       'Settings',
       '设置',
-      590,
-      306,
-      78,
-      46,
+      BATTLE_HUD_LAYOUT.settings.centerX,
+      BATTLE_HUD_LAYOUT.settings.centerY,
+      BATTLE_HUD_LAYOUT.settings.width,
+      BATTLE_HUD_LAYOUT.settings.height,
       () => this.toggleSettingsPanel(),
       new Color(35, 54, 61, 245),
     );
@@ -186,6 +194,7 @@ export class BattleHud {
   }
 
   public render(snapshot: LocalMatchSnapshot): void {
+    this.lastPresentationSeconds = Date.now() / 1000;
     const blue = snapshot.players.blue;
     this.updateResourceDeltas(snapshot);
     const enemyIds = snapshot.teamIds.filter((teamId) => teamId !== 'blue');
@@ -215,7 +224,7 @@ export class BattleHud {
     this.renderGrowthChoices(
       snapshot.pendingGrowthChoices.blue,
       blue.growth,
-      snapshot.match.threatLevel,
+      snapshot.nextThreatLevel ?? snapshot.match.threatLevel,
     );
   }
 
@@ -523,6 +532,27 @@ export class BattleHud {
     growth: GrowthState,
     threatLevel: number,
   ): void {
+    if (this.growthSelection !== null) {
+      const acceptanceProgress = growthSelectionAcceptanceProgress(
+        this.growthSelection.selectedAtSeconds,
+        this.lastPresentationSeconds,
+      );
+      if (
+        acceptanceProgress > 0
+        && this.growthOverlay !== null
+        && this.growthAcceptanceGraphics !== null
+      ) {
+        drawGrowthSelectionAcceptance(
+          this.growthAcceptanceGraphics,
+          this.growthSelection.cardX,
+          acceptanceProgress,
+          this.accessibility.reducedMotion,
+        );
+        return;
+      }
+      this.clearGrowthOverlay();
+    }
+
     const previews = choices.map((choice) => planGrowthPreview(choice, growth, threatLevel));
     const signature = previews
       .map((preview) => [
@@ -533,10 +563,9 @@ export class BattleHud {
       ].join(':'))
       .join('|');
     if (signature === this.growthSignature) return;
-    this.growthSignature = signature;
-    this.growthOverlay?.destroy();
-    this.growthOverlay = null;
+    this.clearGrowthOverlay();
     if (choices.length === 0) return;
+    this.growthSignature = signature;
 
     const overlay = createLayer(this.root, 'GrowthChoiceOverlay');
     overlay.addComponent(Graphics);
@@ -559,7 +588,7 @@ export class BattleHud {
         -20,
         254,
         320,
-        () => this.callbacks.chooseGrowth(choice.route),
+        () => this.acceptGrowthChoice(choice.route, x),
         choice.route === 'body' ? new Color(82, 58, 112, 255) : new Color(30, 65, 80, 255),
       );
       const icon = card.getComponent(Graphics) as Graphics;
@@ -588,7 +617,36 @@ export class BattleHud {
         UI_COLORS.gold,
       );
     });
+    const acceptance = new Node('GrowthSelectionAcceptance');
+    overlay.addChild(acceptance);
+    this.growthAcceptanceGraphics = acceptance.addComponent(Graphics);
     this.growthOverlay = overlay;
+  }
+
+  private acceptGrowthChoice(route: GrowthRoute, cardX: number): void {
+    if (this.growthSelection !== null || this.growthOverlay === null) return;
+    this.growthSelection = {
+      route,
+      cardX,
+      selectedAtSeconds: Date.now() / 1000,
+    };
+    if (this.growthAcceptanceGraphics !== null) {
+      drawGrowthSelectionAcceptance(
+        this.growthAcceptanceGraphics,
+        cardX,
+        1,
+        this.accessibility.reducedMotion,
+      );
+    }
+    this.callbacks.chooseGrowth(route);
+  }
+
+  private clearGrowthOverlay(): void {
+    this.growthOverlay?.destroy();
+    this.growthOverlay = null;
+    this.growthAcceptanceGraphics = null;
+    this.growthSelection = null;
+    this.growthSignature = '';
   }
 
   private contextText(snapshot: LocalMatchSnapshot): string {
@@ -894,6 +952,36 @@ function drawGrowthPreview(g: Graphics, preview: GrowthPreviewPlan): void {
 
   drawEffectiveTargetIcon(g, preview.effectiveAgainst, -62, -104);
   drawOpportunityCostIcon(g, preview.opportunityCost, 62, -104);
+}
+
+function drawGrowthSelectionAcceptance(
+  g: Graphics,
+  cardX: number,
+  acceptanceProgress: number,
+  reducedMotion: boolean,
+): void {
+  g.clear();
+  const closure = reducedMotion
+    ? 1
+    : Math.max(0.15, Math.min(1, 1 - acceptanceProgress));
+  const badgeX = cardX + 132;
+  const badgeY = 132;
+  g.strokeColor = UI_COLORS.gold;
+  g.lineWidth = 7;
+  g.arc(
+    badgeX,
+    badgeY,
+    20,
+    -Math.PI / 2,
+    -Math.PI / 2 + Math.PI * 2 * closure,
+    false,
+  );
+  g.stroke();
+  if (closure < 0.7) return;
+  g.moveTo(badgeX - 9, badgeY);
+  g.lineTo(badgeX - 2, badgeY - 7);
+  g.lineTo(badgeX + 11, badgeY + 8);
+  g.stroke();
 }
 
 function drawGrowthSilhouette(

@@ -24,6 +24,18 @@ export interface GrowthPreviewPlan {
   readonly opportunityCost: GrowthOpportunityCost;
 }
 
+export const GROWTH_SELECTION_ACCEPTANCE_SECONDS = 0.22;
+
+export function growthSelectionAcceptanceProgress(
+  selectedAtSeconds: number,
+  elapsedSeconds: number,
+): number {
+  if (!Number.isFinite(selectedAtSeconds) || !Number.isFinite(elapsedSeconds)) return 0;
+  const age = Math.max(0, elapsedSeconds - selectedAtSeconds);
+  if (age >= GROWTH_SELECTION_ACCEPTANCE_SECONDS) return 0;
+  return Math.max(0, Math.min(1, 1 - age / GROWTH_SELECTION_ACCEPTANCE_SECONDS));
+}
+
 export function planGrowthPreview(
   choice: GrowthChoice,
   state: GrowthState,

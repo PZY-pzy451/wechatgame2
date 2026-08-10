@@ -208,6 +208,7 @@ export interface LocalMatchEvent {
 export interface LocalMatchSnapshot {
   readonly elapsedSeconds: number;
   readonly match: MatchSnapshot;
+  readonly nextThreatLevel: number | null;
   readonly teamIds: readonly TeamId[];
   readonly players: Readonly<Record<TeamId, LocalPlayerSnapshot>>;
   readonly resources: readonly LocalResourceSnapshot[];
@@ -657,6 +658,9 @@ export class LocalMatchSimulation {
     return {
       elapsedSeconds: this.elapsedSeconds,
       match,
+      nextThreatLevel: match.waveNumber < this.rules.waveCount
+        ? this.rules.threatLevels[match.waveNumber] ?? null
+        : null,
       teamIds: [...this.teamIds],
       players: {
         blue: this.snapshotPlayer(this.players.blue),

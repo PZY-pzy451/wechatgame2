@@ -16,12 +16,13 @@ describe('BattleHudLayout', () => {
     expect(hudRectsOverlap(retreat, minimap, minimumGap)).toBe(false);
   });
 
-  it('keeps every bottom element inside the 36-unit safe area', () => {
+  it('keeps every HUD element inside the 36-unit safe area', () => {
     for (const rect of [
       BATTLE_HUD_LAYOUT.retreat,
       BATTLE_HUD_LAYOUT.skill,
       BATTLE_HUD_LAYOUT.minimap,
       BATTLE_HUD_LAYOUT.context,
+      BATTLE_HUD_LAYOUT.settings,
     ]) {
       expect(hudRectInsideSafeArea(rect)).toBe(true);
     }
@@ -30,6 +31,7 @@ describe('BattleHudLayout', () => {
       BATTLE_HUD_LAYOUT.retreat,
       BATTLE_HUD_LAYOUT.skill,
       BATTLE_HUD_LAYOUT.minimap,
+      BATTLE_HUD_LAYOUT.settings,
     ]) {
       expect(rect.width).toBeGreaterThanOrEqual(48);
       expect(rect.height).toBeGreaterThanOrEqual(48);

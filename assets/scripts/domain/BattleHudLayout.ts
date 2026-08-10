@@ -10,6 +10,7 @@ export const BATTLE_HUD_LAYOUT = {
   designHeight: 720,
   safeMargin: 36,
   minimumGap: 12,
+  settings: { centerX: 558, centerY: 296, width: 78, height: 48 },
   context: { centerX: 0, centerY: -302, width: 460, height: 38 },
   retreat: { centerX: 294, centerY: -266, width: 88, height: 88 },
   skill: { centerX: 394, centerY: -266, width: 88, height: 88 },
