@@ -14,6 +14,7 @@ const SOUL_FAINT = new Color(176, 75, 235, 100);
 
 export class ResourceNodePresenter {
   public draw(graphics: Graphics, resource: LocalResourceSnapshot): void {
+    if (resource.sourceKind === 'defeat-drop') this.drawDefeatDropMarker(graphics, resource);
     const tier = depletionTier(resource.remaining, resource.maxAmount);
     if (tier === 'empty') {
       this.drawEmpty(graphics, resource);
@@ -22,6 +23,56 @@ export class ResourceNodePresenter {
     const clusterCount = tier === 'full' ? 3 : tier === 'medium' ? 2 : 1;
     if (resource.type === 'soul') this.drawSoul(graphics, resource, clusterCount);
     else this.drawMaterial(graphics, resource, clusterCount);
+  }
+
+  private drawDefeatDropMarker(graphics: Graphics, resource: LocalResourceSnapshot): void {
+    const { x, y } = resource.position;
+    graphics.fillColor = new Color(31, 18, 34, 205);
+    graphics.ellipse(x, y - 10, 24, 10);
+    graphics.fill();
+
+    const priorityActive = resource.pickupPriorityTeamId !== null
+      && resource.pickupPriorityRemaining > 0;
+    graphics.strokeColor = priorityActive
+      ? priorityTeamColor(resource.pickupPriorityTeamId)
+      : new Color(230, 78, 103, 235);
+    graphics.lineWidth = priorityActive ? 5 : 3;
+    graphics.circle(x, y, priorityActive ? 28 : 25);
+    graphics.stroke();
+
+    if (priorityActive) {
+      graphics.fillColor = priorityTeamColor(resource.pickupPriorityTeamId);
+      graphics.moveTo(x, y + 34);
+      graphics.lineTo(x + 8, y + 26);
+      graphics.lineTo(x, y + 18);
+      graphics.lineTo(x - 8, y + 26);
+      graphics.close();
+      graphics.fill();
+    } else {
+      graphics.fillColor = new Color(230, 78, 103, 235);
+      for (const sign of [-1, 1]) {
+        graphics.moveTo(x + sign * 31, y);
+        graphics.lineTo(x + sign * 23, y + 6);
+        graphics.lineTo(x + sign * 23, y - 6);
+        graphics.close();
+        graphics.fill();
+      }
+    }
+
+    if (resource.expiresRemaining !== null) {
+      const lifetimeRatio = Math.min(1, Math.max(0, resource.expiresRemaining / 12));
+      graphics.strokeColor = new Color(255, 215, 105, 220);
+      graphics.lineWidth = 3;
+      graphics.arc(
+        x,
+        y,
+        32,
+        -Math.PI / 2,
+        -Math.PI / 2 + Math.PI * 2 * lifetimeRatio,
+        false,
+      );
+      graphics.stroke();
+    }
   }
 
   private drawMaterial(
@@ -102,5 +153,14 @@ export class ResourceNodePresenter {
     graphics.lineWidth = 3;
     graphics.arc(x, y - 3, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * respawnRatio, false);
     graphics.stroke();
+  }
+}
+
+function priorityTeamColor(teamId: NonNullable<LocalResourceSnapshot['pickupPriorityTeamId']>): Color {
+  switch (teamId) {
+    case 'red': return new Color(224, 77, 61, 255);
+    case 'amber': return new Color(232, 166, 58, 255);
+    case 'violet': return new Color(177, 94, 227, 255);
+    default: return new Color(75, 151, 228, 255);
   }
 }

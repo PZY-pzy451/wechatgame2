@@ -66,6 +66,16 @@ export class RuntimeArtCatalog<TFrame extends RuntimeNamedFrame = RuntimeNamedFr
     return this.animations.get(RuntimeArtCatalog.key(assetId, action, facing)) ?? null;
   }
 
+  public getAnimationWithFallback(
+    assetId: string,
+    action: ActorAction,
+    facing: Facing,
+  ): SpriteAnimationDefinition | null {
+    return this.getAnimation(assetId, action, facing)
+      ?? this.getAnimation(assetId, 'idle', facing)
+      ?? this.getAnimation(assetId, 'idle', 'down');
+  }
+
   public getFrame(frameName: string): TFrame | null {
     return this.frames.get(frameName) ?? null;
   }

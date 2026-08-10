@@ -6,6 +6,7 @@ import {
 } from '../ai/MonsterBrain';
 import { visualMemberCountForArmyLevel } from '../army/Squad';
 import { canDamageCore } from '../base/BaseCore';
+import { deriveActiveSkillProfile } from '../domain/AbilityRules';
 import {
   advanceCenterCapture,
   createFinalCollapse,
@@ -30,6 +31,12 @@ import {
   deriveBuildingEffects,
   selectActiveBuildSites,
 } from '../domain/BuildingEffectRules';
+import {
+  canCollectDefeatDrop,
+  createDefeatDropLifecycle,
+  defeatDropPhase,
+  defeatDropTimeRemaining,
+} from '../domain/DefeatDropRules';
 import {
   applyGrowthChoice,
   createGrowthState,
@@ -89,6 +96,10 @@ export interface LocalPlayerSnapshot {
   readonly facing: Facing;
   readonly actionState: ActorAction;
   readonly actionStartedAt: number;
+  readonly activeSkillCooldown: number;
+  readonly retreatCooldown: number;
+  readonly retreatChargeRemaining: number;
+  readonly retreatState: 'ready' | 'charging' | 'traveling' | 'cooldown';
 }
 
 export interface LocalResourceSnapshot {
@@ -100,6 +111,10 @@ export interface LocalResourceSnapshot {
   readonly maxAmount: number;
   readonly respawnRemaining: number;
   readonly sourceKind: 'world' | 'defeat-drop';
+  readonly droppedByTeamId: TeamId | null;
+  readonly pickupPriorityTeamId: TeamId | null;
+  readonly pickupPriorityRemaining: number;
+  readonly expiresRemaining: number | null;
 }
 
 export interface LocalBuildingSnapshot {
@@ -138,11 +153,17 @@ export type MatchEventCode =
   | 'BUILD_FUNDED'
   | 'BUILD_COMPLETE'
   | 'BUILD_DESTROYED'
+  | 'ACTIVE_SKILL'
+  | 'RETREAT_STARTED'
+  | 'RETREAT_INTERRUPTED'
+  | 'RETREAT_COMPLETE'
   | 'WAVE_WARNING'
   | 'WAVE_SPAWN'
   | 'GROWTH_APPLIED'
   | 'PLAYER_DEFEATED'
   | 'RESOURCE_DROPPED'
+  | 'RESOURCE_PICKED_UP'
+  | 'RESOURCE_EXPIRED'
   | 'CORE_DESTROYED'
   | 'CENTER_CLAIMED'
   | 'MATCH_FINISHED';
@@ -169,6 +190,11 @@ export interface LocalMatchSnapshot {
   readonly resources: readonly LocalResourceSnapshot[];
   readonly buildings: readonly LocalBuildingSnapshot[];
   readonly monsters: readonly LocalMonsterSnapshot[];
+  readonly incomingWave: {
+    readonly directions: readonly AssaultDirection[];
+    readonly featuredArchetypes: readonly MonsterArchetype[];
+    readonly totalCount: number;
+  } | null;
   readonly pendingGrowthChoices: Readonly<Record<TeamId, readonly GrowthChoice[]>>;
   readonly centerObjectiveOwnerId: TeamId | null;
   readonly centerCaptureTeamId: TeamId | null;
@@ -209,6 +235,10 @@ interface MutablePlayer {
   actionStartedAt: number;
   actionStateUntil: number;
   previousPosition: WorldPoint;
+  activeSkillCooldown: number;
+  retreatCooldown: number;
+  retreatChargeRemaining: number;
+  retreatDestination: WorldPoint | null;
 }
 
 interface MutableResource {
@@ -221,6 +251,12 @@ interface MutableResource {
   respawnRemaining: number;
   respawns: boolean;
   sourceKind: 'world' | 'defeat-drop';
+  droppedByTeamId: TeamId | null;
+  pickupPriorityTeamId: TeamId | null;
+  pickupPriorityUntil: number;
+  expiresAt: number | null;
+  lastCollectorTeamId: TeamId | null;
+  pickupAnnounced: boolean;
 }
 
 interface MutableBuilding {
@@ -266,6 +302,9 @@ interface MonsterRuntimeTarget {
 const ALL_TEAM_IDS: readonly TeamId[] = ['blue', 'red', 'amber', 'violet'];
 const MAP_BOUNDS = { minX: -580, maxX: 580, minY: -260, maxY: 240 } as const;
 const MOVE_SPEED = 215;
+const RETREAT_CHARGE_SECONDS = 0.75;
+const RETREAT_COOLDOWN_SECONDS = 12;
+const RETREAT_TRAVEL_SPEED = 720;
 const COLLECTION_RADIUS = 46;
 const DEPOSIT_RADIUS = 108;
 const CENTER = { x: 0, y: 0 } as const;
@@ -277,7 +316,19 @@ const MONSTER_BRAINS: Readonly<Record<MonsterArchetype, MonsterBrain>> = {
   boss: new MonsterBrain('boss'),
 };
 
-const RESOURCE_LAYOUT: readonly Omit<MutableResource, 'remaining' | 'respawnRemaining' | 'respawns' | 'sourceKind'>[] = [
+const RESOURCE_LAYOUT: readonly Omit<
+  MutableResource,
+  | 'remaining'
+  | 'respawnRemaining'
+  | 'respawns'
+  | 'sourceKind'
+  | 'droppedByTeamId'
+  | 'pickupPriorityTeamId'
+  | 'pickupPriorityUntil'
+  | 'expiresAt'
+  | 'lastCollectorTeamId'
+  | 'pickupAnnounced'
+>[] = [
   { id: 'material-west', type: 'material', rare: false, position: { x: -275, y: -105 }, maxAmount: 240 },
   { id: 'material-east', type: 'material', rare: false, position: { x: 275, y: 105 }, maxAmount: 240 },
   { id: 'material-north', type: 'material', rare: false, position: { x: -90, y: 170 }, maxAmount: 220 },
@@ -396,6 +447,12 @@ export class LocalMatchSimulation {
       respawnRemaining: 0,
       respawns: true,
       sourceKind: 'world',
+      droppedByTeamId: null,
+      pickupPriorityTeamId: null,
+      pickupPriorityUntil: 0,
+      expiresAt: null,
+      lastCollectorTeamId: null,
+      pickupAnnounced: false,
     }));
     this.buildings = this.teamIds.flatMap((teamId) =>
       BUILD_CONFIGS.map((config, index) => ({
@@ -442,6 +499,99 @@ export class LocalMatchSimulation {
     return true;
   }
 
+  public activateSkill(teamId: TeamId): boolean {
+    const player = this.players[teamId];
+    const profile = deriveActiveSkillProfile(player.growth);
+    if (
+      profile === null ||
+      player.eliminated ||
+      player.respawnRemaining > 0 ||
+      player.activeSkillCooldown > 0 ||
+      this.pendingGrowthChoices[teamId].length > 0 ||
+      player.retreatChargeRemaining > 0 ||
+      player.retreatDestination !== null
+    ) return false;
+
+    const targets: Array<
+      | { readonly kind: 'monster'; readonly id: string; readonly position: WorldPoint; readonly monster: MutableMonster }
+      | { readonly kind: 'player'; readonly id: TeamId; readonly position: WorldPoint; readonly player: MutablePlayer }
+    > = [
+      ...this.monsters
+        .filter((monster) => monster.hp > 0)
+        .map((monster) => ({ kind: 'monster' as const, id: monster.id, position: monster.position, monster })),
+      ...this.activeEnemies(teamId)
+        .filter((enemy) => enemy.respawnRemaining <= 0)
+        .map((enemy) => ({ kind: 'player' as const, id: enemy.id, position: enemy.position, player: enemy })),
+    ]
+      .filter((target) => distance(player.position, target.position) <= profile.range)
+      .sort(
+        (left, right) =>
+          distance(player.position, left.position) - distance(player.position, right.position) ||
+          left.id.localeCompare(right.id),
+      )
+      .slice(0, profile.targetCount);
+
+    const canRestoreSelf = profile.selfHeal > 0 && player.hp < player.maxHp;
+    const canRepairCore = profile.coreRepair > 0 && player.coreHp < player.maxCoreHp;
+    if (targets.length === 0 && !canRestoreSelf && !canRepairCore) return false;
+
+    for (const target of targets) {
+      if (target.kind === 'monster') {
+        target.monster.hp = Math.max(0, target.monster.hp - profile.damage);
+        if (target.monster.hp > 0) this.startHurt(target.monster, 0.25);
+        continue;
+      }
+      const damage = applyGrowthDamageReduction(profile.damage, target.player.growth.damageReduction);
+      this.interruptRetreatCharge(target.player);
+      target.player.hp = Math.max(0, target.player.hp - damage);
+      if (target.player.hp <= 0) this.defeatPlayer(target.player, teamId);
+      else this.startHurt(target.player, 0.25);
+    }
+    player.hp = Math.min(player.maxHp, player.hp + profile.selfHeal);
+    player.coreHp = Math.min(player.maxCoreHp, player.coreHp + profile.coreRepair);
+    player.activeSkillCooldown = profile.cooldownSeconds;
+    player.moveInput = { x: 0, y: 0 };
+    this.startAction(player, 'skill', 0.7);
+    this.stageDefeatedMonsters();
+    this.emit({
+      code: 'ACTIVE_SKILL',
+      message: `${player.displayName}释放${profile.route}界印`,
+      teamId,
+      value: targets.length,
+      sourceId: player.id,
+      targetId: targets[0]?.id,
+      sourcePosition: { ...player.position },
+      targetPosition: targets[0] === undefined ? { ...player.homePosition } : { ...targets[0].position },
+    });
+    return true;
+  }
+
+  public requestRetreat(teamId: TeamId): boolean {
+    const player = this.players[teamId];
+    if (
+      player.eliminated ||
+      player.respawnRemaining > 0 ||
+      player.retreatCooldown > 0 ||
+      this.pendingGrowthChoices[teamId].length > 0 ||
+      player.retreatChargeRemaining > 0 ||
+      player.retreatDestination !== null
+    ) return false;
+    player.moveInput = { x: 0, y: 0 };
+    player.retreatChargeRemaining = RETREAT_CHARGE_SECONDS;
+    player.retreatCooldown = RETREAT_COOLDOWN_SECONDS;
+    this.startAction(player, 'retreatCharge', RETREAT_CHARGE_SECONDS);
+    this.emit({
+      code: 'RETREAT_STARTED',
+      message: `${player.displayName}开始撤退蓄力`,
+      teamId,
+      sourceId: player.id,
+      targetId: `${teamId}-core`,
+      sourcePosition: { ...player.position },
+      targetPosition: { ...player.homePosition },
+    });
+    return true;
+  }
+
   public update(deltaSeconds: number): void {
     if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
       throw new RangeError(`deltaSeconds must be finite and non-negative; received ${deltaSeconds}`);
@@ -457,9 +607,10 @@ export class LocalMatchSimulation {
   }
 
   public getSnapshot(): LocalMatchSnapshot {
+    const match = this.director.getSnapshot();
     return {
       elapsedSeconds: this.elapsedSeconds,
-      match: this.director.getSnapshot(),
+      match,
       teamIds: [...this.teamIds],
       players: {
         blue: this.snapshotPlayer(this.players.blue),
@@ -470,6 +621,12 @@ export class LocalMatchSimulation {
       resources: this.resources.map((resource) => ({
         ...resource,
         position: { ...resource.position },
+        pickupPriorityRemaining: resource.pickupPriorityTeamId === null
+          ? 0
+          : Math.max(0, resource.pickupPriorityUntil - this.elapsedSeconds),
+        expiresRemaining: resource.expiresAt === null
+          ? null
+          : defeatDropTimeRemaining(resource, this.elapsedSeconds),
       })),
       buildings: this.buildings.map((building) => {
         const funding = getBuildFundingState(building.state);
@@ -503,6 +660,7 @@ export class LocalMatchSimulation {
         actionState: monster.actionState,
         actionStartedAt: monster.actionStartedAt,
       })),
+      incomingWave: this.describeIncomingWave(match),
       pendingGrowthChoices: {
         blue: this.pendingGrowthChoices.blue.map((choice) => ({ ...choice })),
         red: this.pendingGrowthChoices.red.map((choice) => ({ ...choice })),
@@ -521,10 +679,26 @@ export class LocalMatchSimulation {
     };
   }
 
+  private describeIncomingWave(match: MatchSnapshot): LocalMatchSnapshot['incomingWave'] {
+    if (match.phase !== MatchPhase.Warning) return null;
+    const activeTeams = this.teamIds.filter((teamId) => !this.players[teamId].eliminated);
+    if (activeTeams.length === 0) return null;
+    const plan = createSpawnPlan(match.threatLevel, activeTeams);
+    const featuredArchetypes = (['boss', 'siege', 'elite', 'ranged', 'melee'] as const)
+      .filter((archetype) => plan.groups.some((group) => group.composition[archetype] > 0))
+      .slice(0, 2);
+    return {
+      directions: [...plan.directions],
+      featuredArchetypes,
+      totalCount: plan.groups.reduce((sum, group) => sum + group.totalCount, 0),
+    };
+  }
+
   private fixedUpdate(dt: number): void {
     const before = this.director.getSnapshot();
     this.elapsedSeconds += dt;
     this.updateRespawns(dt);
+    this.updatePlayerAbilityTimers(dt);
     this.updateBotInputs();
     this.movePlayers(dt);
     this.updateResources(dt);
@@ -567,6 +741,10 @@ export class LocalMatchSimulation {
       actionStartedAt: 0,
       actionStateUntil: 0,
       previousPosition: { ...homePosition },
+      activeSkillCooldown: 0,
+      retreatCooldown: 0,
+      retreatChargeRemaining: 0,
+      retreatDestination: null,
     };
   }
 
@@ -600,6 +778,14 @@ export class LocalMatchSimulation {
       facing: player.facing,
       actionState: player.actionState,
       actionStartedAt: player.actionStartedAt,
+      activeSkillCooldown: player.activeSkillCooldown,
+      retreatCooldown: player.retreatCooldown,
+      retreatChargeRemaining: player.retreatChargeRemaining,
+      retreatState: player.retreatChargeRemaining > 0
+        ? 'charging'
+        : player.retreatDestination !== null
+          ? 'traveling'
+          : player.retreatCooldown > 0 ? 'cooldown' : 'ready',
     };
   }
 
@@ -688,14 +874,52 @@ export class LocalMatchSimulation {
       .sort((left, right) => distance(origin, left.position) - distance(origin, right.position) || left.id.localeCompare(right.id))[0] ?? null;
   }
 
+  private updatePlayerAbilityTimers(dt: number): void {
+    for (const player of Object.values(this.players)) {
+      player.activeSkillCooldown = Math.max(0, player.activeSkillCooldown - dt);
+      player.retreatCooldown = Math.max(0, player.retreatCooldown - dt);
+      if (player.retreatChargeRemaining <= 0 || player.eliminated || player.respawnRemaining > 0) {
+        continue;
+      }
+      player.retreatChargeRemaining = Math.max(0, player.retreatChargeRemaining - dt);
+      if (player.retreatChargeRemaining > 0) continue;
+      player.retreatDestination = { ...player.homePosition };
+      this.startAction(player, 'retreat', Number.POSITIVE_INFINITY);
+    }
+  }
+
   private movePlayers(dt: number): void {
     for (const player of Object.values(this.players)) {
       if (player.eliminated || player.respawnRemaining > 0) continue;
+      if (player.retreatChargeRemaining > 0) {
+        player.previousPosition = { ...player.position };
+        continue;
+      }
       const previousPosition = player.position;
-      player.position = {
-        x: clamp(player.position.x + player.moveInput.x * MOVE_SPEED * dt, MAP_BOUNDS.minX, MAP_BOUNDS.maxX),
-        y: clamp(player.position.y + player.moveInput.y * MOVE_SPEED * dt, MAP_BOUNDS.minY, MAP_BOUNDS.maxY),
-      };
+      if (player.retreatDestination !== null) {
+        player.position = moveTowards(player.position, player.retreatDestination, RETREAT_TRAVEL_SPEED * dt);
+        if (distance(player.position, player.retreatDestination) <= 0.001) {
+          player.position = { ...player.retreatDestination };
+          player.retreatDestination = null;
+          player.actionState = 'idle';
+          player.actionStartedAt = this.elapsedSeconds;
+          player.actionStateUntil = this.elapsedSeconds;
+          this.emit({
+            code: 'RETREAT_COMPLETE',
+            message: `${player.displayName}撤回安全点`,
+            teamId: player.id,
+            sourceId: player.id,
+            targetId: `${player.id}-core`,
+            sourcePosition: { ...previousPosition },
+            targetPosition: { ...player.position },
+          });
+        }
+      } else {
+        player.position = {
+          x: clamp(player.position.x + player.moveInput.x * MOVE_SPEED * dt, MAP_BOUNDS.minX, MAP_BOUNDS.maxX),
+          y: clamp(player.position.y + player.moveInput.y * MOVE_SPEED * dt, MAP_BOUNDS.minY, MAP_BOUNDS.maxY),
+        };
+      }
       player.previousPosition = { ...previousPosition };
       player.facing = deriveFacing(previousPosition, player.position, player.facing);
       if (this.elapsedSeconds >= player.actionStateUntil) {
@@ -711,6 +935,24 @@ export class LocalMatchSimulation {
   private updateResources(dt: number): void {
     const canRespawn = this.finalCollapse === null;
     for (const resource of this.resources) {
+      if (
+        resource.sourceKind === 'defeat-drop'
+        && resource.expiresAt !== null
+        && defeatDropPhase(resource, this.elapsedSeconds) === 'expired'
+      ) {
+        resource.remaining = 0;
+        this.emit({
+          code: 'RESOURCE_EXPIRED',
+          message: '无人拾取的掉落已消散',
+          value: resource.maxAmount,
+          resourceType: resource.type,
+          sourceId: resource.id,
+          targetId: resource.id,
+          sourcePosition: { ...resource.position },
+          targetPosition: { ...resource.position },
+        });
+        continue;
+      }
       if (resource.remaining <= 0) {
         if (resource.respawns && canRespawn) {
           resource.respawnRemaining = Math.max(0, resource.respawnRemaining - dt);
@@ -722,6 +964,13 @@ export class LocalMatchSimulation {
         (player) =>
           !player.eliminated &&
           player.respawnRemaining <= 0 &&
+          (
+            resource.sourceKind === 'world'
+            || (
+              resource.expiresAt !== null
+              && canCollectDefeatDrop(resource, player.id, this.elapsedSeconds)
+            )
+          ) &&
           distance(player.position, resource.position) <= COLLECTION_RADIUS,
       );
       const rate = resource.rare ? 10 : 22;
@@ -741,6 +990,23 @@ export class LocalMatchSimulation {
         const result = collectResource(player.carried, resource.type, allocations[player.id] ?? 0);
         if (result.collected <= 0) continue;
         player.carried = result.inventory;
+        if (resource.sourceKind === 'defeat-drop') {
+          resource.lastCollectorTeamId = player.id;
+          if (!resource.pickupAnnounced) {
+            resource.pickupAnnounced = true;
+            this.emit({
+              code: 'RESOURCE_PICKED_UP',
+              message: `${player.displayName}正在拾取掉落`,
+              teamId: player.id,
+              value: result.collected,
+              resourceType: resource.type,
+              sourceId: resource.id,
+              targetId: player.id,
+              sourcePosition: { ...resource.position },
+              targetPosition: { ...player.position },
+            });
+          }
+        }
         collectedTotal += result.collected;
         this.emit({
           code: 'COLLECT',
@@ -1118,6 +1384,7 @@ export class LocalMatchSimulation {
         damage,
         target.player.growth.damageReduction,
       );
+      this.interruptRetreatCharge(target.player);
       target.player.hp = Math.max(0, target.player.hp - receivedDamage);
       if (target.player.hp <= 0) this.defeatPlayer(target.player);
       else this.startHurt(target.player, 0.2);
@@ -1153,6 +1420,11 @@ export class LocalMatchSimulation {
     for (const player of Object.values(this.players)) {
       if (player.eliminated || player.respawnRemaining > 0) continue;
       player.attackCooldown = Math.max(0, player.attackCooldown - dt);
+      if (
+        player.retreatChargeRemaining > 0 ||
+        player.retreatDestination !== null ||
+        (player.actionState === 'skill' && this.elapsedSeconds < player.actionStateUntil)
+      ) continue;
       const attackTargets = selectCleaveTargets(
         player.position,
         this.monsters.map((monster) => ({ ...monster, active: monster.hp > 0 })),
@@ -1195,10 +1467,11 @@ export class LocalMatchSimulation {
           10 * player.growth.damageMultiplier,
           enemy.growth.damageReduction,
         );
+        this.interruptRetreatCharge(enemy);
         enemy.hp = Math.max(0, enemy.hp - receivedDamage);
         player.attackCooldown = 0.9;
         this.startAction(player, 'attack', 0.6);
-        if (enemy.hp <= 0) this.defeatPlayer(enemy);
+        if (enemy.hp <= 0) this.defeatPlayer(enemy, player.id);
         else this.startHurt(enemy, 0.2);
       }
     }
@@ -1249,7 +1522,7 @@ export class LocalMatchSimulation {
     this.removeExpiredMonsters();
   }
 
-  private defeatPlayer(player: MutablePlayer): void {
+  private defeatPlayer(player: MutablePlayer, defeatedBy: TeamId | null = null): void {
     const result = dropOnDefeat(player.carried, player.growth.defeatDropRate);
     player.carried = result.carried;
     player.stored = {
@@ -1258,12 +1531,15 @@ export class LocalMatchSimulation {
     };
     player.respawnRemaining = 4;
     player.moveInput = { x: 0, y: 0 };
+    player.retreatChargeRemaining = 0;
+    player.retreatDestination = null;
     this.startAction(player, 'defeat', 0.8);
     for (const [index, resourceType] of (['material', 'soul'] as const).entries()) {
       const amount = result.dropped[resourceType];
       if (amount <= 0) continue;
       const id = `drop-${++this.dropSerial}-${resourceType}`;
       const position = { x: player.position.x + (index === 0 ? -10 : 10), y: player.position.y };
+      const lifecycle = createDefeatDropLifecycle(this.elapsedSeconds, player.id, defeatedBy);
       this.resources.push({
         id,
         type: resourceType,
@@ -1274,6 +1550,9 @@ export class LocalMatchSimulation {
         respawnRemaining: 0,
         respawns: false,
         sourceKind: 'defeat-drop',
+        ...lifecycle,
+        lastCollectorTeamId: null,
+        pickupAnnounced: false,
       });
       this.emit({
         code: 'RESOURCE_DROPPED',
@@ -1287,7 +1566,20 @@ export class LocalMatchSimulation {
         targetPosition: position,
       });
     }
-    this.emit({ code: 'PLAYER_DEFEATED', message: `${player.displayName}被击倒，4秒后复苏`, teamId: player.id });
+    const droppedTotal = result.dropped.material + result.dropped.soul;
+    const recoveredTotal = result.recovered.material + result.recovered.soul;
+    this.emit({
+      code: 'PLAYER_DEFEATED',
+      message: `${player.displayName}被击倒 · 掉落${droppedTotal} · 保住${recoveredTotal}`,
+      teamId: player.id,
+      value: droppedTotal,
+      sourceId: player.id,
+      targetId: defeatedBy ?? player.id,
+      sourcePosition: { ...player.position },
+      targetPosition: defeatedBy === null
+        ? { ...player.homePosition }
+        : { ...this.players[defeatedBy].position },
+    });
   }
 
   private updateCoreRepair(dt: number): void {
@@ -1496,6 +1788,21 @@ export class LocalMatchSimulation {
     this.startAction(actor, 'hurt', durationSeconds);
   }
 
+  private interruptRetreatCharge(player: MutablePlayer): void {
+    if (player.retreatChargeRemaining <= 0) return;
+    player.retreatChargeRemaining = 0;
+    player.retreatDestination = null;
+    this.emit({
+      code: 'RETREAT_INTERRUPTED',
+      message: `${player.displayName}撤退被打断`,
+      teamId: player.id,
+      sourceId: player.id,
+      targetId: player.id,
+      sourcePosition: { ...player.position },
+      targetPosition: { ...player.position },
+    });
+  }
+
   private stageSurvivingMonsterRetreats(threatLevel: number): void {
     for (const monster of this.monsters) {
       if (monster.hp <= 0 || (threatLevel >= 7 && monster.archetype === 'boss')) continue;
@@ -1535,6 +1842,16 @@ function direction(from: WorldPoint, to: WorldPoint): WorldPoint {
   const dy = to.y - from.y;
   const length = Math.hypot(dx, dy);
   return length <= 0.0001 ? { x: 0, y: 0 } : { x: dx / length, y: dy / length };
+}
+
+function moveTowards(from: WorldPoint, to: WorldPoint, maximumDistance: number): WorldPoint {
+  const remaining = distance(from, to);
+  if (remaining <= maximumDistance || remaining <= 0.0001) return { ...to };
+  const movement = direction(from, to);
+  return {
+    x: from.x + movement.x * maximumDistance,
+    y: from.y + movement.y * maximumDistance,
+  };
 }
 
 function normalize(point: WorldPoint): WorldPoint {

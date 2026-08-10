@@ -69,4 +69,20 @@ describe('visual cue planner', () => {
     expect(cues.map((cue) => cue.duration)).toEqual([0.38, 0.32, 0.65]);
     expect(planVisualCues([resourceEvent(7, 2, 'DEPOSIT', 'material', 6)], 7)).toEqual([]);
   });
+
+  it('stages a defeat drop as an outward burst before any pickup transfer', () => {
+    const cues = planVisualCues([
+      resourceEvent(10, 3, 'RESOURCE_DROPPED', 'material', 12, 'red', 'drop-1-material'),
+    ], 9);
+
+    expect(cues).toEqual([
+      expect.objectContaining({
+        kind: 'drop-burst',
+        amount: 12,
+        from: { x: 1, y: 2 },
+        to: { x: 3, y: 4 },
+        duration: 0.42,
+      }),
+    ]);
+  });
 });

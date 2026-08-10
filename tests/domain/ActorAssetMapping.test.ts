@@ -4,6 +4,7 @@ import {
   heroAssetId,
   monsterAssetId,
   squadAssetId,
+  squadSpriteDimensions,
 } from '../../assets/scripts/presentation/art/ActorAssetMapping';
 
 describe('actor asset mapping', () => {
@@ -14,6 +15,13 @@ describe('actor asset mapping', () => {
     expect(squadAssetId(6)).toBe('SQUAD-002');
     expect(squadAssetId(12)).toBe('SQUAD-003');
     expect(squadAssetId(20)).toBe('SQUAD-004');
+  });
+
+  it('grows squad silhouettes by tier without letting scale replace formation growth', () => {
+    expect(squadSpriteDimensions(2)).toEqual({ width: 28, height: 34 });
+    expect(squadSpriteDimensions(6)).toEqual({ width: 32, height: 40 });
+    expect(squadSpriteDimensions(12)).toEqual({ width: 36, height: 44 });
+    expect(squadSpriteDimensions(20)).toEqual({ width: 38, height: 52 });
   });
 
   it('selects melee silhouettes deterministically and maps special archetypes directly', () => {

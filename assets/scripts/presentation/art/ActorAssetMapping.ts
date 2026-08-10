@@ -25,6 +25,16 @@ export function squadAssetId(visualMemberCount: number): string {
   return 'SQUAD-004';
 }
 
+export function squadSpriteDimensions(visualMemberCount: number): Readonly<{
+  width: number;
+  height: number;
+}> {
+  if (visualMemberCount <= 3) return { width: 28, height: 34 };
+  if (visualMemberCount <= 8) return { width: 32, height: 40 };
+  if (visualMemberCount <= 15) return { width: 36, height: 44 };
+  return { width: 38, height: 52 };
+}
+
 export function monsterAssetId(monster: {
   readonly id: string;
   readonly archetype: MonsterArchetype;

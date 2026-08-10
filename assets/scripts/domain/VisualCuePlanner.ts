@@ -6,6 +6,7 @@ export type VisualCueKind =
   | 'collect-token'
   | 'deposit-token'
   | 'build-token'
+  | 'drop-burst'
   | 'build-complete';
 
 export interface VisualCue {
@@ -36,6 +37,7 @@ const DURATION: Readonly<Record<VisualCueKind, number>> = {
   'collect-token': 0.28,
   'deposit-token': 0.38,
   'build-token': 0.32,
+  'drop-burst': 0.42,
   'build-complete': 0.65,
 };
 
@@ -102,6 +104,7 @@ function cueKind(event: LocalMatchEvent): VisualCueKind | null {
     case 'COLLECT': return 'collect-token';
     case 'DEPOSIT': return 'deposit-token';
     case 'BUILD_FUNDED': return 'build-token';
+    case 'RESOURCE_DROPPED': return 'drop-burst';
     case 'BUILD_COMPLETE': return 'build-complete';
     default: return null;
   }

@@ -9,5 +9,6 @@ coverage/
 .worktrees/
 *.log
 .artifacts/
+tmp/
 __pycache__/
 *.py[cod]

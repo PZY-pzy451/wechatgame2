@@ -1,4 +1,4 @@
-import { Color, Graphics, Node } from 'cc';
+import { Color, Graphics, Label, Node } from 'cc';
 
 import { MatchPhase } from '../battle/MatchPhase';
 import type { GrowthChoice, GrowthRoute } from '../domain/GrowthRules';
@@ -14,11 +14,17 @@ import {
 } from '../presentation/UiKit';
 import {
   createAccessibilitySettings,
+  toggleAccessibilitySetting,
+  type AccessibilitySettingKey,
   type AccessibilitySettings,
 } from './AccessibilitySettings';
+import { SETTINGS_PANEL_LAYOUT } from './SettingsPanelLayout';
 
 export interface BattleHudCallbacks {
   readonly chooseGrowth: (route: GrowthRoute) => void;
+  readonly activateSkill: () => void;
+  readonly requestRetreat: () => void;
+  readonly updateAccessibility: (settings: AccessibilitySettings) => void;
   readonly accessibility?: Partial<AccessibilitySettings>;
 }
 
@@ -54,12 +60,15 @@ export class BattleHud {
   private readonly contextLabel;
   private readonly eventLabel;
   private readonly joystickLabel;
+  private readonly skillButtonLabel: Label;
+  private readonly retreatButtonLabel: Label;
   private readonly minimapGraphics: Graphics;
   private growthOverlay: Node | null = null;
   private growthSignature = '';
   private joystickInput: WorldPoint = { x: 0, y: 0 };
   private joystickActive = false;
-  private readonly accessibility: AccessibilitySettings;
+  private accessibility: AccessibilitySettings;
+  private settingsOverlay: Node | null = null;
   private lastStoredMaterial: number | null = null;
   private lastStoredSoul: number | null = null;
   private materialPulseUntil = 0;
@@ -81,6 +90,41 @@ export class BattleHud {
     this.contextLabel = addText(this.root, 'Context', '', 0, -316, 540, 34, 18, UI_COLORS.ink);
     this.eventLabel = addText(this.root, 'Event', '', 0, 232, 570, 34, 17, UI_COLORS.gold);
     this.joystickLabel = addText(this.root, 'JoystickHint', '', -520, -280, 180, 52, 15, UI_COLORS.muted, 1);
+    const skillButton = createButton(
+      this.root,
+      'ActiveSkill',
+      '印\n锁',
+      500,
+      -242,
+      88,
+      88,
+      () => this.callbacks.activateSkill(),
+      new Color(52, 74, 118, 255),
+    );
+    const retreatButton = createButton(
+      this.root,
+      'Retreat',
+      '撤\n✓',
+      396,
+      -242,
+      88,
+      88,
+      () => this.callbacks.requestRetreat(),
+      new Color(70, 82, 72, 255),
+    );
+    this.skillButtonLabel = skillButton.getChildByName('ActiveSkill:Label')?.getComponent(Label) as Label;
+    this.retreatButtonLabel = retreatButton.getChildByName('Retreat:Label')?.getComponent(Label) as Label;
+    createButton(
+      this.root,
+      'Settings',
+      '设置',
+      590,
+      306,
+      78,
+      46,
+      () => this.toggleSettingsPanel(),
+      new Color(35, 54, 61, 245),
+    );
     const minimap = new Node('Minimap');
     minimap.setPosition(515, -260);
     this.root.addChild(minimap);
@@ -89,6 +133,15 @@ export class BattleHud {
 
   public get isGrowthChoiceVisible(): boolean {
     return this.growthOverlay !== null;
+  }
+
+  public get isSettingsVisible(): boolean {
+    return this.settingsOverlay !== null;
+  }
+
+  public setAccessibility(settings: AccessibilitySettings): void {
+    this.accessibility = createAccessibilitySettings(settings);
+    if (this.settingsOverlay !== null) this.rebuildSettingsPanel();
   }
 
   public setJoystick(input: WorldPoint, active: boolean): void {
@@ -115,6 +168,7 @@ export class BattleHud {
     this.joystickLabel.string = snapshot.elapsedSeconds < 10 || this.accessibility.showInteractionText
       ? '拖动移动\n采集·投放·战斗全自动'
       : '';
+    this.updateAbilityButtons(snapshot);
     this.drawHud(snapshot);
     this.drawMinimap(snapshot);
     this.renderGrowthChoices(snapshot.pendingGrowthChoices.blue);
@@ -122,6 +176,119 @@ export class BattleHud {
 
   public destroy(): void {
     this.root.destroy();
+  }
+
+  private toggleSettingsPanel(): void {
+    if (this.settingsOverlay !== null) {
+      this.settingsOverlay.destroy();
+      this.settingsOverlay = null;
+      return;
+    }
+    this.rebuildSettingsPanel();
+  }
+
+  private rebuildSettingsPanel(): void {
+    this.settingsOverlay?.destroy();
+    const overlay = createLayer(this.root, 'SettingsOverlay');
+    const panel = new Node('SettingsPanel');
+    panel.setPosition(SETTINGS_PANEL_LAYOUT.panelX, SETTINGS_PANEL_LAYOUT.panelY);
+    overlay.addChild(panel);
+    drawPanel(
+      panel,
+      SETTINGS_PANEL_LAYOUT.panelWidth,
+      SETTINGS_PANEL_LAYOUT.panelHeight,
+      new Color(15, 29, 38, 250),
+      20,
+      UI_COLORS.gold,
+      4,
+    );
+    addText(
+      overlay,
+      'SettingsTitle',
+      '辅助与性能',
+      SETTINGS_PANEL_LAYOUT.panelX,
+      264,
+      280,
+      46,
+      28,
+      UI_COLORS.gold,
+    );
+
+    const rows: ReadonlyArray<{
+      readonly key: AccessibilitySettingKey;
+      readonly label: string;
+      readonly enabledText: string;
+      readonly disabledText: string;
+      readonly enabled: boolean;
+    }> = [
+      {
+        key: 'audioMuted',
+        label: '音效',
+        enabledText: '关闭',
+        disabledText: '开启',
+        enabled: this.accessibility.audioMuted,
+      },
+      {
+        key: 'hapticsEnabled',
+        label: '震动',
+        enabledText: '开启',
+        disabledText: '关闭',
+        enabled: this.accessibility.hapticsEnabled,
+      },
+      {
+        key: 'reducedMotion',
+        label: '动态',
+        enabledText: '减弱',
+        disabledText: '标准',
+        enabled: this.accessibility.reducedMotion,
+      },
+      {
+        key: 'lowQuality',
+        label: '画质',
+        enabledText: '省电',
+        disabledText: '标准',
+        enabled: this.accessibility.lowQuality,
+      },
+      {
+        key: 'showInteractionText',
+        label: '提示',
+        enabledText: '详细',
+        disabledText: '精简',
+        enabled: this.accessibility.showInteractionText,
+      },
+    ];
+    rows.forEach((row, index) => {
+      const value = row.enabled ? row.enabledText : row.disabledText;
+      createButton(
+        overlay,
+        `Setting:${row.key}`,
+        `${row.label}　${value}`,
+        SETTINGS_PANEL_LAYOUT.panelX,
+        SETTINGS_PANEL_LAYOUT.firstRowY - index * SETTINGS_PANEL_LAYOUT.rowGap,
+        SETTINGS_PANEL_LAYOUT.rowWidth,
+        SETTINGS_PANEL_LAYOUT.rowHeight,
+        () => this.changeAccessibility(row.key),
+        row.enabled ? new Color(33, 92, 104, 255) : new Color(39, 55, 62, 255),
+      );
+    });
+    createButton(
+      overlay,
+      'SettingsClose',
+      '完成',
+      SETTINGS_PANEL_LAYOUT.panelX,
+      SETTINGS_PANEL_LAYOUT.closeY,
+      SETTINGS_PANEL_LAYOUT.closeWidth,
+      SETTINGS_PANEL_LAYOUT.closeHeight,
+      () => this.toggleSettingsPanel(),
+      UI_COLORS.blueDark,
+    );
+    this.settingsOverlay = overlay;
+  }
+
+  private changeAccessibility(key: AccessibilitySettingKey): void {
+    const settings = toggleAccessibilitySetting(this.accessibility, key);
+    this.accessibility = settings;
+    this.callbacks.updateAccessibility(settings);
   }
 
   private drawHud(snapshot: LocalMatchSnapshot): void {
@@ -266,7 +433,7 @@ export class BattleHud {
         ? '已占领山海界心：对建筑伤害 +25%'
         : '最终归墟：夺取中央界心，摧毁敌方核心';
     }
-    if (snapshot.match.phase === MatchPhase.Warning) return '红色边框 = 妖潮预警，立即回城';
+    if (snapshot.match.phase === MatchPhase.Warning) return '箭头与兽影 = 来袭方向，立即回城';
     if (snapshot.match.phase === MatchPhase.Assault) return '守界战：英雄、军团与箭塔正在自动迎敌';
     if (!this.accessibility.showInteractionText) return '';
     const player = snapshot.players.blue;
@@ -311,8 +478,24 @@ export class BattleHud {
     this.lastStoredSoul = stored.soul;
   }
 
+  private updateAbilityButtons(snapshot: LocalMatchSnapshot): void {
+    const player = snapshot.players.blue;
+    this.skillButtonLabel.string = player.growth.mainRoute === null
+      ? '印\n锁'
+      : player.activeSkillCooldown > 0
+        ? `印\n${Math.ceil(player.activeSkillCooldown)}`
+        : '印\n✓';
+    this.retreatButtonLabel.string = player.retreatState === 'charging'
+      ? '撤\n蓄'
+      : player.retreatState === 'traveling'
+        ? '撤\n疾'
+        : player.retreatCooldown > 0
+          ? `撤\n${Math.ceil(player.retreatCooldown)}`
+          : '撤\n✓';
+  }
+
   private resourcePulseScale(now: number, pulseUntil: number): number {
-    if (this.accessibility.reducedMotion || now >= pulseUntil) return 1;
+    if (this.accessibility.reducedMotion || this.accessibility.lowQuality || now >= pulseUntil) return 1;
     const progress = 1 - (pulseUntil - now) / 0.18;
     return 1 + Math.sin(Math.PI * Math.max(0, progress)) * 0.12;
   }

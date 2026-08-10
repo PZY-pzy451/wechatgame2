@@ -3,11 +3,192 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
+from statistics import median
 import subprocess
 import sys
 from pathlib import Path
 
 from PIL import Image
+
+
+def normalize_transparent_sprite(
+    source_path: Path,
+    output_path: Path,
+    *,
+    canvas_size: int = 192,
+    padding: int = 14,
+) -> None:
+    """Trim an isolated RGBA subject and fit it to a bottom-aligned square canvas."""
+    if canvas_size <= 0 or padding < 0 or padding * 2 >= canvas_size:
+        raise ValueError("canvas size and padding must leave a positive content area")
+    with Image.open(source_path) as opened:
+        source = opened.convert("RGBA")
+    bounds = source.getchannel("A").getbbox()
+    if bounds is None:
+        raise ValueError("sprite has no non-transparent pixels")
+    subject = source.crop(bounds)
+    available = canvas_size - padding * 2
+    scale = min(available / subject.width, available / subject.height)
+    resized = subject.resize(
+        (max(1, round(subject.width * scale)), max(1, round(subject.height * scale))),
+        Image.Resampling.LANCZOS,
+    )
+    canvas = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+    left = (canvas_size - resized.width) // 2
+    top = canvas_size - padding - resized.height
+    canvas.alpha_composite(resized, (left, top))
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(output_path, format="PNG", optimize=False)
+
+
+def extract_subject_from_anchor(
+    source_path: Path,
+    output_path: Path,
+    crop_box: tuple[int, int, int, int],
+    *,
+    canvas_size: int = 256,
+    padding: int = 16,
+) -> None:
+    """Extract a dominant approved subject from a light paper-style anchor."""
+    if canvas_size <= 0 or padding < 0 or padding * 2 >= canvas_size:
+        raise ValueError("canvas size and padding must leave a positive content area")
+    with Image.open(source_path) as opened:
+        crop = opened.convert("RGB").crop(crop_box)
+
+    width, height = crop.size
+    border = (
+        [crop.getpixel((x, 0)) for x in range(width)]
+        + [crop.getpixel((x, height - 1)) for x in range(width)]
+        + [crop.getpixel((0, y)) for y in range(height)]
+        + [crop.getpixel((width - 1, y)) for y in range(height)]
+    )
+    background = tuple(int(median(pixel[channel] for pixel in border)) for channel in range(3))
+    threshold_squared = 34 * 34
+    foreground = [False] * (width * height)
+    for y in range(height):
+        for x in range(width):
+            pixel = crop.getpixel((x, y))
+            distance_squared = sum((pixel[channel] - background[channel]) ** 2 for channel in range(3))
+            foreground[y * width + x] = distance_squared > threshold_squared
+
+    guide_rows = [
+        y
+        for y in range(height)
+        if sum(foreground[y * width + x] for x in range(width)) > width * 0.55
+    ]
+    for guide_y in guide_rows:
+        for x in range(width):
+            belongs_to_subject = any(
+                0 <= guide_y + offset < height
+                and foreground[(guide_y + offset) * width + x]
+                for offset in (-12, -10, -8, 8, 10, 12)
+            )
+            if belongs_to_subject:
+                continue
+            for offset in (-1, 0, 1):
+                if 0 <= guide_y + offset < height:
+                    foreground[(guide_y + offset) * width + x] = False
+
+    visited = [False] * len(foreground)
+    components: list[tuple[list[int], tuple[int, int, int, int]]] = []
+    for start, enabled in enumerate(foreground):
+        if not enabled or visited[start]:
+            continue
+        queue = deque([start])
+        visited[start] = True
+        pixels: list[int] = []
+        min_x = max_x = start % width
+        min_y = max_y = start // width
+        while queue:
+            index = queue.popleft()
+            pixels.append(index)
+            x = index % width
+            y = index // width
+            min_x = min(min_x, x)
+            max_x = max(max_x, x)
+            min_y = min(min_y, y)
+            max_y = max(max_y, y)
+            for next_x, next_y in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if next_x < 0 or next_x >= width or next_y < 0 or next_y >= height:
+                    continue
+                next_index = next_y * width + next_x
+                if foreground[next_index] and not visited[next_index]:
+                    visited[next_index] = True
+                    queue.append(next_index)
+        components.append((pixels, (min_x, min_y, max_x + 1, max_y + 1)))
+
+    if not components:
+        raise ValueError("anchor crop has no extractable foreground subject")
+    components.sort(key=lambda component: len(component[0]), reverse=True)
+    largest_area = len(components[0][0])
+    kept_indices: set[int] = set()
+    for component_index, (pixels, bounds) in enumerate(components):
+        left, top, right, bottom = bounds
+        component_width = right - left
+        component_height = bottom - top
+        aspect = max(component_width / max(1, component_height), component_height / max(1, component_width))
+        touches_border = left == 0 or top == 0 or right == width or bottom == height
+        if component_index == 0 or (
+            len(pixels) >= max(12, largest_area * 0.03)
+            and aspect < 8
+            and not touches_border
+        ):
+            kept_indices.update(pixels)
+
+    isolated = Image.new("RGBA", crop.size, (0, 0, 0, 0))
+    isolated_pixels = isolated.load()
+    for index in kept_indices:
+        x = index % width
+        y = index // width
+        red, green, blue = crop.getpixel((x, y))
+        isolated_pixels[x, y] = (red, green, blue, 255)
+
+    outside = [False] * (width * height)
+    outside_queue: deque[int] = deque()
+    for x in range(width):
+        outside_queue.extend((x, (height - 1) * width + x))
+    for y in range(height):
+        outside_queue.extend((y * width, y * width + width - 1))
+    while outside_queue:
+        index = outside_queue.popleft()
+        if outside[index]:
+            continue
+        x = index % width
+        y = index // width
+        if isolated_pixels[x, y][3] > 0:
+            continue
+        outside[index] = True
+        for next_x, next_y in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= next_x < width and 0 <= next_y < height:
+                next_index = next_y * width + next_x
+                if not outside[next_index]:
+                    outside_queue.append(next_index)
+    for index, is_outside in enumerate(outside):
+        if is_outside:
+            continue
+        x = index % width
+        y = index // width
+        if isolated_pixels[x, y][3] > 0:
+            continue
+        red, green, blue = crop.getpixel((x, y))
+        isolated_pixels[x, y] = (red, green, blue, 255)
+    bounds = isolated.getchannel("A").getbbox()
+    if bounds is None:
+        raise ValueError("anchor subject extraction produced an empty alpha mask")
+    subject = isolated.crop(bounds)
+    available = canvas_size - padding * 2
+    scale = min(available / subject.width, available / subject.height)
+    resized = subject.resize(
+        (max(1, round(subject.width * scale)), max(1, round(subject.height * scale))),
+        Image.Resampling.LANCZOS,
+    )
+    canvas = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+    left = (canvas_size - resized.width) // 2
+    top = canvas_size - padding - resized.height
+    canvas.alpha_composite(resized, (left, top))
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(output_path, format="PNG", optimize=False)
 
 
 def validate_alpha_corners(
@@ -210,6 +391,25 @@ def build_parser() -> argparse.ArgumentParser:
     loose.add_argument("--rows", type=int, required=True)
     loose.add_argument("--trim", action="store_true")
     loose.add_argument("--padding", type=int, default=0)
+
+    anchor = commands.add_parser(
+        "extract-anchor",
+        help="extract a dominant subject from an approved light-paper anchor",
+    )
+    anchor.add_argument("--input", type=Path, required=True)
+    anchor.add_argument("--output", type=Path, required=True)
+    anchor.add_argument("--box", type=int, nargs=4, required=True)
+    anchor.add_argument("--canvas-size", type=int, default=256)
+    anchor.add_argument("--padding", type=int, default=16)
+
+    normalize = commands.add_parser(
+        "normalize",
+        help="trim an isolated RGBA sprite and fit it to a square runtime canvas",
+    )
+    normalize.add_argument("--input", type=Path, required=True)
+    normalize.add_argument("--output", type=Path, required=True)
+    normalize.add_argument("--canvas-size", type=int, default=192)
+    normalize.add_argument("--padding", type=int, default=14)
     return parser
 
 
@@ -229,6 +429,28 @@ def main() -> None:
             padding=args.padding,
         )
         print(f"PASS: wrote {len(outputs)} proportional frames to {args.output_dir}")
+        return
+    if args.command == "extract-anchor":
+        extract_subject_from_anchor(
+            args.input,
+            args.output,
+            tuple(args.box),
+            canvas_size=args.canvas_size,
+            padding=args.padding,
+        )
+        print(f"PASS: {args.output}")
+        return
+    if args.command == "normalize":
+        normalize_transparent_sprite(
+            args.input,
+            args.output,
+            canvas_size=args.canvas_size,
+            padding=args.padding,
+        )
+        errors = validate_alpha_corners(args.output, (args.canvas_size, args.canvas_size))
+        if errors:
+            raise ValueError(f"alpha validation failed for {args.output}: {'; '.join(errors)}")
+        print(f"PASS: {args.output}")
         return
     outputs = slice_frames(
         args.input,

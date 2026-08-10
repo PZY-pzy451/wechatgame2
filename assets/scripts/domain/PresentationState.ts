@@ -8,6 +8,8 @@ export type ActorAction =
   | 'defeat'
   | 'respawn'
   | 'dissolve'
+  | 'skill'
+  | 'retreatCharge'
   | 'retreat'
   | 'quake';
 

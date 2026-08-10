@@ -37,7 +37,40 @@
       "assetId": "HERO-BLUE",
       "anchor": { "x": 0.5, "y": 0 },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_blue_idle_down_00"] }
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_blue_idle_down_00"] },
+        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_blue_idle_up_00"] },
+        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_blue_idle_right_00"] },
+        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_blue_idle_left_00"] }
+      ]
+    },
+    {
+      "assetId": "HERO-RED",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_red_idle_down_00"] },
+        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_red_idle_up_00"] },
+        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_red_idle_right_00"] },
+        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_red_idle_left_00"] }
+      ]
+    },
+    {
+      "assetId": "HERO-AMBER",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_amber_idle_down_00"] },
+        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_amber_idle_up_00"] },
+        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_amber_idle_right_00"] },
+        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_amber_idle_left_00"] }
+      ]
+    },
+    {
+      "assetId": "HERO-VIOLET",
+      "anchor": { "x": 0.5, "y": 0 },
+      "animations": [
+        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_violet_idle_down_00"] },
+        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_violet_idle_up_00"] },
+        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_violet_idle_right_00"] },
+        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_violet_idle_left_00"] }
       ]
     },
     {

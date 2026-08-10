@@ -2,6 +2,7 @@ import { Color, Graphics, Node } from 'cc';
 import type { SpriteFrame } from 'cc';
 
 import { createFormationAnchors } from '../army/SquadFormation';
+import type { MonsterArchetype } from '../ai/MonsterBrain';
 import { MatchPhase } from '../battle/MatchPhase';
 import type { GrowthRoute } from '../domain/GrowthRules';
 import type {
@@ -35,10 +36,18 @@ import { ResourceTokenPresenter } from './resource/ResourceTokenPresenter';
 import { ResourceNodePresenter } from './resource/ResourceNodePresenter';
 import { VisualEventBridge } from './resource/VisualEventBridge';
 import { createLayer, UI_COLORS } from './UiKit';
+import {
+  createThreatArrowTriangle,
+  createThreatWarningBeacons,
+  threatSilhouetteStyle,
+} from './ThreatWarningLayout';
 
 export interface BattleViewCallbacks {
   readonly chooseGrowth: (route: GrowthRoute) => void;
+  readonly activateSkill: () => void;
+  readonly requestRetreat: () => void;
   readonly restart: () => void;
+  readonly accessibilityChanged?: (settings: AccessibilitySettings) => void;
   readonly accessibility?: Partial<AccessibilitySettings>;
 }
 
@@ -59,7 +68,7 @@ export class BattleView {
   private readonly carryPresenter = new CarryPresenter();
   private readonly buildFundingPresenter = new BuildFundingPresenter();
   private readonly resourceTokenPresenter: ResourceTokenPresenter;
-  private readonly accessibility: AccessibilitySettings;
+  private accessibility: AccessibilitySettings;
   private resultPanel: ResultPanel | null = null;
   private actorPresenter: ActorPresenter | null = null;
   private staticWorldPresenter: StaticWorldPresenter | null = null;
@@ -88,6 +97,12 @@ export class BattleView {
     );
     this.hud = new BattleHud(this.root, {
       chooseGrowth: callbacks.chooseGrowth,
+      activateSkill: callbacks.activateSkill,
+      requestRetreat: callbacks.requestRetreat,
+      updateAccessibility: (settings) => {
+        this.setAccessibility(settings);
+        this.callbacks.accessibilityChanged?.(settings);
+      },
       accessibility: this.accessibility,
     });
   }
@@ -110,7 +125,7 @@ export class BattleView {
     this.resourceTokenPresenter.render(
       visualCues,
       this.presentationNow,
-      this.accessibility.reducedMotion,
+      this.effectsReduced,
     );
     this.hud.render(snapshot);
     if (snapshot.winnerId !== null && this.resultPanel === null) {
@@ -153,7 +168,17 @@ export class BattleView {
       this.staticArtLayer,
       catalog,
     );
-    this.actorPresenter = new ActorPresenter(this.world, catalog);
+    this.actorPresenter = new ActorPresenter(
+      this.world,
+      catalog,
+      this.effectsReduced,
+    );
+  }
+
+  public setAccessibility(settings: AccessibilitySettings): void {
+    this.accessibility = createAccessibilitySettings(settings);
+    this.hud.setAccessibility(this.accessibility);
+    this.actorPresenter?.setReducedMotion(this.effectsReduced);
   }
 
   public destroy(): void {
@@ -241,13 +266,98 @@ export class BattleView {
     const interactionColor = carried > 0 ? UI_COLORS.gold : new Color(228, 245, 232, 130);
     g.strokeColor = interactionColor;
     g.lineWidth = 3;
-    g.circle(blue.position.x, blue.position.y, 49 + Math.sin(snapshot.elapsedSeconds * 4) * 3);
+    const interactionPulse = this.effectsReduced ? 0 : Math.sin(snapshot.elapsedSeconds * 4) * 3;
+    g.circle(blue.position.x, blue.position.y, 49 + interactionPulse);
     g.stroke();
 
-    if (snapshot.match.phase === MatchPhase.Warning) {
-      const alpha = Math.round(80 + (Math.sin(snapshot.elapsedSeconds * 8) + 1) * 55);
-      g.fillColor = new Color(176, 24, 48, alpha);
-      g.rect(-640, -360, 1280, 720);
+    if (snapshot.match.phase === MatchPhase.Warning) this.drawThreatWarning(g, snapshot);
+  }
+
+  private drawThreatWarning(g: Graphics, snapshot: LocalMatchSnapshot): void {
+    if (snapshot.incomingWave === null) return;
+    const beacons = createThreatWarningBeacons(
+      snapshot.incomingWave.directions,
+      snapshot.elapsedSeconds,
+      this.effectsReduced,
+    );
+    for (const beacon of beacons) {
+      const perpendicularX = -beacon.inwardY;
+      const perpendicularY = beacon.inwardX;
+      const archetypes = snapshot.incomingWave.featuredArchetypes;
+      for (let index = 0; index < archetypes.length; index += 1) {
+        const offset = (index - (archetypes.length - 1) / 2) * 38;
+        const iconX = beacon.x + perpendicularX * offset;
+        const iconY = beacon.y + perpendicularY * offset;
+        this.drawThreatSilhouette(g, iconX, iconY, archetypes[index], beacon.pulseScale);
+      }
+      const [tip, left, right] = createThreatArrowTriangle(beacon);
+      g.fillColor = new Color(230, 46, 61, 235);
+      g.moveTo(tip.x, tip.y);
+      g.lineTo(left.x, left.y);
+      g.lineTo(right.x, right.y);
+      g.close();
+      g.fill();
+      g.strokeColor = new Color(255, 205, 87, 230);
+      g.lineWidth = 3;
+      g.moveTo(tip.x, tip.y);
+      g.lineTo(left.x, left.y);
+      g.lineTo(right.x, right.y);
+      g.close();
+      g.stroke();
+    }
+  }
+
+  private drawThreatSilhouette(
+    g: Graphics,
+    x: number,
+    y: number,
+    archetype: MonsterArchetype,
+    pulseScale: number,
+  ): void {
+    const style = threatSilhouetteStyle(archetype);
+    const scale = style.scale * pulseScale;
+    g.fillColor = new Color(39, 14, 48, 240);
+    g.strokeColor = new Color(255, 205, 87, 235);
+    g.lineWidth = archetype === 'boss' ? 4 : 3;
+    g.circle(x, y, 21 * scale);
+    g.fill();
+    g.circle(x, y, 21 * scale);
+    g.stroke();
+    g.fillColor = new Color(195, 67, 177, 255);
+    if (style.shape === 'slab') {
+      g.roundRect(x - 13 * scale, y - 9 * scale, 26 * scale, 18 * scale, 4 * scale);
+      g.fill();
+      g.fillColor = new Color(91, 48, 95, 255);
+      g.rect(x - 9 * scale, y + 6 * scale, 18 * scale, 6 * scale);
+      g.fill();
+      return;
+    }
+    if (style.shape === 'shield') {
+      g.moveTo(x, y + 14 * scale);
+      g.lineTo(x + 13 * scale, y + 5 * scale);
+      g.lineTo(x + 9 * scale, y - 13 * scale);
+      g.lineTo(x, y - 18 * scale);
+      g.lineTo(x - 9 * scale, y - 13 * scale);
+      g.lineTo(x - 13 * scale, y + 5 * scale);
+      g.close();
+      g.fill();
+      return;
+    }
+    g.circle(x, y - 2 * scale, 10 * scale);
+    g.fill();
+    if (style.shape === 'nozzle') {
+      g.fillColor = new Color(255, 115, 199, 255);
+      g.roundRect(x + 6 * scale, y, 13 * scale, 6 * scale, 3 * scale);
+      g.fill();
+      return;
+    }
+    const hornHeight = style.shape === 'crown' ? 18 : 12;
+    const hornSpread = style.shape === 'crown' ? 13 : 9;
+    for (const sign of [-1, 1]) {
+      g.moveTo(x + sign * 4 * scale, y + 5 * scale);
+      g.lineTo(x + sign * hornSpread * scale, y + hornHeight * scale);
+      g.lineTo(x + sign * 10 * scale, y + 2 * scale);
+      g.close();
       g.fill();
     }
   }
@@ -549,6 +659,10 @@ export class BattleView {
     this.world.addChild(node);
     node.addComponent(Graphics);
     return node;
+  }
+
+  private get effectsReduced(): boolean {
+    return this.accessibility.reducedMotion || this.accessibility.lowQuality;
   }
 }
 

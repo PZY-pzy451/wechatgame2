@@ -10,7 +10,12 @@ import type {
 } from '../../simulation/LocalMatchSimulation';
 import { CocosNodePool } from '../CocosNodePool';
 import { UI_COLORS } from '../UiKit';
-import { heroAssetId, monsterAssetId, squadAssetId } from './ActorAssetMapping';
+import {
+  heroAssetId,
+  monsterAssetId,
+  squadAssetId,
+  squadSpriteDimensions,
+} from './ActorAssetMapping';
 import { PooledSpriteActor } from './PooledSpriteActor';
 import type { RuntimeArtCatalog } from './RuntimeArtCatalog';
 
@@ -64,6 +69,7 @@ export class ActorPresenter {
   public constructor(
     private readonly parent: Node,
     private readonly catalog: RuntimeArtCatalog<SpriteFrame>,
+    private reducedMotion = false,
   ) {
     this.heroPool = this.createPool('HeroSprite');
     this.monsterPool = this.createPool('MonsterSprite');
@@ -92,7 +98,7 @@ export class ActorPresenter {
         width: 58,
         height: 76,
         scale: player.growth.heroScale,
-      }, heroAssetId(player.id), this.catalog, snapshot.elapsedSeconds)) {
+      }, heroAssetId(player.id), this.catalog, snapshot.elapsedSeconds, this.reducedMotion)) {
         this.heroTeamIds.add(player.id);
       }
     });
@@ -106,22 +112,23 @@ export class ActorPresenter {
         width: monsterWidth(monster),
         height: monsterHeight(monster),
         scale: monster.visualScale,
-      }, monsterAssetId(monster), this.catalog, snapshot.elapsedSeconds)) {
+      }, monsterAssetId(monster), this.catalog, snapshot.elapsedSeconds, this.reducedMotion)) {
         this.monsterIds.add(monster.id);
       }
     });
 
     this.squadPool.sync(squads, (actor, member) => {
+      const dimensions = squadSpriteDimensions(member.visualMemberCount);
       if (actor.configure({
         position: member.position,
         facing: member.facing,
         actionState: member.actionState,
         actionStartedAt: member.actionStartedAt,
-        width: 34,
-        height: 42,
+        width: dimensions.width,
+        height: dimensions.height,
         scale: 1,
         tint: teamTint(member.teamId),
-      }, squadAssetId(member.visualMemberCount), this.catalog, snapshot.elapsedSeconds)) {
+      }, squadAssetId(member.visualMemberCount), this.catalog, snapshot.elapsedSeconds, this.reducedMotion)) {
         this.squadIds.add(member.id);
       }
     });
@@ -145,6 +152,10 @@ export class ActorPresenter {
       monster: this.monsterPool.createdCount,
       squad: this.squadPool.createdCount,
     };
+  }
+
+  public setReducedMotion(reducedMotion: boolean): void {
+    this.reducedMotion = reducedMotion;
   }
 
   public destroy(): void {

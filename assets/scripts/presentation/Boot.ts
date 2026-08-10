@@ -15,12 +15,19 @@ import type { SpriteFrame } from 'cc';
 
 import type { GrowthRoute } from '../domain/GrowthRules';
 import {
+  createAccessibilitySettings,
+  loadAccessibilitySettings,
+  saveAccessibilitySettings,
+  type AccessibilitySettings,
+} from '../ui/AccessibilitySettings';
+import {
   LocalMatchSimulation,
   type LocalMatchSnapshot,
   type TeamId,
   type WorldPoint,
 } from '../simulation/LocalMatchSimulation';
 import { BattleView } from './BattleView';
+import { FeedbackController } from './feedback/FeedbackController';
 import type { ArtMode, SpritePoolCounts } from './art/ActorPresenter';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
 import { loadArtBundle } from './art/ArtBundleLoader';
@@ -39,6 +46,10 @@ interface QaBridge {
   readonly spritePools: SpritePoolCounts;
   readonly artMode: ArtMode;
   readonly artError: string | null;
+  readonly feedbackAudio: {
+    readonly loadedClips: number;
+    readonly error: string | null;
+  };
 }
 
 @ccclass('Boot')
@@ -48,6 +59,8 @@ export class Boot extends Component {
   private readonly pressedKeys = new Set<KeyCode>();
   private artCatalog: RuntimeArtCatalog<SpriteFrame> | null = null;
   private artError: string | null = null;
+  private accessibility = createAccessibilitySettings();
+  private feedbackController!: FeedbackController;
   private destroyed = false;
   private touchJoystickActive = false;
   private touchOrigin: WorldPoint = { x: 0, y: 0 };
@@ -63,6 +76,8 @@ export class Boot extends Component {
     this.node.on(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
     input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.on(Input.EventType.KEY_UP, this.onKeyUp, this);
+    this.accessibility = readInitialAccessibility();
+    this.feedbackController = new FeedbackController(this.node, this.accessibility);
     this.startMatch();
     this.loadProductionArt();
   }
@@ -71,6 +86,7 @@ export class Boot extends Component {
     if (!this.touchJoystickActive) this.applyKeyboardMovement();
     this.simulation.update(Math.min(deltaSeconds, 0.2));
     const snapshot = this.simulation.getSnapshot();
+    this.feedbackController.consume(snapshot);
     this.battleView.render(snapshot, deltaSeconds);
     (globalThis as typeof globalThis & { __SHANHAI_QA__?: QaBridge }).__SHANHAI_QA__ = {
       snapshot,
@@ -78,6 +94,10 @@ export class Boot extends Component {
       spritePools: this.battleView.spritePoolCounts,
       artMode: this.battleView.artMode,
       artError: this.artError,
+      feedbackAudio: {
+        loadedClips: this.feedbackController.loadedClipCount,
+        error: this.feedbackController.loadError,
+      },
     };
   }
 
@@ -89,11 +109,13 @@ export class Boot extends Component {
     this.node.off(Node.EventType.TOUCH_CANCEL, this.onTouchEnd, this);
     input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
     input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
+    this.feedbackController?.destroy();
     this.battleView?.destroy();
   }
 
   private startMatch(): void {
     this.battleView?.destroy();
+    this.feedbackController?.reset();
     const qa = readQaOptions();
     const teams: TeamId[] = qa.playerCount === 4
       ? ['blue', 'red', 'amber', 'violet']
@@ -106,11 +128,11 @@ export class Boot extends Component {
     });
     this.battleView = new BattleView(this.node, {
       chooseGrowth: (route) => this.chooseGrowth(route),
+      activateSkill: () => this.simulation.activateSkill('blue'),
+      requestRetreat: () => this.simulation.requestRetreat('blue'),
       restart: () => this.startMatch(),
-      accessibility: {
-        showInteractionText: qa.showInteractionText,
-        reducedMotion: qa.reducedMotion,
-      },
+      accessibilityChanged: (settings) => this.updateAccessibility(settings),
+      accessibility: this.accessibility,
     });
     if (this.artCatalog !== null) this.battleView.setArtCatalog(this.artCatalog);
     this.battleView.render(this.simulation.getSnapshot());
@@ -133,8 +155,21 @@ export class Boot extends Component {
     this.simulation.chooseGrowth('blue', route);
   }
 
+  private updateAccessibility(settings: AccessibilitySettings): void {
+    this.accessibility = createAccessibilitySettings(settings);
+    this.feedbackController.updateSettings(this.accessibility);
+    if (typeof window === 'undefined') return;
+    try {
+      saveAccessibilitySettings(window.localStorage, this.accessibility);
+    } catch {
+      // Storage may be unavailable in privacy mode; live settings still apply.
+    }
+  }
+
   private readonly onKeyDown = (event: EventKeyboard): void => {
     this.pressedKeys.add(event.keyCode);
+    if (event.keyCode === KeyCode.KEY_Q) this.simulation.activateSkill('blue');
+    if (event.keyCode === KeyCode.KEY_R) this.simulation.requestRetreat('blue');
   };
 
   private readonly onKeyUp = (event: EventKeyboard): void => {
@@ -152,7 +187,11 @@ export class Boot extends Component {
   }
 
   private readonly onTouchStart = (event: EventTouch): void => {
-    if (this.battleView.hud.isGrowthChoiceVisible || this.simulation.getSnapshot().winnerId !== null) return;
+    if (
+      this.battleView.hud.isGrowthChoiceVisible
+      || this.battleView.hud.isSettingsVisible
+      || this.simulation.getSnapshot().winnerId !== null
+    ) return;
     const point = this.toDesignPoint(event);
     if (point.x > -280 || point.y > 40) return;
     this.touchJoystickActive = true;
@@ -225,4 +264,31 @@ function readQaOptions(): {
     showInteractionText: params.get('interactionText') === '1',
     reducedMotion: params.get('reducedMotion') === '1',
   };
+}
+
+function readInitialAccessibility(): AccessibilitySettings {
+  if (typeof window === 'undefined') return createAccessibilitySettings();
+  let stored = createAccessibilitySettings();
+  try {
+    stored = loadAccessibilitySettings(window.localStorage);
+  } catch {
+    // Some embedded browsers expose localStorage but reject access.
+  }
+  const params = new URLSearchParams(window.location.search);
+  return createAccessibilitySettings({
+    ...stored,
+    showInteractionText: params.has('interactionText')
+      ? params.get('interactionText') === '1'
+      : stored.showInteractionText,
+    reducedMotion: params.has('reducedMotion')
+      ? params.get('reducedMotion') === '1'
+      : stored.reducedMotion,
+    audioMuted: params.has('muted') ? params.get('muted') === '1' : stored.audioMuted,
+    hapticsEnabled: params.has('haptics')
+      ? params.get('haptics') !== '0'
+      : stored.hapticsEnabled,
+    lowQuality: params.has('lowQuality')
+      ? params.get('lowQuality') === '1'
+      : stored.lowQuality,
+  });
 }

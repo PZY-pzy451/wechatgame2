@@ -1369,41 +1369,101 @@
     "id": "HERO-AMBER",
     "package": "C",
     "prompt": "sturdy mountain sentinel, amber and black lamellar armor, broad square shoulders, mountain shield crest, compact heavy polearm",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/approved/AD-001/AD-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/heroes/hero_amber_idle_down_00.png",
+      "assets/art/runtime/heroes/hero_amber_idle_up_00.png",
+      "assets/art/runtime/heroes/hero_amber_idle_right_00.png",
+      "assets/art/runtime/heroes/hero_amber_idle_left_00.png"
+    ],
+    "notes": [
+      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/heroes/hero_amber_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_amber_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_amber_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_amber_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "HERO-BLUE",
     "package": "C",
     "prompt": "young steadfast cloud-boundary guardian, indigo short armor, warm gold trim, upward cloud-wing headpiece, compact long-handled weapon",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/approved/AD-001/AD-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/heroes/hero_blue_idle_down_00.png",
+      "assets/art/runtime/heroes/hero_blue_idle_up_00.png",
+      "assets/art/runtime/heroes/hero_blue_idle_right_00.png",
+      "assets/art/runtime/heroes/hero_blue_idle_left_00.png"
+    ],
+    "notes": [
+      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/heroes/hero_blue_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_blue_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_blue_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_blue_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "HERO-RED",
     "package": "C",
     "prompt": "aggressive frontier raider, red and charcoal leather armor, broken-horn headpiece, orange bronze hooked blade, forward-leaning silhouette",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/approved/AD-001/AD-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/heroes/hero_red_idle_down_00.png",
+      "assets/art/runtime/heroes/hero_red_idle_up_00.png",
+      "assets/art/runtime/heroes/hero_red_idle_right_00.png",
+      "assets/art/runtime/heroes/hero_red_idle_left_00.png"
+    ],
+    "notes": [
+      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/heroes/hero_red_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_red_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_red_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_red_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "HERO-VIOLET",
     "package": "C",
     "prompt": "swift moon-boundary ranger, violet and silver light armor, crescent ring ornament, long controlled ribbon, curved spear blade",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/approved/AD-001/AD-001_approved_v001.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/heroes/hero_violet_idle_down_00.png",
+      "assets/art/runtime/heroes/hero_violet_idle_up_00.png",
+      "assets/art/runtime/heroes/hero_violet_idle_right_00.png",
+      "assets/art/runtime/heroes/hero_violet_idle_left_00.png"
+    ],
+    "notes": [
+      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/heroes/hero_violet_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_violet_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_violet_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
+      "assets/art/runtime/heroes/hero_violet_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "ICON-BUILDING-001",
@@ -1559,11 +1619,14 @@
     "id": "MON-BOSS-001",
     "package": "G",
     "prompt": "colossal original boundary-devouring beast, serpentine mountain body with four limbs, jade-black scales, purple void mane, broken gold boundary rings caught on horns, enormous readable head and claws",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/monsters/mon_boss_001_idle_down_00.png"],
+    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion and scale preserve the colossal boss read."],
+    "runtimeContracts": {
+      "assets/art/runtime/monsters/mon_boss_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "MON-BOSS-INTRO-001",
@@ -1619,11 +1682,14 @@
     "id": "MON-ELITE-001",
     "package": "G",
     "prompt": "large armored mountain beast, layered black stone plates, bright purple cracks, oversized front horns",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/monsters/mon_elite_001_idle_down_00.png"],
+    "notes": ["Deterministically extracted from the approved AD-006 monster standard; lateral AI and runtime motion separate this armored elite from melee fodder."],
+    "runtimeContracts": {
+      "assets/art/runtime/monsters/mon_elite_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "MON-ELITE-CHARGE-001",
@@ -1639,31 +1705,40 @@
     "id": "MON-MELEE-001",
     "package": "G",
     "prompt": "small squat horn-backed badger beast, purple-black fur mass, red face mark, low charging silhouette",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/monsters/mon_melee_001_idle_down_00.png"],
+    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion supplies non-linear locomotion and attacks."],
+    "runtimeContracts": {
+      "assets/art/runtime/monsters/mon_melee_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "MON-MELEE-002",
     "package": "G",
     "prompt": "small broad-mouthed lizard beast, dark violet scales, two asymmetrical horns, quick low silhouette",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/monsters/mon_melee_002_idle_down_00.png"],
+    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion supplies non-linear locomotion and attacks."],
+    "runtimeContracts": {
+      "assets/art/runtime/monsters/mon_melee_002_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "MON-MELEE-003",
     "package": "G",
     "prompt": "small spiked-tail hound beast, purple charcoal body, angular red mane, pack hunter silhouette",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/monsters/mon_melee_003_idle_down_00.png"],
+    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion supplies non-linear locomotion and attacks."],
+    "runtimeContracts": {
+      "assets/art/runtime/monsters/mon_melee_003_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "MON-PROJ-001",
@@ -1679,21 +1754,27 @@
     "id": "MON-RANGED-001",
     "package": "G",
     "prompt": "lean ranged spirit beast with inflated purple soul sac and raised horn nozzle, clearly fires a glowing orb",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/monsters/mon_ranged_001_idle_down_00.png"],
+    "notes": ["Deterministically extracted from the approved AD-006 monster standard; ranged AI now visibly retreats when crowded."],
+    "runtimeContracts": {
+      "assets/art/runtime/monsters/mon_ranged_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "MON-SIEGE-001",
     "package": "G",
     "prompt": "massive quadruped siege beast carrying a cracked dark boundary slab, broad battering head, dark red armor plates",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/monsters/mon_siege_001_idle_down_00.png"],
+    "notes": ["Deterministically extracted from the approved AD-006 monster standard; siege targeting and heavy motion emphasize building threat."],
+    "runtimeContracts": {
+      "assets/art/runtime/monsters/mon_siege_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+    }
   },
   {
     "id": "MON-SIEGE-HIT-001",
@@ -1979,41 +2060,71 @@
     "id": "SQUAD-001",
     "package": "D",
     "prompt": "small chibi frontier militia, short spear, cloth cap, simple tunic, eager readable stance",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": ["art_source/approved/AD-002/AD-002_approved_v001.png"],
+    "runtimeFiles": ["assets/art/runtime/squads/squad_001_idle_down_00.png"],
+    "notes": ["Deterministically extracted from approved AD-002; formation count and runtime motion communicate the weak opening militia tier."],
+    "runtimeContracts": {
+      "assets/art/runtime/squads/squad_001_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+    }
   },
   {
     "id": "SQUAD-002",
     "package": "D",
     "prompt": "small chibi ranged squad member, compact crossbow, light shoulder guard, clear ranged silhouette",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/approved/AD-002/AD-002_approved_v001.png",
+      "art_source/generated/SQUAD-002/source/SQUAD-002_source_v002.png"
+    ],
+    "runtimeFiles": ["assets/art/runtime/squads/squad_002_idle_down_00.png"],
+    "notes": [
+      "Dedicated compact-crossbow soldier generated against the approved AD-002 scale/style anchor and integrated after alpha-contract and silhouette QA on 2026-08-10.",
+      "Previous tower-contaminated extraction preserved at art_source/rejected/SQUAD-002/SQUAD-002_extracted_v001.png."
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/squads/squad_002_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+    }
   },
   {
     "id": "SQUAD-003",
     "package": "D",
     "prompt": "small chibi shield guard, broad rectangular shield, short weapon, dense defensive silhouette",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/approved/AD-002/AD-002_approved_v001.png",
+      "art_source/generated/SQUAD-003/source/SQUAD-003_source_v002.png"
+    ],
+    "runtimeFiles": ["assets/art/runtime/squads/squad_003_idle_down_00.png"],
+    "notes": [
+      "Dedicated broad-shield guard generated against the approved AD-002 scale/style anchor and integrated after alpha-contract and silhouette QA on 2026-08-10.",
+      "Previous hero-like extraction preserved at art_source/rejected/SQUAD-003/SQUAD-003_extracted_v001.png."
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/squads/squad_003_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+    }
   },
   {
     "id": "SQUAD-004",
     "package": "D",
     "prompt": "small elite standard bearer, tall faction banner, reinforced helmet, anchors a large formation",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "art_source/approved/AD-002/AD-002_approved_v001.png",
+      "art_source/generated/SQUAD-004/source/SQUAD-004_source_v002.png"
+    ],
+    "runtimeFiles": ["assets/art/runtime/squads/squad_004_idle_down_00.png"],
+    "notes": [
+      "Dedicated tall-banner elite generated against the approved AD-002 scale/style anchor and integrated after alpha-contract and silhouette QA on 2026-08-10.",
+      "Previous duplicate extraction preserved at art_source/rejected/SQUAD-004/SQUAD-004_extracted_v001.png."
+    ],
+    "runtimeContracts": {
+      "assets/art/runtime/squads/squad_004_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+    }
   },
   {
     "id": "UI",

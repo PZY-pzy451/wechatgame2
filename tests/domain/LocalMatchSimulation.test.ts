@@ -56,6 +56,27 @@ describe('LocalMatchSimulation', () => {
     expect(snapshot.players.blue.growth.heroScale).toBe(1);
     expect(snapshot.players.blue.armyVisualCount).toBe(2);
     expect(snapshot.players.blue.coreHp).toBe(snapshot.players.blue.maxCoreHp);
+    expect(snapshot.incomingWave).toBeNull();
+  });
+
+  it('exposes warning direction and featured monster silhouettes before a wave arrives', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['red'],
+      phaseDurationScale: 0.02,
+    });
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 500 && snapshot.match.phase !== MatchPhase.Warning; index += 1) {
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+    }
+
+    expect(snapshot.match.phase).toBe(MatchPhase.Warning);
+    expect(snapshot.incomingWave).toEqual({
+      directions: ['north'],
+      featuredArchetypes: ['melee'],
+      totalCount: 8,
+    });
+    expect(snapshot.match.remainingSeconds).toBeGreaterThan(0);
   });
 
   it('lets bots collect, return, auto-deposit, and complete a fixed build site', () => {
@@ -171,6 +192,121 @@ describe('LocalMatchSimulation', () => {
     expect(after.actionState).toBe('move');
     expect(after.actionStartedAt).toBeGreaterThanOrEqual(0);
     expect(simulation.getSnapshot().interactionMode).toBe('proximity-only');
+  });
+
+  it('fires one route skill at the nearest valid threat and starts cooldown', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['red'],
+      phaseDurationScale: 0.01,
+      seed: seedOffering('equipment'),
+    });
+    advanceAndChooseGrowth(simulation, 'equipment', 1);
+
+    let targetHp = 0;
+    let targetId: string | null = null;
+    for (let index = 0; index < 3000 && targetId === null; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      const target = snapshot.monsters
+        .filter((monster) => monster.hp > 0)
+        .sort((left, right) => {
+          const player = snapshot.players.blue.position;
+          return Math.hypot(left.position.x - player.x, left.position.y - player.y) -
+            Math.hypot(right.position.x - player.x, right.position.y - player.y);
+        })[0];
+      if (target === undefined) continue;
+      simulation.setMoveInput('blue', {
+        x: target.position.x - snapshot.players.blue.position.x,
+        y: target.position.y - snapshot.players.blue.position.y,
+      });
+      if (
+        Math.hypot(
+          target.position.x - snapshot.players.blue.position.x,
+          target.position.y - snapshot.players.blue.position.y,
+        ) <= 170
+      ) {
+        simulation.setMoveInput('blue', { x: 0, y: 0 });
+        targetId = target.id;
+        targetHp = target.hp;
+      }
+    }
+
+    expect(targetId).not.toBeNull();
+    expect(simulation.activateSkill('blue')).toBe(true);
+    const after = simulation.getSnapshot();
+    expect(after.players.blue.activeSkillCooldown).toBeGreaterThan(0);
+    expect(after.players.blue.actionState).toBe('skill');
+    expect(after.monsters.find((monster) => monster.id === targetId)?.hp).toBeLessThan(targetHp);
+    expect(simulation.activateSkill('blue')).toBe(false);
+  });
+
+  it('charges an interruptible retreat and then travels to the home safe point', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: [] });
+    simulation.setMoveInput('blue', { x: 1, y: 0 });
+    simulation.update(1);
+    simulation.setMoveInput('blue', { x: 0, y: 0 });
+    const away = simulation.getSnapshot().players.blue.position;
+
+    expect(simulation.requestRetreat('blue')).toBe(true);
+    simulation.update(0.4);
+    const charging = simulation.getSnapshot().players.blue;
+    expect(charging.position).toEqual(away);
+    expect(charging.retreatState).toBe('charging');
+    expect(charging.actionState).toBe('retreatCharge');
+
+    simulation.update(1.5);
+    const home = simulation.getSnapshot().players.blue;
+    expect(home.retreatState).toBe('cooldown');
+    expect(home.position).toEqual(home.homePosition);
+    expect(home.retreatCooldown).toBeGreaterThan(0);
+    expect(home.actionState).toBe('idle');
+  });
+
+  it('blocks combat actions while a growth choice owns player attention', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['red'],
+      phaseDurationScale: 0.01,
+      seed: seedOffering('body'),
+    });
+    advanceAndChooseGrowth(simulation, 'body', 1);
+
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 5000 && snapshot.pendingGrowthChoices.blue.length === 0; index += 1) {
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+    }
+
+    expect(snapshot.pendingGrowthChoices.blue.length).toBeGreaterThan(0);
+    expect(simulation.activateSkill('blue')).toBe(false);
+    expect(simulation.requestRetreat('blue')).toBe(false);
+  });
+
+  it('cancels retreat charging when an enemy hero lands a hit', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: [] });
+    for (let index = 0; index < 100; index += 1) {
+      const snapshot = simulation.getSnapshot();
+      const blue = snapshot.players.blue.position;
+      const red = snapshot.players.red.position;
+      if (Math.hypot(red.x - blue.x, red.y - blue.y) <= 115) break;
+      simulation.setMoveInput('blue', { x: red.x - blue.x, y: red.y - blue.y });
+      simulation.setMoveInput('red', { x: blue.x - red.x, y: blue.y - red.y });
+      simulation.update(0.05);
+    }
+    simulation.setMoveInput('blue', { x: 0, y: 0 });
+    simulation.setMoveInput('red', { x: 0, y: 0 });
+
+    expect(simulation.requestRetreat('blue')).toBe(true);
+    const beforeHit = simulation.getSnapshot();
+    simulation.setMoveInput('red', {
+      x: beforeHit.players.blue.position.x - beforeHit.players.red.position.x,
+      y: beforeHit.players.blue.position.y - beforeHit.players.red.position.y,
+    });
+    simulation.update(0.2);
+    const interrupted = simulation.getSnapshot();
+
+    expect(interrupted.players.blue.retreatState).toBe('cooldown');
+    expect(interrupted.players.blue.retreatChargeRemaining).toBe(0);
+    expect(interrupted.events.some((event) => event.code === 'RETREAT_INTERRUPTED')).toBe(true);
   });
 
   it('locks an automatic hero attack long enough for anticipation and contact frames', () => {
@@ -345,6 +481,24 @@ describe('LocalMatchSimulation', () => {
       simulation.update(0.05);
       if (simulation.getSnapshot().events.some((event) => event.code === 'RESOURCE_DROPPED')) break;
     }
+    const droppedSnapshot = simulation.getSnapshot();
+    const droppedEvent = droppedSnapshot.events.find((event) => event.code === 'RESOURCE_DROPPED');
+    const droppedResource = droppedSnapshot.resources.find(
+      (resource) => resource.id === droppedEvent?.targetId,
+    );
+    const victorId = droppedEvent?.teamId === 'blue' ? 'red' : 'blue';
+
+    expect(droppedResource).toMatchObject({
+      sourceKind: 'defeat-drop',
+      droppedByTeamId: droppedEvent?.teamId,
+      pickupPriorityTeamId: victorId,
+    });
+    expect(droppedResource?.pickupPriorityRemaining).toBeGreaterThan(0);
+    expect(droppedResource?.pickupPriorityRemaining).toBeLessThanOrEqual(1.5);
+    expect(droppedResource?.expiresRemaining).toBeGreaterThan(11.9);
+    expect(droppedSnapshot.events.find((event) => event.code === 'PLAYER_DEFEATED')?.message)
+      .toMatch(/掉落\d+ · 保住\d+/);
+
     simulation.update(0.2);
     const events = simulation.getSnapshot().events;
     const drop = events.find((event) => event.code === 'RESOURCE_DROPPED');
@@ -352,6 +506,11 @@ describe('LocalMatchSimulation', () => {
     expect(drop?.targetId).toMatch(/^drop-/);
     expect(events.some((event) => event.code === 'COLLECT' && event.sourceId === drop?.targetId))
       .toBe(true);
+    expect(events.some(
+      (event) => event.code === 'RESOURCE_PICKED_UP'
+        && event.sourceId === drop?.targetId
+        && event.teamId === victorId,
+    )).toBe(true);
   });
 
   it('keeps a defeated monster in dissolve long enough to animate before removal', () => {

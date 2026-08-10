@@ -3,10 +3,47 @@ from pathlib import Path
 from PIL import Image
 
 from tools.art.process_art import (
+    extract_subject_from_anchor,
+    normalize_transparent_sprite,
     slice_frames,
     slice_proportional_frames,
     validate_alpha_corners,
 )
+
+
+def test_normalize_transparent_sprite_trims_scales_and_bottom_aligns(tmp_path: Path) -> None:
+    source = Image.new("RGBA", (120, 180), (0, 0, 0, 0))
+    for x in range(40, 80):
+        for y in range(30, 160):
+            source.putpixel((x, y), (40, 90, 180, 255))
+    source_path = tmp_path / "source.png"
+    output_path = tmp_path / "normalized.png"
+    source.save(source_path)
+
+    normalize_transparent_sprite(source_path, output_path, canvas_size=192, padding=14)
+
+    with Image.open(output_path) as sprite:
+        assert sprite.mode == "RGBA"
+        assert sprite.size == (192, 192)
+        bounds = sprite.getchannel("A").getbbox()
+        assert bounds is not None
+        assert bounds[0] >= 14
+        assert bounds[1] >= 14
+        assert bounds[2] <= 178
+        assert bounds[3] == 178
+    assert validate_alpha_corners(output_path, (192, 192)) == []
+
+
+def test_normalize_transparent_sprite_rejects_empty_alpha(tmp_path: Path) -> None:
+    source_path = tmp_path / "empty.png"
+    Image.new("RGBA", (32, 32), (0, 0, 0, 0)).save(source_path)
+
+    try:
+        normalize_transparent_sprite(source_path, tmp_path / "output.png")
+    except ValueError as error:
+        assert "no non-transparent pixels" in str(error)
+    else:
+        raise AssertionError("normalize_transparent_sprite must reject an empty sprite")
 
 
 def test_alpha_corners_and_exact_frame_count(tmp_path: Path) -> None:
@@ -61,3 +98,34 @@ def test_proportional_slice_handles_odd_dimensions_and_trims_alpha(tmp_path: Pat
     assert len(outputs) == 2
     assert [Image.open(path).size for path in outputs] == [(3, 3), (3, 3)]
     assert all(validate_alpha_corners(path) == [] for path in outputs)
+
+
+def test_extract_subject_removes_paper_and_guide_marks(tmp_path: Path) -> None:
+    source = Image.new("RGB", (80, 60), (232, 214, 174))
+    for x in range(5, 75):
+        source.putpixel((x, 8), (178, 158, 124))
+    for x in range(29, 52):
+        for y in range(18, 53):
+            source.putpixel((x, y), (34, 67, 123))
+    for x in range(38, 43):
+        for y in range(27, 32):
+            source.putpixel((x, y), (232, 214, 174))
+    source_path = tmp_path / "anchor.png"
+    output_path = tmp_path / "sprite.png"
+    source.save(source_path)
+
+    extract_subject_from_anchor(
+        source_path,
+        output_path,
+        (0, 0, 80, 60),
+        canvas_size=64,
+        padding=6,
+    )
+
+    with Image.open(output_path) as sprite:
+        assert sprite.mode == "RGBA"
+        assert sprite.size == (64, 64)
+        assert sprite.getpixel((32, 32))[2] > 100
+        assert sprite.getpixel((32, 25))[3] > 0
+        assert sprite.getpixel((32, 2))[3] == 0
+    assert validate_alpha_corners(output_path, (64, 64)) == []

@@ -78,6 +78,34 @@ describe('runtime art manifest', () => {
     expect(catalog.getAnimation('MON-BOSS-001', 'move', 'down')).toBeNull();
   });
 
+  it('falls back from a missing action to the nearest real idle facing', () => {
+    const idleDown: SpriteAnimationDefinition = {
+      action: 'idle',
+      facing: 'down',
+      fps: 6,
+      loop: true,
+      frames: ['idle_down'],
+    };
+    const idleRight: SpriteAnimationDefinition = {
+      ...idleDown,
+      facing: 'right',
+      frames: ['idle_right'],
+    };
+    const catalog = RuntimeArtCatalog.from({
+      version: 1,
+      sprites: [],
+      actors: [{
+        assetId: 'HERO-BLUE',
+        anchor: { x: 0.5, y: 0 },
+        animations: [idleDown, idleRight],
+      }],
+    });
+
+    expect(catalog.getAnimationWithFallback('HERO-BLUE', 'attack', 'right')).toEqual(idleRight);
+    expect(catalog.getAnimationWithFallback('HERO-BLUE', 'move', 'up')).toEqual(idleDown);
+    expect(catalog.getAnimationWithFallback('MISSING', 'move', 'up')).toBeNull();
+  });
+
   it('indexes actor definitions and loaded frames without depending on Cocos types', () => {
     const move0 = { name: 'hero_blue_move_down_00' };
     const move1 = { name: 'hero_blue_move_down_01' };
@@ -122,7 +150,10 @@ describe('runtime art manifest', () => {
     expect(validateRuntimeArtManifest(manifest)).toEqual([]);
     expect(manifest.sprites).toHaveLength(30);
     expect(manifest.actors.map((actor) => actor.assetId).sort()).toEqual([
+      'HERO-AMBER',
       'HERO-BLUE',
+      'HERO-RED',
+      'HERO-VIOLET',
       'MON-BOSS-001',
       'MON-ELITE-001',
       'MON-MELEE-001',
