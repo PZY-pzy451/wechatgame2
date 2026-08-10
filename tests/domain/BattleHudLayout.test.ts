@@ -8,20 +8,29 @@ import {
 
 describe('BattleHudLayout', () => {
   it('keeps retreat, skill and minimap separated by the required gap', () => {
-    const { retreat, skill, minimap, minimumGap } = BATTLE_HUD_LAYOUT;
+    const { context, retreat, skill, minimap, minimumGap } = BATTLE_HUD_LAYOUT;
 
+    expect(hudRectsOverlap(context, retreat, minimumGap)).toBe(false);
     expect(hudRectsOverlap(retreat, skill, minimumGap)).toBe(false);
     expect(hudRectsOverlap(skill, minimap, minimumGap)).toBe(false);
     expect(hudRectsOverlap(retreat, minimap, minimumGap)).toBe(false);
   });
 
-  it('keeps every bottom control inside the 36-unit safe area', () => {
+  it('keeps every bottom element inside the 36-unit safe area', () => {
+    for (const rect of [
+      BATTLE_HUD_LAYOUT.retreat,
+      BATTLE_HUD_LAYOUT.skill,
+      BATTLE_HUD_LAYOUT.minimap,
+      BATTLE_HUD_LAYOUT.context,
+    ]) {
+      expect(hudRectInsideSafeArea(rect)).toBe(true);
+    }
+
     for (const rect of [
       BATTLE_HUD_LAYOUT.retreat,
       BATTLE_HUD_LAYOUT.skill,
       BATTLE_HUD_LAYOUT.minimap,
     ]) {
-      expect(hudRectInsideSafeArea(rect)).toBe(true);
       expect(rect.width).toBeGreaterThanOrEqual(48);
       expect(rect.height).toBeGreaterThanOrEqual(48);
     }

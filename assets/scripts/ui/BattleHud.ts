@@ -103,7 +103,17 @@ export class BattleHud {
     this.threatLabel = addText(this.root, 'Threat', '', 0, 279, 280, 24, 16, UI_COLORS.ink, 1);
     this.blueCoreLabel = addText(this.root, 'BlueCore', '', -535, 177, 150, 72, 18);
     this.redCoreLabel = addText(this.root, 'RedCore', '', 535, 177, 150, 72, 18);
-    this.contextLabel = addText(this.root, 'Context', '', 0, -316, 540, 34, 18, UI_COLORS.ink);
+    this.contextLabel = addText(
+      this.root,
+      'Context',
+      '',
+      BATTLE_HUD_LAYOUT.context.centerX,
+      BATTLE_HUD_LAYOUT.context.centerY,
+      BATTLE_HUD_LAYOUT.context.width - 20,
+      34,
+      18,
+      UI_COLORS.ink,
+    );
     this.eventLabel = addText(this.root, 'Event', '', 0, 232, 570, 34, 17, UI_COLORS.gold);
     this.joystickLabel = addText(this.root, 'JoystickHint', '', -520, -280, 180, 52, 15, UI_COLORS.muted, 1);
     const skillButton = createButton(
@@ -346,7 +356,14 @@ export class BattleHud {
     this.panel(g, -535, 177, 158, 82, UI_COLORS.blueDark);
     this.panel(g, 535, 177, 158, 82, new Color(104, 37, 40, 245));
     if (this.contextLabel.string.length > 0) {
-      this.panel(g, 0, -316, 560, 38, UI_COLORS.panelSoft);
+      this.panel(
+        g,
+        BATTLE_HUD_LAYOUT.context.centerX,
+        BATTLE_HUD_LAYOUT.context.centerY,
+        BATTLE_HUD_LAYOUT.context.width,
+        BATTLE_HUD_LAYOUT.context.height,
+        UI_COLORS.panelSoft,
+      );
     }
 
     const materialScale = this.resourcePulseScale(
