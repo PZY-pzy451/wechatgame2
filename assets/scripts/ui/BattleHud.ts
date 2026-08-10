@@ -3,7 +3,10 @@ import { Color, Graphics, Label, Node } from 'cc';
 import { MatchPhase } from '../battle/MatchPhase';
 import { BATTLE_HUD_LAYOUT } from '../domain/BattleHudLayout';
 import type { GrowthChoice, GrowthRoute } from '../domain/GrowthRules';
-import { deriveRiskIndicator, type RiskIndicator } from '../domain/RiskIndicator';
+import {
+  deriveRiskPresentation,
+  type RiskPresentation,
+} from '../domain/RiskPresentationPlanner';
 import type { LocalMatchSnapshot, TeamId, WorldPoint } from '../simulation/LocalMatchSimulation';
 import {
   addText,
@@ -56,7 +59,8 @@ export class BattleHud {
   private readonly resourceLabel;
   private readonly soulLabel;
   private readonly carriedLabel;
-  private readonly riskLabel: Label;
+  private readonly lossLabel: Label;
+  private readonly returnLabel: Label;
   private readonly waveLabel;
   private readonly threatLabel;
   private readonly blueCoreLabel;
@@ -86,8 +90,9 @@ export class BattleHud {
     this.graphics = this.root.addComponent(Graphics);
     this.resourceLabel = addText(this.root, 'MaterialValue', '', -535, 306, 90, 40, 22);
     this.soulLabel = addText(this.root, 'SoulValue', '', -375, 306, 90, 40, 22);
-    this.carriedLabel = addText(this.root, 'Carried', '', -330, 282, 110, 24, 15, UI_COLORS.muted, 1);
-    this.riskLabel = addText(this.root, 'Risk', '', -220, 282, 96, 24, 15, UI_COLORS.gold, 1);
+    this.carriedLabel = addText(this.root, 'Carried', '', -338, 282, 100, 24, 15, UI_COLORS.muted, 1);
+    this.lossLabel = addText(this.root, 'RiskLoss', '', -258, 282, 30, 24, 18, UI_COLORS.gold, 2);
+    this.returnLabel = addText(this.root, 'RiskReturn', '', -197, 282, 32, 24, 18, UI_COLORS.gold, 2);
     this.waveLabel = addText(this.root, 'Wave', '', 0, 307, 260, 38, 24, UI_COLORS.gold);
     this.threatLabel = addText(this.root, 'Threat', '', 0, 279, 280, 24, 16, UI_COLORS.ink, 1);
     this.blueCoreLabel = addText(this.root, 'BlueCore', '', -535, 177, 150, 72, 18);
@@ -172,11 +177,11 @@ export class BattleHud {
     this.resourceLabel.string = `${Math.floor(blue.stored.material)}`;
     this.soulLabel.string = `${Math.floor(blue.stored.soul)}`;
     this.carriedLabel.string = `${Math.floor(blue.carried.material + blue.carried.soul)} / ${Math.floor(blue.carried.capacity)}`;
-    const risk = this.riskFor(snapshot);
-    this.riskLabel.string = risk.severity === 'empty'
-      ? ''
-      : `△${risk.droppedAmount}  →${Math.ceil(risk.returnSeconds)}s`;
-    this.riskLabel.color = riskColor(risk.severity);
+    const risk = this.riskPresentationFor(snapshot);
+    this.lossLabel.string = risk.severity === 'empty' ? '' : `${risk.lossAmount}`;
+    this.returnLabel.string = risk.severity === 'empty' ? '' : `${Math.ceil(risk.returnSeconds)}s`;
+    this.lossLabel.color = riskColor(risk.severity);
+    this.returnLabel.color = riskColor(risk.severity);
     this.waveLabel.string = `第 ${snapshot.match.waveNumber} 波 · ${Math.ceil(snapshot.match.remainingSeconds)}s`;
     this.threatLabel.string = `${PHASE_TEXT[snapshot.match.phase]}  ·  威胁 ${snapshot.match.threatLevel}`;
     this.blueCoreLabel.string = `我方界心\n${Math.ceil(blue.coreHp)} / ${blue.maxCoreHp}`;
@@ -361,19 +366,12 @@ export class BattleHud {
       g.roundRect(-596 + index * 18, 277, 14, 9, 3);
       g.fill();
     }
-    const risk = this.riskFor(snapshot);
+    const risk = this.riskPresentationFor(snapshot);
     g.strokeColor = riskColor(risk.severity);
     g.lineWidth = risk.severity === 'danger' ? 4 : 2;
     g.roundRect(-604, 272, 190, 19, 5);
     g.stroke();
-    if (risk.severity !== 'empty') {
-      g.moveTo(-276, 281);
-      g.lineTo(-258, 281);
-      g.lineTo(-264, 288);
-      g.moveTo(-258, 281);
-      g.lineTo(-264, 274);
-      g.stroke();
-    }
+    this.drawRiskVisual(g, risk);
 
     this.healthBar(g, -585, 126, 100, snapshot.players.blue.coreHp / snapshot.players.blue.maxCoreHp, UI_COLORS.blue);
     const enemyIds = snapshot.teamIds.filter((teamId) => teamId !== 'blue');
@@ -563,9 +561,9 @@ export class BattleHud {
     return '';
   }
 
-  private riskFor(snapshot: LocalMatchSnapshot): RiskIndicator {
+  private riskPresentationFor(snapshot: LocalMatchSnapshot): RiskPresentation {
     const player = snapshot.players.blue;
-    return deriveRiskIndicator({
+    return deriveRiskPresentation({
       carriedAmount: player.carried.material + player.carried.soul,
       capacity: player.carried.capacity,
       distanceToHome: Math.hypot(
@@ -575,6 +573,65 @@ export class BattleHud {
       remainingSeconds: snapshot.match.remainingSeconds,
       dropRate: player.growth.defeatDropRate,
     });
+  }
+
+  private drawRiskVisual(g: Graphics, risk: RiskPresentation): void {
+    if (risk.packState === 'empty') return;
+    const color = riskColor(risk.severity);
+
+    g.strokeColor = color;
+    g.lineWidth = risk.packState === 'breaking' ? 4 : 3;
+    g.roundRect(-290, 274, 20, 16, 4);
+    g.stroke();
+    g.arc(-280, 274, 6, 0, Math.PI, false);
+    g.stroke();
+
+    if (risk.packState === 'cracked' || risk.packState === 'breaking') {
+      g.lineWidth = 2;
+      g.moveTo(-284, 288);
+      g.lineTo(-279, 283);
+      g.lineTo(-283, 278);
+      g.stroke();
+    }
+    if (risk.packState === 'breaking') {
+      g.moveTo(-276, 288);
+      g.lineTo(-281, 282);
+      g.lineTo(-276, 276);
+      g.stroke();
+    }
+
+    const homeX = -226;
+    const homeY = 282;
+    g.lineWidth = 3;
+    g.moveTo(homeX, homeY + 8);
+    g.lineTo(homeX + 8, homeY);
+    g.lineTo(homeX, homeY - 8);
+    g.lineTo(homeX - 8, homeY);
+    g.close();
+    g.stroke();
+    g.arc(
+      homeX,
+      homeY,
+      14,
+      -Math.PI / 2,
+      -Math.PI / 2 + Math.PI * 2 * risk.returnProgress,
+      false,
+    );
+    g.stroke();
+
+    if (risk.routeState === 'tight') {
+      g.lineWidth = 4;
+      g.moveTo(homeX + 9, homeY - 11);
+      g.lineTo(homeX + 14, homeY - 16);
+      g.stroke();
+    } else if (risk.routeState === 'late') {
+      g.fillColor = color;
+      g.moveTo(homeX + 12, homeY + 15);
+      g.lineTo(homeX + 20, homeY + 2);
+      g.lineTo(homeX + 4, homeY + 2);
+      g.close();
+      g.fill();
+    }
   }
 
   private updateResourceDeltas(snapshot: LocalMatchSnapshot): void {
@@ -655,7 +712,7 @@ function teamColor(teamId: TeamId): Color {
   }
 }
 
-function riskColor(severity: RiskIndicator['severity']): Color {
+function riskColor(severity: RiskPresentation['severity']): Color {
   switch (severity) {
     case 'danger': return UI_COLORS.red;
     case 'caution': return new Color(244, 143, 55, 255);
