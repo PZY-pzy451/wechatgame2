@@ -36,6 +36,11 @@ import {
   sortBuildSitesByPriority,
 } from '../domain/BuildPriority';
 import {
+  deriveCatchupState,
+  type CatchupContender,
+  type CatchupState,
+} from '../domain/ComebackRules';
+import {
   canCollectDefeatDrop,
   createDefeatDropLifecycle,
   defeatDropPhase,
@@ -112,6 +117,8 @@ export interface LocalPlayerSnapshot {
   readonly retreatChargeRemaining: number;
   readonly retreatState: 'ready' | 'charging' | 'traveling' | 'cooldown';
   readonly buildPriority: BuildingType;
+  readonly catchupActive: boolean;
+  readonly catchupGatherMultiplier: 1 | 1.15;
 }
 
 export interface LocalResourceSnapshot {
@@ -414,6 +421,12 @@ export class LocalMatchSimulation {
   private eventSerial = 0;
   private readonly events: LocalMatchEvent[] = [];
   private playtestTelemetry: PlaytestTelemetry;
+  private catchupStates: Record<TeamId, CatchupState> = {
+    blue: inactiveCatchupState(),
+    red: inactiveCatchupState(),
+    amber: inactiveCatchupState(),
+    violet: inactiveCatchupState(),
+  };
   private monsterSerial = 0;
   private dropSerial = 0;
 
@@ -720,6 +733,7 @@ export class LocalMatchSimulation {
     this.updateBotInputs();
     this.movePlayers(dt);
     this.updateBuildPriorities();
+    this.updateCatchupStates();
     this.updateResources(dt);
     this.updateDeposits();
     this.updateBuildings(dt);
@@ -807,6 +821,33 @@ export class LocalMatchSimulation {
           ? 'traveling'
           : player.retreatCooldown > 0 ? 'cooldown' : 'ready',
       buildPriority: player.buildPriority,
+      catchupActive: this.catchupStates[player.id].active,
+      catchupGatherMultiplier: this.catchupStates[player.id].gatherMultiplier,
+    };
+  }
+
+  private updateCatchupStates(): void {
+    const contenders: CatchupContender[] = this.teamIds.map((teamId) => {
+      const player = this.players[teamId];
+      const growthLevels = Object.values(player.growth.levels)
+        .reduce((sum, level) => sum + level, 0);
+      const completedBuildingLevels = this.buildings
+        .filter((building) => building.teamId === teamId)
+        .reduce((sum, building) => sum + building.state.level, 0);
+      return {
+        teamId,
+        growthLevels,
+        completedBuildingLevels,
+        coreHp: player.coreHp,
+        maxCoreHp: player.maxCoreHp,
+        eliminated: player.eliminated,
+      };
+    });
+    this.catchupStates = {
+      blue: deriveCatchupState(contenders, 'blue'),
+      red: deriveCatchupState(contenders, 'red'),
+      amber: deriveCatchupState(contenders, 'amber'),
+      violet: deriveCatchupState(contenders, 'violet'),
     };
   }
 
@@ -1027,7 +1068,14 @@ export class LocalMatchSimulation {
         resource.remaining,
         contenders.map((player) => ({
           id: player.id,
-          requested: rate * player.growth.gatherMultiplier * dt,
+          requested: rate
+            * player.growth.gatherMultiplier
+            * (
+              resource.sourceKind === 'world' && resource.type === 'material'
+                ? this.catchupStates[player.id].gatherMultiplier
+                : 1
+            )
+            * dt,
           remainingCapacity: Math.max(
             0,
             player.carried.capacity - player.carried.material - player.carried.soul,
@@ -1968,6 +2016,10 @@ function initialBuildPriority(teamId: TeamId): BuildingType {
   if (teamId === 'red' || teamId === 'violet') return 'barracks';
   if (teamId === 'amber') return 'territoryMarker';
   return 'tower';
+}
+
+function inactiveCatchupState(): CatchupState {
+  return { active: false, gatherMultiplier: 1, reason: null };
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {

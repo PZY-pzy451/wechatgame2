@@ -13,6 +13,24 @@ const MATERIAL_FAINT = new Color(91, 169, 91, 100);
 const SOUL_FAINT = new Color(176, 75, 235, 100);
 
 export class ResourceNodePresenter {
+  public drawCatchupRing(
+    graphics: Graphics,
+    resource: LocalResourceSnapshot,
+    catchupActive = false,
+  ): void {
+    if (
+      catchupActive
+      && resource.sourceKind === 'world'
+      && resource.type === 'material'
+      && resource.remaining > 0
+    ) {
+      graphics.strokeColor = new Color(83, 222, 224, 165);
+      graphics.lineWidth = 3;
+      graphics.circle(resource.position.x, resource.position.y, 34);
+      graphics.stroke();
+    }
+  }
+
   public draw(graphics: Graphics, resource: LocalResourceSnapshot): void {
     if (resource.sourceKind === 'defeat-drop') this.drawDefeatDropMarker(graphics, resource);
     const tier = depletionTier(resource.remaining, resource.maxAmount);

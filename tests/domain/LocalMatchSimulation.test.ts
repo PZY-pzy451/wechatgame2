@@ -9,6 +9,7 @@ import {
 import {
   LocalMatchSimulation,
   type LocalMatchSnapshot,
+  type TeamId,
 } from '../../assets/scripts/simulation/LocalMatchSimulation';
 
 function runFor(simulation: LocalMatchSimulation, seconds: number, step = 0.1): LocalMatchSnapshot {
@@ -692,6 +693,33 @@ describe('LocalMatchSimulation', () => {
     expect(snapshot.teamIds).toEqual(['blue', 'red', 'amber', 'violet']);
     expect(Object.values(snapshot.players).filter((player) => !player.eliminated)).toHaveLength(4);
     expect(snapshot.buildings).toHaveLength(12);
+  });
+
+  it('exposes a bounded non-combat catch-up state when a contender falls behind', () => {
+    const simulation = new LocalMatchSimulation({
+      playerCount: 4,
+      botTeams: ['blue', 'red', 'amber', 'violet'],
+      phaseDurationScale: 0.05,
+      seed: 31,
+    });
+    const initial = simulation.getSnapshot();
+    for (const teamId of initial.teamIds) {
+      expect(initial.players[teamId].catchupActive).toBe(false);
+      expect(initial.players[teamId].catchupGatherMultiplier).toBe(1);
+    }
+
+    let trailing: LocalMatchSnapshot['players'][TeamId] | null = null;
+    for (let index = 0; index < 4000 && simulation.getSnapshot().winnerId === null; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      trailing = snapshot.teamIds
+        .map((teamId) => snapshot.players[teamId])
+        .find((player) => player.catchupActive) ?? null;
+      if (trailing !== null) break;
+    }
+
+    expect(trailing).not.toBeNull();
+    expect(trailing?.catchupGatherMultiplier).toBe(1.15);
   });
 
   it('runs a four-side bot match to one surviving core', () => {

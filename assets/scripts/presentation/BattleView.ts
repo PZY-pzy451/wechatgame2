@@ -250,6 +250,11 @@ export class BattleView {
     }
 
     for (const resource of snapshot.resources) {
+      this.resourceNodePresenter.drawCatchupRing(
+        g,
+        resource,
+        snapshot.players.blue.catchupActive,
+      );
       if (!(staticPresentation?.resourceIds.has(resource.id) ?? false)) {
         this.resourceNodePresenter.draw(g, resource);
       }
