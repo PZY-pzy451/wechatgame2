@@ -267,6 +267,7 @@ export class BattleView {
         this.drawBuilding(g, building);
       }
       this.drawBuildingHealth(g, building);
+      this.drawBuildPriorityBeacon(g, building, snapshot.players.blue.buildPriority);
     }
     this.drawFtueCue(g, snapshot);
     for (const teamId of snapshot.teamIds) {
@@ -300,7 +301,7 @@ export class BattleView {
         homePosition: blue.homePosition,
         carriedMaterial: blue.carried.material,
         carriedSoul: blue.carried.soul,
-        preferredBuildingType: 'tower',
+        preferredBuildingType: blue.buildPriority,
       },
       milestones: snapshot.playtestTelemetry.milestones.blue,
       resources: snapshot.resources,
@@ -560,6 +561,48 @@ export class BattleView {
     g.fill();
     g.fillColor = ratio > 0.45 ? UI_COLORS.green : UI_COLORS.red;
     g.roundRect(building.position.x - width / 2, building.position.y + 48, width * ratio, 7, 3);
+    g.fill();
+  }
+
+  private drawBuildPriorityBeacon(
+    g: Graphics,
+    building: LocalBuildingSnapshot,
+    preferred: LocalPlayerSnapshot['buildPriority'],
+  ): void {
+    if (building.teamId !== 'blue' || building.level > 0) return;
+    const active = building.buildingType === preferred;
+    const { x, y } = building.position;
+    g.strokeColor = active ? UI_COLORS.gold : new Color(102, 186, 255, 155);
+    g.fillColor = active ? UI_COLORS.gold : new Color(102, 186, 255, 190);
+    g.lineWidth = active ? 5 : 2;
+    if (active) {
+      g.circle(x, y, 36);
+      g.stroke();
+      g.circle(x, y, 43);
+      g.stroke();
+    }
+    if (building.buildingType === 'tower') {
+      g.moveTo(x, y + 18);
+      g.lineTo(x + 12, y - 8);
+      g.lineTo(x - 12, y - 8);
+      g.close();
+      g.fill();
+      return;
+    }
+    if (building.buildingType === 'barracks') {
+      for (const offset of [-11, 0, 11]) {
+        g.circle(x + offset, y + (offset === 0 ? 7 : -2), 5);
+        g.fill();
+      }
+      return;
+    }
+    g.moveTo(x - 6, y - 15);
+    g.lineTo(x - 6, y + 17);
+    g.stroke();
+    g.moveTo(x - 5, y + 15);
+    g.lineTo(x + 14, y + 8);
+    g.lineTo(x - 5, y + 2);
+    g.close();
     g.fill();
   }
 

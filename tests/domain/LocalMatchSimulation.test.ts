@@ -153,6 +153,41 @@ describe('LocalMatchSimulation', () => {
     expect(fundedTargets).not.toContain('blue-territoryMarker');
   });
 
+  it('changes automatic build priority by approaching an own fixed site', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: ['red'] });
+    expect(simulation.getSnapshot().players.blue.buildPriority).toBe('tower');
+
+    const initialBarracks = simulation.getSnapshot().buildings.find(
+      (building) => building.id === 'blue-barracks',
+    );
+    if (initialBarracks === undefined) throw new Error('blue barracks fixture must exist');
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 20; index += 1) {
+      const blue = snapshot.players.blue;
+      simulation.setMoveInput('blue', {
+        x: initialBarracks.position.x - blue.position.x,
+        y: initialBarracks.position.y - blue.position.y,
+      });
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+      if (snapshot.players.blue.buildPriority === 'barracks') break;
+    }
+    simulation.setMoveInput('blue', { x: 0, y: 0 });
+
+    expect(snapshot.players.blue.buildPriority).toBe('barracks');
+    const changes = snapshot.events.filter((event) => event.code === 'BUILD_PRIORITY_CHANGED');
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ teamId: 'blue', targetId: 'blue-barracks' });
+    const fundingAfterChange = snapshot.events.filter(
+      (event) => event.code === 'BUILD_FUNDED'
+        && event.teamId === 'blue'
+        && event.serial > changes[0].serial,
+    );
+    expect(fundingAfterChange[0]?.targetId).toBe('blue-barracks');
+    expect(snapshot.buildings.find((building) => building.id === 'blue-barracks')?.materialFundedRatio)
+      .toBeGreaterThan(0);
+  });
+
   it('offers three routes and applies a visible body choice', () => {
     const simulation = new LocalMatchSimulation({
       botTeams: ['red'],

@@ -32,6 +32,10 @@ import {
   selectActiveBuildSites,
 } from '../domain/BuildingEffectRules';
 import {
+  selectNearbyBuildPriority,
+  sortBuildSitesByPriority,
+} from '../domain/BuildPriority';
+import {
   canCollectDefeatDrop,
   createDefeatDropLifecycle,
   defeatDropPhase,
@@ -107,6 +111,7 @@ export interface LocalPlayerSnapshot {
   readonly retreatCooldown: number;
   readonly retreatChargeRemaining: number;
   readonly retreatState: 'ready' | 'charging' | 'traveling' | 'cooldown';
+  readonly buildPriority: BuildingType;
 }
 
 export interface LocalResourceSnapshot {
@@ -159,6 +164,7 @@ export type MatchEventCode =
   | 'DEPOSIT'
   | 'BUILD_FUNDED'
   | 'BUILD_COMPLETE'
+  | 'BUILD_PRIORITY_CHANGED'
   | 'BUILD_DESTROYED'
   | 'ACTIVE_SKILL'
   | 'RETREAT_STARTED'
@@ -247,6 +253,7 @@ interface MutablePlayer {
   retreatCooldown: number;
   retreatChargeRemaining: number;
   retreatDestination: WorldPoint | null;
+  buildPriority: BuildingType;
 }
 
 interface MutableResource {
@@ -712,6 +719,7 @@ export class LocalMatchSimulation {
     this.updatePlayerAbilityTimers(dt);
     this.updateBotInputs();
     this.movePlayers(dt);
+    this.updateBuildPriorities();
     this.updateResources(dt);
     this.updateDeposits();
     this.updateBuildings(dt);
@@ -756,6 +764,7 @@ export class LocalMatchSimulation {
       retreatCooldown: 0,
       retreatChargeRemaining: 0,
       retreatDestination: null,
+      buildPriority: initialBuildPriority(id),
     };
   }
 
@@ -797,7 +806,36 @@ export class LocalMatchSimulation {
         : player.retreatDestination !== null
           ? 'traveling'
           : player.retreatCooldown > 0 ? 'cooldown' : 'ready',
+      buildPriority: player.buildPriority,
     };
+  }
+
+  private updateBuildPriorities(): void {
+    for (const teamId of this.teamIds) {
+      if (this.botTeams.has(teamId)) continue;
+      const player = this.players[teamId];
+      if (player.eliminated || player.respawnRemaining > 0) continue;
+      const teamBuildings = this.buildings.filter((building) => building.teamId === teamId);
+      const nextPriority = selectNearbyBuildPriority(
+        { teamId, position: player.position },
+        teamBuildings,
+        62,
+        player.buildPriority,
+      );
+      if (nextPriority === player.buildPriority) continue;
+      player.buildPriority = nextPriority;
+      const target = teamBuildings.find(
+        (building) => building.state.buildingType === nextPriority && building.state.phase !== 'complete',
+      );
+      this.emit({
+        code: 'BUILD_PRIORITY_CHANGED',
+        message: `${player.displayName}已锁定建设点`,
+        teamId,
+        targetId: target?.state.id,
+        sourcePosition: { ...player.position },
+        targetPosition: target === undefined ? undefined : { ...target.position },
+      });
+    }
   }
 
   private updateBotInputs(): void {
@@ -1083,7 +1121,10 @@ export class LocalMatchSimulation {
       }
       const teamBuildings = this.buildings.filter((building) => building.teamId === teamId);
       const activeStates = selectActiveBuildSites(
-        teamBuildings.map((building) => building.state),
+        sortBuildSitesByPriority(
+          teamBuildings.map((building) => building.state),
+          player.buildPriority,
+        ),
         player.growth.buildSlots,
       );
       const activeBuildings = activeStates
@@ -1921,6 +1962,12 @@ function buildingMaximumHp(buildingType: BuildingType, level: number): number {
   const clampedLevel = Math.max(1, Math.floor(level));
   const baseHp = buildingType === 'tower' ? 120 : buildingType === 'barracks' ? 160 : 220;
   return baseHp + (clampedLevel - 1) * Math.round(baseHp * 0.55);
+}
+
+function initialBuildPriority(teamId: TeamId): BuildingType {
+  if (teamId === 'red' || teamId === 'violet') return 'barracks';
+  if (teamId === 'amber') return 'territoryMarker';
+  return 'tower';
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
