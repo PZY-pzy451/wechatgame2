@@ -1,6 +1,7 @@
 import { BlockInputEvents, Color, Graphics, Node } from 'cc';
 
 import type { LocalMatchSnapshot } from '../simulation/LocalMatchSimulation';
+import { planResultInsights } from '../domain/ResultInsightPlanner';
 import { addText, createButton, createLayer, drawPanel, UI_COLORS } from '../presentation/UiKit';
 
 export class ResultPanel {
@@ -33,8 +34,20 @@ export class ResultPanel {
       22,
       UI_COLORS.ink,
     );
-    addText(panel, 'ResultRule', '英雄击倒可以复苏；只有界心摧毁才会淘汰', 0, -100, 600, 38, 18, UI_COLORS.muted, 1);
-    createButton(panel, 'Restart', '重新守界', 0, -182, 280, 70, onRestart, UI_COLORS.blueDark);
+    const insights = planResultInsights(snapshot, 'blue');
+    addText(
+      panel,
+      'ResultInsights',
+      `本局转折\n${insights.map((line) => `· ${line}`).join('\n')}`,
+      0,
+      -108,
+      610,
+      92,
+      18,
+      UI_COLORS.muted,
+      1,
+    );
+    createButton(panel, 'Restart', '重新守界', 0, -198, 280, 64, onRestart, UI_COLORS.blueDark);
   }
 
   public destroy(): void {
