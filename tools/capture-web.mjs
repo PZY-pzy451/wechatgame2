@@ -165,6 +165,16 @@ async function readQaBridge(cdp) {
         playtestTelemetry: snapshot.playtestTelemetry,
         blueDeposited: snapshot.players.blue.totalDeposited,
         completedBuildings: snapshot.buildings.filter((building) => building.level > 0).length,
+        playerStates: Object.fromEntries(snapshot.teamIds.map((teamId) => {
+          const player = snapshot.players[teamId];
+          return [teamId, {
+            botIntent: player.botIntent,
+            botIntentTargetId: player.botIntentTargetId,
+            buildPriority: player.buildPriority,
+            catchupActive: player.catchupActive,
+            catchupGatherMultiplier: player.catchupGatherMultiplier
+          }];
+        })),
         blue: {
           position: snapshot.players.blue.position,
           hp: snapshot.players.blue.hp,

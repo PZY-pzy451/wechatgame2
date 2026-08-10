@@ -574,7 +574,7 @@ export class BattleView {
     building: LocalBuildingSnapshot,
     preferred: LocalPlayerSnapshot['buildPriority'],
   ): void {
-    if (building.teamId !== 'blue' || building.level > 0) return;
+    if (building.teamId !== 'blue' || building.phase === 'complete') return;
     const active = building.buildingType === preferred;
     const { x, y } = building.position;
     g.strokeColor = active ? UI_COLORS.gold : new Color(102, 186, 255, 155);
@@ -586,6 +586,7 @@ export class BattleView {
       g.circle(x, y, 43);
       g.stroke();
     }
+    if (building.level > 0) return;
     if (building.buildingType === 'tower') {
       g.moveTo(x, y + 18);
       g.lineTo(x + 12, y - 8);
