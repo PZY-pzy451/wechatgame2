@@ -5,6 +5,7 @@ import { createFormationAnchors } from '../army/SquadFormation';
 import type { MonsterArchetype } from '../ai/MonsterBrain';
 import { MatchPhase } from '../battle/MatchPhase';
 import type { GrowthRoute } from '../domain/GrowthRules';
+import { planFtueCue, type FtueCue } from '../domain/FtueCuePlanner';
 import type {
   LocalBuildingSnapshot,
   LocalMatchSnapshot,
@@ -25,6 +26,7 @@ import {
   type SpritePoolCounts,
   type SquadPresentationState,
 } from './art/ActorPresenter';
+import { sortedStringSet } from './art/ActorArtCoverage';
 import type { RuntimeArtCatalog } from './art/RuntimeArtCatalog';
 import {
   StaticWorldPresenter,
@@ -49,6 +51,7 @@ export interface BattleViewCallbacks {
   readonly restart: () => void;
   readonly accessibilityChanged?: (settings: AccessibilitySettings) => void;
   readonly accessibility?: Partial<AccessibilitySettings>;
+  readonly openSettingsInitially?: boolean;
 }
 
 export class BattleView {
@@ -104,6 +107,7 @@ export class BattleView {
         this.callbacks.accessibilityChanged?.(settings);
       },
       accessibility: this.accessibility,
+      openSettingsInitially: callbacks.openSettingsInitially,
     });
   }
 
@@ -156,8 +160,21 @@ export class BattleView {
   public get artMode(): ArtMode {
     const actorMode = this.actorPresenter?.mode ?? 'graybox';
     if (actorMode === 'full') return 'full';
+    if (actorMode === 'hybrid') return 'hybrid';
     if (actorMode === 'partial' || this.staticWorldPresenter !== null) return 'partial';
     return 'graybox';
+  }
+
+  public get animationFallbacks(): readonly string[] {
+    return this.actorPresenter === null
+      ? []
+      : sortedStringSet(this.actorPresenter.animationFallbacks);
+  }
+
+  public get animationHybrids(): readonly string[] {
+    return this.actorPresenter === null
+      ? []
+      : sortedStringSet(this.actorPresenter.animationHybrids);
   }
 
   public setArtCatalog(catalog: RuntimeArtCatalog<SpriteFrame>): void {
@@ -251,6 +268,7 @@ export class BattleView {
       }
       this.drawBuildingHealth(g, building);
     }
+    this.drawFtueCue(g, snapshot);
     for (const teamId of snapshot.teamIds) {
       this.drawPlayer(
         g,
@@ -271,6 +289,58 @@ export class BattleView {
     g.stroke();
 
     if (snapshot.match.phase === MatchPhase.Warning) this.drawThreatWarning(g, snapshot);
+  }
+
+  private drawFtueCue(g: Graphics, snapshot: LocalMatchSnapshot): void {
+    const blue = snapshot.players.blue;
+    const cue = planFtueCue({
+      elapsedSeconds: snapshot.elapsedSeconds,
+      player: {
+        position: blue.position,
+        homePosition: blue.homePosition,
+        carriedMaterial: blue.carried.material,
+        carriedSoul: blue.carried.soul,
+        preferredBuildingType: 'tower',
+      },
+      milestones: snapshot.playtestTelemetry.milestones.blue,
+      resources: snapshot.resources,
+      buildings: snapshot.buildings,
+    });
+    if (cue === null) return;
+
+    const dx = cue.target.x - blue.position.x;
+    const dy = cue.target.y - blue.position.y;
+    const length = Math.hypot(dx, dy);
+    const color = ftueColor(cue);
+    const pulse = this.effectsReduced ? 0 : Math.sin(snapshot.elapsedSeconds * 5) * 4;
+    g.strokeColor = color;
+    g.lineWidth = 5;
+    g.circle(cue.target.x, cue.target.y, 31 + pulse);
+    g.stroke();
+    g.lineWidth = 2;
+    g.circle(cue.target.x, cue.target.y, 42 + pulse);
+    g.stroke();
+    if (length < 72) return;
+
+    const ux = dx / length;
+    const uy = dy / length;
+    const startX = blue.position.x + ux * 54;
+    const startY = blue.position.y + uy * 54;
+    const endX = cue.target.x - ux * 48;
+    const endY = cue.target.y - uy * 48;
+    g.lineWidth = 7;
+    g.moveTo(startX, startY);
+    g.lineTo(endX, endY);
+    g.stroke();
+
+    const sideX = -uy;
+    const sideY = ux;
+    g.fillColor = color;
+    g.moveTo(cue.target.x - ux * 30, cue.target.y - uy * 30);
+    g.lineTo(cue.target.x - ux * 58 + sideX * 16, cue.target.y - uy * 58 + sideY * 16);
+    g.lineTo(cue.target.x - ux * 58 - sideX * 16, cue.target.y - uy * 58 - sideY * 16);
+    g.close();
+    g.fill();
   }
 
   private drawThreatWarning(g: Graphics, snapshot: LocalMatchSnapshot): void {
@@ -672,6 +742,14 @@ function teamColor(teamId: TeamId): Color {
     case 'red': return UI_COLORS.red;
     case 'amber': return UI_COLORS.amber;
     case 'violet': return UI_COLORS.violet;
+  }
+}
+
+function ftueColor(cue: FtueCue): Color {
+  switch (cue.stage) {
+    case 'resource': return new Color(106, 220, 128, 235);
+    case 'home': return new Color(255, 205, 87, 235);
+    case 'building': return new Color(102, 186, 255, 235);
   }
 }
 

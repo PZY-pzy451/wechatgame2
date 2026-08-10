@@ -2,6 +2,7 @@ import { Color, Graphics, Label, Node } from 'cc';
 
 import { MatchPhase } from '../battle/MatchPhase';
 import type { GrowthChoice, GrowthRoute } from '../domain/GrowthRules';
+import { deriveRiskIndicator, type RiskIndicator } from '../domain/RiskIndicator';
 import type { LocalMatchSnapshot, TeamId, WorldPoint } from '../simulation/LocalMatchSimulation';
 import {
   addText,
@@ -26,6 +27,7 @@ export interface BattleHudCallbacks {
   readonly requestRetreat: () => void;
   readonly updateAccessibility: (settings: AccessibilitySettings) => void;
   readonly accessibility?: Partial<AccessibilitySettings>;
+  readonly openSettingsInitially?: boolean;
 }
 
 const ROUTE_TEXT: Readonly<Record<GrowthRoute, { readonly title: string; readonly description: string }>> = {
@@ -53,6 +55,7 @@ export class BattleHud {
   private readonly resourceLabel;
   private readonly soulLabel;
   private readonly carriedLabel;
+  private readonly riskLabel: Label;
   private readonly waveLabel;
   private readonly threatLabel;
   private readonly blueCoreLabel;
@@ -83,6 +86,7 @@ export class BattleHud {
     this.resourceLabel = addText(this.root, 'MaterialValue', '', -535, 306, 90, 40, 22);
     this.soulLabel = addText(this.root, 'SoulValue', '', -375, 306, 90, 40, 22);
     this.carriedLabel = addText(this.root, 'Carried', '', -330, 282, 110, 24, 15, UI_COLORS.muted, 1);
+    this.riskLabel = addText(this.root, 'Risk', '', -220, 282, 96, 24, 15, UI_COLORS.gold, 1);
     this.waveLabel = addText(this.root, 'Wave', '', 0, 307, 260, 38, 24, UI_COLORS.gold);
     this.threatLabel = addText(this.root, 'Threat', '', 0, 279, 280, 24, 16, UI_COLORS.ink, 1);
     this.blueCoreLabel = addText(this.root, 'BlueCore', '', -535, 177, 150, 72, 18);
@@ -129,6 +133,7 @@ export class BattleHud {
     minimap.setPosition(515, -260);
     this.root.addChild(minimap);
     this.minimapGraphics = drawPanel(minimap, 150, 104, new Color(20, 44, 40, 235), 12);
+    if (callbacks.openSettingsInitially === true) this.rebuildSettingsPanel();
   }
 
   public get isGrowthChoiceVisible(): boolean {
@@ -157,6 +162,11 @@ export class BattleHud {
     this.resourceLabel.string = `${Math.floor(blue.stored.material)}`;
     this.soulLabel.string = `${Math.floor(blue.stored.soul)}`;
     this.carriedLabel.string = `${Math.floor(blue.carried.material + blue.carried.soul)} / ${Math.floor(blue.carried.capacity)}`;
+    const risk = this.riskFor(snapshot);
+    this.riskLabel.string = risk.severity === 'empty'
+      ? ''
+      : `△${risk.droppedAmount}  →${Math.ceil(risk.returnSeconds)}s`;
+    this.riskLabel.color = riskColor(risk.severity);
     this.waveLabel.string = `第 ${snapshot.match.waveNumber} 波 · ${Math.ceil(snapshot.match.remainingSeconds)}s`;
     this.threatLabel.string = `${PHASE_TEXT[snapshot.match.phase]}  ·  威胁 ${snapshot.match.threatLevel}`;
     this.blueCoreLabel.string = `我方界心\n${Math.ceil(blue.coreHp)} / ${blue.maxCoreHp}`;
@@ -165,8 +175,8 @@ export class BattleHud {
       : `敌方界心\n${survivingEnemies} / ${enemyIds.length} 座存活`;
     this.contextLabel.string = this.contextText(snapshot);
     this.eventLabel.string = this.eventText(snapshot);
-    this.joystickLabel.string = snapshot.elapsedSeconds < 10 || this.accessibility.showInteractionText
-      ? '拖动移动\n采集·投放·战斗全自动'
+    this.joystickLabel.string = snapshot.elapsedSeconds < 5 || this.accessibility.showInteractionText
+      ? this.accessibility.showInteractionText ? '拖动移动\n靠近即自动交互' : '拖动移动'
       : '';
     this.updateAbilityButtons(snapshot);
     this.drawHud(snapshot);
@@ -221,6 +231,13 @@ export class BattleHud {
       readonly disabledText: string;
       readonly enabled: boolean;
     }> = [
+      {
+        key: 'musicMuted',
+        label: '音乐',
+        enabledText: '关闭',
+        disabledText: '开启',
+        enabled: this.accessibility.musicMuted,
+      },
       {
         key: 'audioMuted',
         label: '音效',
@@ -294,7 +311,7 @@ export class BattleHud {
   private drawHud(snapshot: LocalMatchSnapshot): void {
     const g = this.graphics;
     g.clear();
-    this.panel(g, -440, 298, 360, 66, UI_COLORS.panel);
+    this.panel(g, -400, 298, 440, 66, UI_COLORS.panel);
     const phaseColor = snapshot.match.phase === MatchPhase.Warning
       ? UI_COLORS.threat
       : snapshot.match.phase === MatchPhase.FinalCollapse
@@ -333,6 +350,19 @@ export class BattleHud {
         : index < materialSegments ? UI_COLORS.green : UI_COLORS.soul;
       g.roundRect(-596 + index * 18, 277, 14, 9, 3);
       g.fill();
+    }
+    const risk = this.riskFor(snapshot);
+    g.strokeColor = riskColor(risk.severity);
+    g.lineWidth = risk.severity === 'danger' ? 4 : 2;
+    g.roundRect(-604, 272, 190, 19, 5);
+    g.stroke();
+    if (risk.severity !== 'empty') {
+      g.moveTo(-276, 281);
+      g.lineTo(-258, 281);
+      g.lineTo(-264, 288);
+      g.moveTo(-258, 281);
+      g.lineTo(-264, 274);
+      g.stroke();
     }
 
     this.healthBar(g, -585, 126, 100, snapshot.players.blue.coreHp / snapshot.players.blue.maxCoreHp, UI_COLORS.blue);
@@ -457,7 +487,21 @@ export class BattleHud {
       ) continue;
       return event.message;
     }
-    return snapshot.elapsedSeconds < 7 ? '出门靠近资源；采集、投放与建设会自动完成' : '';
+    return '';
+  }
+
+  private riskFor(snapshot: LocalMatchSnapshot): RiskIndicator {
+    const player = snapshot.players.blue;
+    return deriveRiskIndicator({
+      carriedAmount: player.carried.material + player.carried.soul,
+      capacity: player.carried.capacity,
+      distanceToHome: Math.hypot(
+        player.position.x - player.homePosition.x,
+        player.position.y - player.homePosition.y,
+      ),
+      remainingSeconds: snapshot.match.remainingSeconds,
+      dropRate: player.growth.defeatDropRate,
+    });
   }
 
   private updateResourceDeltas(snapshot: LocalMatchSnapshot): void {
@@ -535,6 +579,15 @@ function teamColor(teamId: TeamId): Color {
     case 'red': return UI_COLORS.red;
     case 'amber': return UI_COLORS.amber;
     case 'violet': return UI_COLORS.violet;
+  }
+}
+
+function riskColor(severity: RiskIndicator['severity']): Color {
+  switch (severity) {
+    case 'danger': return UI_COLORS.red;
+    case 'caution': return new Color(244, 143, 55, 255);
+    case 'safe': return UI_COLORS.gold;
+    case 'empty': return new Color(190, 210, 194, 120);
   }
 }
 
