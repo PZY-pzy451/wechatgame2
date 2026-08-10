@@ -2,7 +2,13 @@ import { Color, Graphics, Label, Node } from 'cc';
 
 import { MatchPhase } from '../battle/MatchPhase';
 import { BATTLE_HUD_LAYOUT } from '../domain/BattleHudLayout';
-import type { GrowthChoice, GrowthRoute } from '../domain/GrowthRules';
+import {
+  planGrowthPreview,
+  type GrowthEffectiveTarget,
+  type GrowthOpportunityCost,
+  type GrowthPreviewPlan,
+} from '../domain/GrowthPreviewPlanner';
+import type { GrowthChoice, GrowthRoute, GrowthState } from '../domain/GrowthRules';
 import {
   deriveRiskPresentation,
   type RiskPresentation,
@@ -196,7 +202,11 @@ export class BattleHud {
     this.updateAbilityButtons(snapshot);
     this.drawHud(snapshot);
     this.drawMinimap(snapshot);
-    this.renderGrowthChoices(snapshot.pendingGrowthChoices.blue);
+    this.renderGrowthChoices(
+      snapshot.pendingGrowthChoices.blue,
+      blue.growth,
+      snapshot.match.threatLevel,
+    );
   }
 
   public destroy(): void {
@@ -491,8 +501,20 @@ export class BattleHud {
     g.fill();
   }
 
-  private renderGrowthChoices(choices: readonly GrowthChoice[]): void {
-    const signature = choices.map((choice) => `${choice.route}:${choice.nextLevel}`).join('|');
+  private renderGrowthChoices(
+    choices: readonly GrowthChoice[],
+    growth: GrowthState,
+    threatLevel: number,
+  ): void {
+    const previews = choices.map((choice) => planGrowthPreview(choice, growth, threatLevel));
+    const signature = previews
+      .map((preview) => [
+        preview.route,
+        preview.beforeValue,
+        preview.afterValue,
+        preview.effectiveAgainst,
+      ].join(':'))
+      .join('|');
     if (signature === this.growthSignature) return;
     this.growthSignature = signature;
     this.growthOverlay?.destroy();
@@ -510,11 +532,12 @@ export class BattleHud {
 
     choices.forEach((choice, index) => {
       const route = ROUTE_TEXT[choice.route];
+      const preview = previews[index];
       const x = (index - 1) * 300;
       const card = createButton(
         overlay,
         `Growth:${choice.route}`,
-        `${route.title}  Lv.${choice.nextLevel}\n\n${route.description}`,
+        '',
         x,
         -20,
         254,
@@ -524,6 +547,29 @@ export class BattleHud {
       );
       const icon = card.getComponent(Graphics) as Graphics;
       drawRouteIcon(icon, choice.route, choice.nextLevel);
+      drawGrowthPreview(icon, preview);
+      addText(
+        card,
+        `GrowthTitle:${choice.route}`,
+        `${route.title}  Lv.${choice.nextLevel}`,
+        0,
+        130,
+        220,
+        32,
+        22,
+        UI_COLORS.ink,
+      );
+      addText(
+        card,
+        `GrowthMetric:${choice.route}`,
+        growthMetricText(preview),
+        0,
+        -38,
+        210,
+        28,
+        18,
+        UI_COLORS.gold,
+      );
     });
     this.growthOverlay = overlay;
   }
@@ -791,4 +837,220 @@ function drawRouteIcon(g: Graphics, route: GrowthRoute, level: number): void {
     g.lineTo(x2, y + y2);
     g.stroke();
   }
+}
+
+function growthMetricText(preview: GrowthPreviewPlan): string {
+  const before = preview.metric === 'hero-scale-percent'
+    ? `${preview.beforeValue}%`
+    : `${preview.beforeValue}`;
+  const after = preview.metric === 'hero-scale-percent'
+    ? `${preview.afterValue}%`
+    : `${preview.afterValue}`;
+  const label = preview.metric === 'weapon-tier'
+    ? '神兵'
+    : preview.metric === 'hero-scale-percent'
+      ? '体型'
+      : preview.metric === 'squad-count'
+        ? '军势'
+        : preview.metric === 'cart-tier'
+          ? '载具'
+          : '界域';
+  return `${label}  ${before} → ${after}`;
+}
+
+function drawGrowthPreview(g: Graphics, preview: GrowthPreviewPlan): void {
+  const y = 20;
+  drawGrowthSilhouette(g, preview, -52, y, preview.beforeValue, false);
+  drawGrowthSilhouette(g, preview, 52, y, preview.afterValue, true);
+
+  g.strokeColor = UI_COLORS.gold;
+  g.fillColor = UI_COLORS.gold;
+  g.lineWidth = 5;
+  g.moveTo(-14, y);
+  g.lineTo(15, y);
+  g.stroke();
+  g.moveTo(17, y);
+  g.lineTo(7, y + 8);
+  g.lineTo(7, y - 8);
+  g.close();
+  g.fill();
+
+  drawEffectiveTargetIcon(g, preview.effectiveAgainst, -62, -104);
+  drawOpportunityCostIcon(g, preview.opportunityCost, 62, -104);
+}
+
+function drawGrowthSilhouette(
+  g: Graphics,
+  preview: GrowthPreviewPlan,
+  x: number,
+  y: number,
+  value: number,
+  after: boolean,
+): void {
+  g.strokeColor = after ? UI_COLORS.gold : new Color(159, 181, 186, 225);
+  g.fillColor = after ? new Color(245, 197, 79, 190) : new Color(101, 126, 132, 190);
+  g.lineWidth = after ? 4 : 3;
+  if (preview.metric === 'weapon-tier') {
+    const length = 20 + value * 4;
+    g.moveTo(x - length * 0.45, y - length * 0.45);
+    g.lineTo(x + length * 0.45, y + length * 0.45);
+    g.stroke();
+    g.moveTo(x + length * 0.28, y + length * 0.56);
+    g.lineTo(x + length * 0.58, y + length * 0.26);
+    g.lineTo(x + length * 0.45, y + length * 0.45);
+    g.close();
+    g.fill();
+    return;
+  }
+  if (preview.metric === 'hero-scale-percent') {
+    const radius = 13 * Math.max(0.8, value / 100);
+    g.circle(x, y + radius * 0.55, radius * 0.45);
+    g.fill();
+    g.ellipse(x, y - radius * 0.35, radius * 1.35, radius * 1.05);
+    g.fill();
+    return;
+  }
+  if (preview.metric === 'squad-count') {
+    const dots = Math.max(1, Math.min(8, Math.ceil(value / 2)));
+    for (let index = 0; index < dots; index += 1) {
+      const column = index % 4;
+      const row = Math.floor(index / 4);
+      g.circle(x + (column - 1.5) * 10, y + (0.5 - row) * 13, 4.5);
+      g.fill();
+    }
+    return;
+  }
+  if (preview.metric === 'cart-tier') {
+    const width = 24 + value * 7;
+    g.roundRect(x - width / 2, y - 7, width, 18, 4);
+    g.fill();
+    g.circle(x - width * 0.28, y - 12, 5);
+    g.circle(x + width * 0.28, y - 12, 5);
+    g.fill();
+    if (value > 0) {
+      g.moveTo(x, y + 20);
+      g.lineTo(x + 10, y + 7);
+      g.lineTo(x - 10, y + 7);
+      g.close();
+      g.fill();
+    }
+    return;
+  }
+  const radius = 14 + Math.max(0, value - 180) * 0.08;
+  g.circle(x, y, radius);
+  g.stroke();
+  g.rect(x - 8, y - 9, 16, 18);
+  g.fill();
+}
+
+function drawEffectiveTargetIcon(
+  g: Graphics,
+  target: GrowthEffectiveTarget,
+  x: number,
+  y: number,
+): void {
+  g.strokeColor = UI_COLORS.green;
+  g.fillColor = new Color(91, 186, 92, 185);
+  g.lineWidth = 3;
+  g.circle(x, y, 24);
+  g.stroke();
+  if (target === 'elite') {
+    g.moveTo(x, y + 14);
+    g.lineTo(x + 12, y);
+    g.lineTo(x, y - 14);
+    g.lineTo(x - 12, y);
+    g.close();
+    g.fill();
+  } else if (target === 'boss') {
+    g.circle(x, y - 1, 11);
+    g.fill();
+    g.moveTo(x - 9, y + 8);
+    g.lineTo(x - 18, y + 17);
+    g.lineTo(x - 4, y + 13);
+    g.moveTo(x + 9, y + 8);
+    g.lineTo(x + 18, y + 17);
+    g.lineTo(x + 4, y + 13);
+    g.stroke();
+  } else if (target === 'swarm') {
+    for (const [dx, dy] of [[0, 9], [-10, -7], [10, -7]] as const) {
+      g.circle(x + dx, y + dy, 6);
+      g.fill();
+    }
+  } else if (target === 'resource') {
+    const size = 11;
+    g.moveTo(x - size + 4, y + size);
+    g.lineTo(x + size, y + size);
+    g.lineTo(x + size, y - size + 4);
+    g.lineTo(x + size - 4, y - size);
+    g.lineTo(x - size, y - size);
+    g.lineTo(x - size, y + size - 4);
+    g.close();
+    g.fill();
+  } else {
+    g.rect(x - 11, y - 12, 22, 20);
+    g.fill();
+    g.moveTo(x - 15, y + 8);
+    g.lineTo(x, y + 17);
+    g.lineTo(x + 15, y + 8);
+    g.close();
+    g.fill();
+  }
+}
+
+function drawOpportunityCostIcon(
+  g: Graphics,
+  cost: GrowthOpportunityCost,
+  x: number,
+  y: number,
+): void {
+  g.strokeColor = UI_COLORS.soul;
+  g.fillColor = new Color(171, 92, 214, 145);
+  g.lineWidth = 3;
+  g.circle(x, y, 24);
+  g.stroke();
+  if (cost === 'defense') {
+    g.moveTo(x, y + 14);
+    g.lineTo(x + 12, y + 7);
+    g.lineTo(x + 9, y - 10);
+    g.lineTo(x, y - 16);
+    g.lineTo(x - 9, y - 10);
+    g.lineTo(x - 12, y + 7);
+    g.close();
+    g.fill();
+  } else if (cost === 'range') {
+    g.circle(x, y, 13);
+    g.stroke();
+    g.circle(x, y, 5);
+    g.stroke();
+  } else if (cost === 'hero') {
+    g.circle(x, y + 8, 7);
+    g.fill();
+    g.ellipse(x, y - 8, 22, 13);
+    g.fill();
+  } else if (cost === 'immediate-combat') {
+    g.moveTo(x + 3, y + 16);
+    g.lineTo(x - 10, y + 1);
+    g.lineTo(x, y + 1);
+    g.lineTo(x - 4, y - 16);
+    g.lineTo(x + 11, y + 4);
+    g.lineTo(x + 2, y + 4);
+    g.close();
+    g.fill();
+  } else {
+    g.moveTo(x - 14, y - 7);
+    g.lineTo(x + 6, y - 7);
+    g.lineTo(x + 6, y - 15);
+    g.lineTo(x + 18, y);
+    g.lineTo(x + 6, y + 15);
+    g.lineTo(x + 6, y + 7);
+    g.lineTo(x - 14, y + 7);
+    g.close();
+    g.fill();
+  }
+
+  g.strokeColor = UI_COLORS.outline;
+  g.lineWidth = 4;
+  g.moveTo(x - 17, y + 17);
+  g.lineTo(x + 17, y - 17);
+  g.stroke();
 }

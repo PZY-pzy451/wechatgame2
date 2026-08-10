@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+
+import { planGrowthPreview } from '../../assets/scripts/domain/GrowthPreviewPlanner';
+import {
+  createGrowthState,
+  type GrowthChoice,
+  type GrowthRoute,
+} from '../../assets/scripts/domain/GrowthRules';
+
+const CHOICES: Readonly<Record<GrowthRoute, GrowthChoice>> = {
+  equipment: {
+    route: 'equipment',
+    nextLevel: 1,
+    visualDelta: { route: 'equipment', level: 1, weaponTier: 2 },
+  },
+  body: {
+    route: 'body',
+    nextLevel: 1,
+    visualDelta: { route: 'body', level: 1, heroScale: 1.15 },
+  },
+  army: {
+    route: 'army',
+    nextLevel: 1,
+    visualDelta: { route: 'army', level: 1, squadVisualCount: 6 },
+  },
+  economy: {
+    route: 'economy',
+    nextLevel: 1,
+    visualDelta: { route: 'economy', level: 1, resourceCartTier: 1 },
+  },
+  territory: {
+    route: 'territory',
+    nextLevel: 1,
+    visualDelta: {
+      route: 'territory',
+      level: 1,
+      territoryRadius: 210,
+      buildSlots: 2,
+      baseTier: 1,
+    },
+  },
+};
+
+describe('planGrowthPreview', () => {
+  it.each([
+    ['equipment', 'weapon-tier', 1, 2, 'elite', 'defense'],
+    ['body', 'hero-scale-percent', 100, 115, 'boss', 'range'],
+    ['army', 'squad-count', 2, 6, 'swarm', 'hero'],
+    ['economy', 'cart-tier', 0, 1, 'resource', 'immediate-combat'],
+    ['territory', 'territory-radius', 180, 210, 'siege', 'mobility'],
+  ] as const)(
+    'describes the visible consequence and tradeoff for %s',
+    (route, metric, beforeValue, afterValue, effectiveAgainst, opportunityCost) => {
+      expect(planGrowthPreview(CHOICES[route], createGrowthState(), 2)).toEqual({
+        route,
+        metric,
+        beforeValue,
+        afterValue,
+        effectiveAgainst,
+        opportunityCost,
+      });
+    },
+  );
+
+  it('switches equipment threat-fit to boss at threat seven', () => {
+    expect(planGrowthPreview(CHOICES.equipment, createGrowthState(), 7)).toMatchObject({
+      metric: 'weapon-tier',
+      beforeValue: 1,
+      afterValue: 2,
+      effectiveAgainst: 'boss',
+      opportunityCost: 'defense',
+    });
+  });
+
+  it('keeps body focused on bosses at every threat level', () => {
+    expect(planGrowthPreview(CHOICES.body, createGrowthState(), 1).effectiveAgainst).toBe('boss');
+    expect(planGrowthPreview(CHOICES.body, createGrowthState(), 7).effectiveAgainst).toBe('boss');
+  });
+});
