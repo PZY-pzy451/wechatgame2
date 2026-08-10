@@ -1,6 +1,7 @@
 import { Color, Graphics, Label, Node } from 'cc';
 
 import { MatchPhase } from '../battle/MatchPhase';
+import { BATTLE_HUD_LAYOUT } from '../domain/BattleHudLayout';
 import type { GrowthChoice, GrowthRoute } from '../domain/GrowthRules';
 import { deriveRiskIndicator, type RiskIndicator } from '../domain/RiskIndicator';
 import type { LocalMatchSnapshot, TeamId, WorldPoint } from '../simulation/LocalMatchSimulation';
@@ -98,10 +99,10 @@ export class BattleHud {
       this.root,
       'ActiveSkill',
       '印\n锁',
-      500,
-      -242,
-      88,
-      88,
+      BATTLE_HUD_LAYOUT.skill.centerX,
+      BATTLE_HUD_LAYOUT.skill.centerY,
+      BATTLE_HUD_LAYOUT.skill.width,
+      BATTLE_HUD_LAYOUT.skill.height,
       () => this.callbacks.activateSkill(),
       new Color(52, 74, 118, 255),
     );
@@ -109,10 +110,10 @@ export class BattleHud {
       this.root,
       'Retreat',
       '撤\n✓',
-      396,
-      -242,
-      88,
-      88,
+      BATTLE_HUD_LAYOUT.retreat.centerX,
+      BATTLE_HUD_LAYOUT.retreat.centerY,
+      BATTLE_HUD_LAYOUT.retreat.width,
+      BATTLE_HUD_LAYOUT.retreat.height,
       () => this.callbacks.requestRetreat(),
       new Color(70, 82, 72, 255),
     );
@@ -130,9 +131,18 @@ export class BattleHud {
       new Color(35, 54, 61, 245),
     );
     const minimap = new Node('Minimap');
-    minimap.setPosition(515, -260);
+    minimap.setPosition(
+      BATTLE_HUD_LAYOUT.minimap.centerX,
+      BATTLE_HUD_LAYOUT.minimap.centerY,
+    );
     this.root.addChild(minimap);
-    this.minimapGraphics = drawPanel(minimap, 150, 104, new Color(20, 44, 40, 235), 12);
+    this.minimapGraphics = drawPanel(
+      minimap,
+      BATTLE_HUD_LAYOUT.minimap.width,
+      BATTLE_HUD_LAYOUT.minimap.height,
+      new Color(20, 44, 40, 235),
+      12,
+    );
     if (callbacks.openSettingsInitially === true) this.rebuildSettingsPanel();
   }
 
@@ -398,7 +408,13 @@ export class BattleHud {
 
   private drawMinimap(snapshot: LocalMatchSnapshot): void {
     const g = this.minimapGraphics;
-    drawPanel(g.node, 150, 104, new Color(20, 44, 40, 235), 12);
+    drawPanel(
+      g.node,
+      BATTLE_HUD_LAYOUT.minimap.width,
+      BATTLE_HUD_LAYOUT.minimap.height,
+      new Color(20, 44, 40, 235),
+      12,
+    );
     g.fillColor = UI_COLORS.gold;
     g.circle(0, 0, 8);
     g.fill();
