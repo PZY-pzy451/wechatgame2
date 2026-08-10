@@ -32,7 +32,7 @@
 - Produces: `BATTLE_HUD_LAYOUT`, `hudRectsOverlap(left, right, gap)`, `hudRectInsideSafeArea(rect)`.
 - `BattleHud` consumes centers and dimensions for retreat, skill and minimap placement.
 
-- [ ] **Step 1: Write the failing layout tests**
+- [x] **Step 1: Write the failing layout tests**
 
 ```ts
 import { describe, expect, it } from 'vitest';
@@ -60,13 +60,13 @@ describe('BattleHudLayout', () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and verify RED**
+- [x] **Step 2: Run the test and verify RED**
 
 Run: `npx vitest run tests/domain/BattleHudLayout.test.ts`
 
 Expected: FAIL because `BattleHudLayout` does not exist.
 
-- [ ] **Step 3: Implement the pure layout contract**
+- [x] **Step 3: Implement the pure layout contract**
 
 Create `BattleHudLayout.ts` with this public shape:
 
@@ -91,17 +91,17 @@ export const BATTLE_HUD_LAYOUT = {
 
 `hudRectsOverlap` expands both rectangles by half the requested gap and tests axis-aligned intersection. `hudRectInsideSafeArea` verifies all four edges against the safe bounds.
 
-- [ ] **Step 4: Run GREEN and the related UI tests**
+- [x] **Step 4: Run GREEN and the related UI tests**
 
 Run: `npx vitest run tests/domain/BattleHudLayout.test.ts tests/domain/SettingsPanelLayout.test.ts`
 
 Expected: both files PASS.
 
-- [ ] **Step 5: Apply the layout in `BattleHud`**
+- [x] **Step 5: Apply the layout in `BattleHud`**
 
 Replace hardcoded retreat/skill/minimap positions with `BATTLE_HUD_LAYOUT`. Keep both buttons `88×88`; position the minimap at the planned center. Do not change callbacks or button count.
 
-- [ ] **Step 6: Type-check and commit**
+- [x] **Step 6: Type-check and commit**
 
 Run: `npm run typecheck:cocos`
 
@@ -121,7 +121,7 @@ Commit only the files in this task with message `fix: separate combat controls f
 - Consumes: `FtueCue | null`, `LocalMatchEvent`-compatible event fields, building id/type/phase/progress.
 - Produces: `planBuildFeedback(input): BuildFeedbackPlan` with `beacon`, `acceptedProgress`, and `constructionStage`.
 
-- [ ] **Step 1: Write failing tests for single-focus and acceptance**
+- [x] **Step 1: Write failing tests for single-focus and acceptance**
 
 The tests must assert:
 
@@ -132,13 +132,13 @@ The tests must assert:
 - enemy and completed sites are `hidden`;
 - `funding → foundation`, `building 0.25 → scaffold`, `building 0.75 → structure`, `complete → complete`.
 
-- [ ] **Step 2: Run the tests and verify RED**
+- [x] **Step 2: Run the tests and verify RED**
 
 Run: `npx vitest run tests/domain/BuildFeedbackPlanner.test.ts tests/domain/FtueCuePlanner.test.ts`
 
 Expected: FAIL because `planBuildFeedback` does not exist.
 
-- [ ] **Step 3: Implement `BuildFeedbackPlanner`**
+- [x] **Step 3: Implement `BuildFeedbackPlanner`**
 
 ```ts
 export type BuildBeaconState = 'hidden' | 'secondary' | 'primary' | 'accepted';
@@ -153,13 +153,13 @@ export interface BuildFeedbackPlan {
 
 Acceptance lasts exactly `0.42` seconds. `acceptedProgress` is `1 - age / 0.42`, clamped to `0–1`, only for a blue matching-target event. FTUE `resource`/`home` suppresses every build beacon; FTUE `building` makes only `targetId` primary.
 
-- [ ] **Step 4: Run GREEN**
+- [x] **Step 4: Run GREEN**
 
 Run: `npx vitest run tests/domain/BuildFeedbackPlanner.test.ts tests/domain/FtueCuePlanner.test.ts`
 
 Expected: PASS.
 
-- [ ] **Step 5: Integrate one planned FTUE cue into `BattleView`**
+- [x] **Step 5: Integrate one planned FTUE cue into `BattleView`**
 
 Compute `FtueCue | null` once per render. Pass the same cue to `drawFtueCue` and every `planBuildFeedback` call. Draw states as follows:
 
@@ -168,11 +168,11 @@ Compute `FtueCue | null` once per render. Pass the same cue to `drawFtueCue` and
 - `primary`: gold double ring and building glyph;
 - `accepted`: gold closing arc/double ring with up to 12% scale exaggeration.
 
-- [ ] **Step 6: Draw construction stages without new nodes**
+- [x] **Step 6: Draw construction stages without new nodes**
 
 Extend `BuildFundingPresenter.draw(graphics, building, stage?)`: retain sockets during funding/upgrading; draw two low poles and a crossbar for `scaffold`; add an upper beam and flag stem for `structure`; draw no extra scaffold for `complete`.
 
-- [ ] **Step 7: Type-check, run related tests, and commit**
+- [x] **Step 7: Type-check, run related tests, and commit**
 
 Run:
 
@@ -196,17 +196,17 @@ Commit only task files with message `feat: make build intent visually explicit`.
 - Consumes: `RiskIndicatorInput`.
 - Produces: `deriveRiskPresentation(input): RiskPresentation` extending the existing derived values.
 
-- [ ] **Step 1: Write failing boundary tests**
+- [x] **Step 1: Write failing boundary tests**
 
 Assert hand-derived literal cases: danger returns loss 28, return 2 seconds, margin 1, progress `2/3`, `breaking/late`; empty returns `empty/clear`; safe returns `intact/clear`; caution returns `cracked/tight`; ratios remain finite and clamped when remaining time is zero.
 
-- [ ] **Step 2: Run and verify RED**
+- [x] **Step 2: Run and verify RED**
 
 Run: `npx vitest run tests/domain/RiskPresentationPlanner.test.ts tests/domain/RiskIndicator.test.ts`
 
 Expected: FAIL because `RiskPresentationPlanner` is missing.
 
-- [ ] **Step 3: Implement the presentation derivation**
+- [x] **Step 3: Implement the presentation derivation**
 
 ```ts
 export type RiskPackState = 'empty' | 'intact' | 'cracked' | 'breaking';
@@ -223,15 +223,15 @@ export interface RiskPresentation extends RiskIndicator {
 
 Map `danger → breaking/late`, `caution → cracked/tight`, `safe → intact/clear`, and `empty → empty/clear`. Use `deriveRiskIndicator`, clamp progress to `returnSeconds / max(remainingSeconds, 0.1)`, and round margin to one decimal.
 
-- [ ] **Step 4: Run GREEN**
+- [x] **Step 4: Run GREEN**
 
 Run: `npx vitest run tests/domain/RiskPresentationPlanner.test.ts tests/domain/RiskIndicator.test.ts`
 
-- [ ] **Step 5: Replace the HUD formula**
+- [x] **Step 5: Replace the HUD formula**
 
 Replace the single risk label with loss and return labels at font size 18. Show only the integer loss and `Ns`, never `△` or `→` text. Draw a backpack outline with zero/one/two cracks, a house diamond and route arc, plus a triangular break for `late` or a single notch for `tight`.
 
-- [ ] **Step 6: Type-check, run tests, and commit**
+- [x] **Step 6: Type-check, run tests, and commit**
 
 Run:
 
@@ -254,7 +254,7 @@ Commit only task files with message `feat: turn carry risk into glanceable visua
 - Consumes: `GrowthChoice`, current `GrowthState`, and current threat level.
 - Produces: `planGrowthPreview(choice, state, threatLevel): GrowthPreviewPlan`.
 
-- [ ] **Step 1: Write failing table tests for all five routes**
+- [x] **Step 1: Write failing table tests for all five routes**
 
 Assert literal before/after values and icon keys:
 
@@ -266,25 +266,25 @@ Assert literal before/after values and icon keys:
 
 Also assert threat level 7 changes equipment/body effectiveness to `boss` while leaving metric and opportunity cost stable.
 
-- [ ] **Step 2: Run and verify RED**
+- [x] **Step 2: Run and verify RED**
 
 Run: `npx vitest run tests/domain/GrowthPreviewPlanner.test.ts tests/domain/GrowthRules.test.ts`
 
 Expected: FAIL because `GrowthPreviewPlanner` does not exist.
 
-- [ ] **Step 3: Implement the pure preview planner**
+- [x] **Step 3: Implement the pure preview planner**
 
 Define union types for metric/effective-against/opportunity-cost. Derive before values only from `GrowthState`, after values from `choice.visualDelta`, and normalize hero scale to integer percent.
 
-- [ ] **Step 4: Run GREEN**
+- [x] **Step 4: Run GREEN**
 
 Run: `npx vitest run tests/domain/GrowthPreviewPlanner.test.ts tests/domain/GrowthRules.test.ts`
 
-- [ ] **Step 5: Draw the preview in each growth card**
+- [x] **Step 5: Draw the preview in each growth card**
 
 Pass current blue growth state and threat level into `renderGrowthChoices`. Reduce copy to route title, level and one short metric label. Draw left/right silhouettes and a thick arrow; exaggerate only the changed dimension. Draw the effective-target icon lower-left and opportunity-cost icon lower-right using distinct outlined shapes.
 
-- [ ] **Step 6: Type-check, run tests, and commit**
+- [x] **Step 6: Type-check, run tests, and commit**
 
 Run:
 
@@ -306,21 +306,21 @@ Commit only task files with message `feat: preview visible growth consequences`.
 **Interfaces:**
 - Capture output adds only bounded, read-only fields needed to prove FTUE stage, build beacon state and growth overlay visibility.
 
-- [ ] **Step 1: Run full automated verification**
+- [x] **Step 1: Run full automated verification**
 
 Run `npm test -- --reporter=dot`, art-tool tests, art validations, and both type checks. Every command must exit 0.
 
-- [ ] **Step 2: Run bounded stress tests**
+- [x] **Step 2: Run bounded stress tests**
 
 Run: `npm run test:stress`
 
 Expected: two-player and four-player 900-second matches remain bounded, event history remains capped, and final snapshots remain immutable.
 
-- [ ] **Step 3: Build all release targets**
+- [x] **Step 3: Build all release targets**
 
 Run Web, two-player WeChat and four-player WeChat builds, then the WeChat package validator. Every target must pass package gates.
 
-- [ ] **Step 4: Capture five visual states**
+- [x] **Step 4: Capture five visual states**
 
 Write:
 
@@ -332,10 +332,10 @@ Write:
 
 Reject and iterate if more than one P0 primary target is visible; bottom-right elements overlap; formula glyphs remain; growth cards lack before/after and two bottom icons; or runtime/audio/animation error arrays are non-empty.
 
-- [ ] **Step 5: Update durable evidence**
+- [x] **Step 5: Update durable evidence**
 
 Mark only automated and screenshot-backed checks complete in `010`. Keep 5-person and target-device checks open. Update progress and daily memory with exact evidence.
 
-- [ ] **Step 6: Verify diffs and commit**
+- [x] **Step 6: Verify diffs and commit**
 
 Run `node --check tools/capture-web.mjs` and targeted `git diff --check`. Commit only plan files with message `docs: record action feedback verification`.
