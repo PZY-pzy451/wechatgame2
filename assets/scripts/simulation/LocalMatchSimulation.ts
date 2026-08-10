@@ -58,6 +58,13 @@ import {
   type ActorAction,
   type Facing,
 } from '../domain/PresentationState';
+import {
+  createPlaytestTelemetry,
+  recordPlaytestEvent,
+  snapshotPlaytestTelemetry,
+  type PlaytestTelemetry,
+  type PlaytestTelemetrySnapshot,
+} from '../domain/PlaytestTelemetry';
 import type { ResourceEventFields } from '../domain/VisualEventTypes';
 import { allocateContestedResource } from '../domain/ResourceCompetitionRules';
 import {
@@ -202,6 +209,7 @@ export interface LocalMatchSnapshot {
   readonly survivingCoreIds: readonly TeamId[];
   readonly winnerId: TeamId | null;
   readonly events: readonly LocalMatchEvent[];
+  readonly playtestTelemetry: PlaytestTelemetrySnapshot;
   readonly interactionMode: 'proximity-only';
 }
 
@@ -398,6 +406,7 @@ export class LocalMatchSimulation {
   private elapsedSeconds = 0;
   private eventSerial = 0;
   private readonly events: LocalMatchEvent[] = [];
+  private playtestTelemetry: PlaytestTelemetry;
   private monsterSerial = 0;
   private dropSerial = 0;
 
@@ -409,6 +418,7 @@ export class LocalMatchSimulation {
     this.seed = options.seed ?? 1;
     const playerCount = options.playerCount ?? 2;
     this.teamIds = ALL_TEAM_IDS.slice(0, playerCount);
+    this.playtestTelemetry = createPlaytestTelemetry(this.teamIds);
     this.botTeams = new Set(options.botTeams ?? ['red']);
     const baseRules = createMatchRules(playerCount);
     this.rules = {
@@ -675,6 +685,7 @@ export class LocalMatchSimulation {
         .filter((id): id is TeamId => id !== null),
       winnerId: this.winnerId,
       events: this.events.map((event) => ({ ...event })),
+      playtestTelemetry: snapshotPlaytestTelemetry(this.playtestTelemetry),
       interactionMode: 'proximity-only',
     };
   }
@@ -1276,14 +1287,21 @@ export class LocalMatchSimulation {
         player,
       });
     }
-    const selected = MONSTER_BRAINS[monster.archetype].selectTarget(
-      [...candidates.values()].map((candidate) => ({
+    const targetOptions: Array<{
+      readonly id: string;
+      readonly kind: MonsterTargetKind;
+      readonly distance: number;
+      readonly eliminated: boolean;
+    }> = [];
+    candidates.forEach((candidate) => {
+      targetOptions.push({
         id: candidate.id,
         kind: candidate.kind,
         distance: distance(monster.position, candidate.position),
         eliminated: false,
-      })),
-    );
+      });
+    });
+    const selected = MONSTER_BRAINS[monster.archetype].selectTarget(targetOptions);
     return selected === null ? null : candidates.get(selected.id) ?? null;
   }
 
@@ -1765,7 +1783,13 @@ export class LocalMatchSimulation {
   }
 
   private emit(event: Omit<LocalMatchEvent, 'serial' | 'atSeconds'>): void {
-    this.events.push({ serial: ++this.eventSerial, atSeconds: this.elapsedSeconds, ...event });
+    const stampedEvent: LocalMatchEvent = {
+      serial: ++this.eventSerial,
+      atSeconds: this.elapsedSeconds,
+      ...event,
+    };
+    this.playtestTelemetry = recordPlaytestEvent(this.playtestTelemetry, stampedEvent);
+    this.events.push(stampedEvent);
     if (this.events.length > 100) this.events.splice(0, this.events.length - 100);
   }
 

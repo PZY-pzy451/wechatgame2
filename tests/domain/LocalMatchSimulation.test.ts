@@ -59,6 +59,24 @@ describe('LocalMatchSimulation', () => {
     expect(snapshot.incomingWave).toBeNull();
   });
 
+  it('exposes bounded playtest telemetry from the simulation event stream', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: ['blue', 'red'] });
+    const initial = simulation.getSnapshot();
+
+    expect(initial.playtestTelemetry.activeTeamIds).toEqual(['blue', 'red']);
+    expect(Object.keys(initial.playtestTelemetry.totals)).toEqual([
+      'blue',
+      'red',
+      'amber',
+      'violet',
+    ]);
+
+    const afterGathering = runFor(simulation, 12);
+    expect(afterGathering.playtestTelemetry.milestones.blue.firstCollectSeconds).not.toBeNull();
+    expect(afterGathering.playtestTelemetry.totals.blue.collected).toBeGreaterThan(0);
+    expect('events' in afterGathering.playtestTelemetry).toBe(false);
+  });
+
   it('exposes warning direction and featured monster silhouettes before a wave arrives', () => {
     const simulation = new LocalMatchSimulation({
       botTeams: ['red'],

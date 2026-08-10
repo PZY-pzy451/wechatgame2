@@ -5,10 +5,15 @@ import { dirname, resolve } from 'node:path';
 const edge = process.env.EDGE_PATH ??
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const port = Number(process.env.CDP_PORT ?? 9331);
-const url = process.argv[2] ?? 'http://127.0.0.1:7456/';
+const requestedUrl = process.argv[2] ?? 'http://127.0.0.1:7456/';
 const output = resolve(process.argv[3] ?? '.artifacts/qa/web-capture.png');
 const settleMs = Number(process.env.CAPTURE_WAIT_MS ?? 500);
 const targetPhase = process.env.CAPTURE_PHASE;
+const openSettings = process.env.CAPTURE_SETTINGS === '1';
+const captureUrl = new URL(requestedUrl);
+captureUrl.searchParams.set('qa', '1');
+if (openSettings) captureUrl.searchParams.set('settings', '1');
+const url = captureUrl.toString();
 const captureTimeoutMs = Number(process.env.CAPTURE_TIMEOUT_MS ?? 60000);
 const profile = resolve(`.artifacts/cdp-profile-${String(process.pid)}`);
 await mkdir(dirname(output), { recursive: true });
@@ -69,7 +74,14 @@ try {
   ]);
   await cdp.send('Page.navigate', { url });
   await waitForQaBridge(cdp, 20000);
+  if (new URL(url).searchParams.get('graybox') !== '1') await waitForArtLoaded(cdp, 20000);
+  const viewport = await readViewport(cdp);
   if (targetPhase !== undefined) await waitForPhase(cdp, targetPhase, captureTimeoutMs);
+  if (openSettings) {
+    if (!await waitForSettingsVisible(cdp, 2500)) {
+      throw new Error('settings panel did not open in explicit QA settings mode');
+    }
+  }
   await delay(settleMs);
   const qa = await readQaBridge(cdp);
   const screenshot = await cdp.send('Page.captureScreenshot', {
@@ -77,10 +89,51 @@ try {
     captureBeyondViewport: false,
   });
   await writeFile(output, Buffer.from(screenshot.data, 'base64'));
-  console.log(JSON.stringify({ output, qa, errors }, null, 2));
+  console.log(JSON.stringify({ output, viewport, qa, errors }, null, 2));
   await cdp.close();
 } finally {
   browserProcess.kill();
+}
+
+async function waitForSettingsVisible(cdp, timeoutMs) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const result = await readQaBridge(cdp);
+    if (result?.settingsVisible === true) return true;
+    await delay(50);
+  }
+  return false;
+}
+
+async function readViewport(cdp) {
+  const result = await cdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      const canvas = document.querySelector('canvas');
+      const rect = canvas?.getBoundingClientRect();
+      return {
+        innerWidth,
+        innerHeight,
+        devicePixelRatio,
+        canvas: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+      };
+    })()`,
+    returnByValue: true,
+  });
+  const viewport = result.result?.value;
+  if (viewport?.canvas === null || viewport?.canvas === undefined) {
+    throw new Error('Cocos canvas was not found');
+  }
+  return viewport;
+}
+
+async function waitForArtLoaded(cdp, timeoutMs) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const result = await readQaBridge(cdp);
+    if (result?.artMode !== undefined && result.artMode !== 'graybox') return result;
+    await delay(100);
+  }
+  throw new Error(`runtime art did not become available within ${String(timeoutMs)}ms`);
 }
 
 async function waitForQaBridge(cdp, timeoutMs) {
@@ -109,6 +162,7 @@ async function readQaBridge(cdp) {
         survivingCoreIds: snapshot.survivingCoreIds,
         monsters: snapshot.monsters.length,
         events: snapshot.events.length,
+        playtestTelemetry: snapshot.playtestTelemetry,
         blueDeposited: snapshot.players.blue.totalDeposited,
         completedBuildings: snapshot.buildings.filter((building) => building.level > 0).length,
         blue: {
@@ -123,7 +177,15 @@ async function readQaBridge(cdp) {
           coreHp: snapshot.players.red.coreHp,
           respawnRemaining: snapshot.players.red.respawnRemaining,
         },
-        pooledNodes: qa.pooledNodes
+        pooledNodes: qa.pooledNodes,
+        spritePools: qa.spritePools,
+        artMode: qa.artMode,
+        animationFallbacks: Array.from(qa.animationFallbacks ?? [], (entry) => String(entry)),
+        animationHybrids: Array.from(qa.animationHybrids ?? [], (entry) => String(entry)),
+        settingsVisible: qa.settingsVisible,
+        feedbackAudio: qa.feedbackAudio,
+        adaptiveAudio: qa.adaptiveAudio,
+        accessibility: qa.accessibility
       };
     })()`,
     returnByValue: true,

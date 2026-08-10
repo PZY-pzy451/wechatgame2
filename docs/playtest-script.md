@@ -14,7 +14,7 @@
 ## 测试包
 
 - Web 2 人：`http://127.0.0.1:7456/`
-- Web 4 人：`http://127.0.0.1:7456/?players=4`
+- Web 4 人：`http://127.0.0.1:7456/?qa=1&players=4`；主持人开始观察前必须确认 QA 输出的 `teamIds` 长度为 4。
 - 微信 2 人：`build/wechatgame/`
 - 微信 4 人：`build/wechatgame-4p/`，入口已固定注入四人模式。
 
