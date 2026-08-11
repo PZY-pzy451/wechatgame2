@@ -1,6 +1,7 @@
 import { Color, Node, SpriteFrame } from 'cc';
 
 import type { ActorAction, Facing } from '../../domain/PresentationState';
+import { planHeroProgressionAppearance } from '../../domain/HeroProgressionPresentation';
 import type {
   LocalMatchSnapshot,
   LocalMonsterSnapshot,
@@ -105,6 +106,7 @@ export class ActorPresenter {
     }
 
     this.heroPool.sync(this.heroData, (actor, player) => {
+      const appearance = planHeroProgressionAppearance(player.resourceContribution.formStage);
       const configureResult = actor.configure({
         position: positionActorOutsideHome(player.position, player.homePosition, 76),
         facing: player.facing,
@@ -112,7 +114,8 @@ export class ActorPresenter {
         actionStartedAt: player.actionStartedAt,
         width: 58,
         height: 76,
-        scale: player.growth.heroScale,
+        scale: player.growth.heroScale * appearance.scale,
+        tint: new Color(appearance.tint.r, appearance.tint.g, appearance.tint.b, 255),
       }, heroAssetId(player.id), this.catalog, snapshot.elapsedSeconds, this.reducedMotion);
       if (configureResult !== 'missing') {
         this.heroTeamIds.add(player.id);

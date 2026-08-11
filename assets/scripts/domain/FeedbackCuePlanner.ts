@@ -61,6 +61,7 @@ function feedbackSpecification(
     case 'WAVE_WARNING': return cue('warning', 4, 0.82, 'medium');
     case 'WAVE_SPAWN': return cue('wave', 4, 0.88, 'heavy');
     case 'GROWTH_APPLIED': return isLocal ? cue('growth', 3, 0.72, 'medium') : null;
+    case 'FORM_STAGE_UP': return isLocal ? cue('growth', 4, 0.82, 'heavy') : null;
     case 'PLAYER_DEFEATED': return isLocal ? cue('defeat', 3, 0.8, 'heavy') : null;
     case 'RESOURCE_DROPPED': return cue('drop', 2, 0.5, 'light');
     case 'CORE_DAMAGED': return isLocal ? cue('core-damaged', 3, 0.78, 'medium') : null;

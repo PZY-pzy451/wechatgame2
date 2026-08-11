@@ -39,10 +39,19 @@ describe('chooseAssaultBotIntent', () => {
     }))).toEqual({ action: 'raid', targetId: 'amber' });
   });
 
-  it('defends when every surviving enemy core is above 75%', () => {
+  it('treats a visibly damaged 90% core as vulnerable after universal building upgrades unlock', () => {
     expect(chooseAssaultBotIntent(input({
       enemies: [
-        { id: 'red', coreHp: 451, maxCoreHp: 600, eliminated: false },
+        { id: 'amber', coreHp: 540, maxCoreHp: 600, eliminated: false },
+        { id: 'red', coreHp: 570, maxCoreHp: 600, eliminated: false },
+      ],
+    }))).toEqual({ action: 'raid', targetId: 'amber' });
+  });
+
+  it('defends when every surviving enemy core is above 90%', () => {
+    expect(chooseAssaultBotIntent(input({
+      enemies: [
+        { id: 'red', coreHp: 541, maxCoreHp: 600, eliminated: false },
         { id: 'amber', coreHp: 590, maxCoreHp: 600, eliminated: false },
       ],
     }))).toEqual({ action: 'defend' });

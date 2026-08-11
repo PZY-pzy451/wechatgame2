@@ -23,6 +23,7 @@ describe('feedback cue planner', () => {
       event(7, 'CORE_DESTROYED', 'red'),
       event(8, 'FINAL_PRESSURE'),
       event(9, 'CORE_DAMAGED', 'blue'),
+      event(10, 'FORM_STAGE_UP', 'blue'),
     ], 0, 'blue');
 
     expect(cues.map((cue) => cue.id)).toEqual([
@@ -35,6 +36,7 @@ describe('feedback cue planner', () => {
       'core-destroyed',
       'final-pressure',
       'core-damaged',
+      'growth',
     ]);
     expect(cues.find((cue) => cue.id === 'collect')).toMatchObject({
       priority: 1,
@@ -51,6 +53,11 @@ describe('feedback cue planner', () => {
     expect(cues.find((cue) => cue.id === 'core-damaged')).toMatchObject({
       priority: 3,
       haptic: 'medium',
+    });
+    expect(cues.at(-1)).toMatchObject({
+      id: 'growth',
+      priority: 4,
+      haptic: 'heavy',
     });
   });
 

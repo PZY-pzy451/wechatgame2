@@ -20,6 +20,7 @@ export interface PlaytestMilestones {
   readonly firstDepositSeconds: number | null;
   readonly firstBuildFundedSeconds: number | null;
   readonly firstBuildCompleteSeconds: number | null;
+  readonly firstFormStageUpSeconds: number | null;
   readonly firstGrowthSeconds: number | null;
   readonly firstSkillSeconds: number | null;
   readonly firstRetreatSeconds: number | null;
@@ -37,6 +38,8 @@ export interface PlaytestTotals {
   readonly retreats: number;
   readonly growthChoices: number;
   readonly buildsCompleted: number;
+  readonly buildingUpgrades: number;
+  readonly formStageUps: number;
   readonly buildCommitments: number;
   readonly recoveryObjectivesAssigned: number;
   readonly recoveryObjectivesReached: number;
@@ -78,6 +81,7 @@ function emptyMilestones(): PlaytestMilestones {
     firstDepositSeconds: null,
     firstBuildFundedSeconds: null,
     firstBuildCompleteSeconds: null,
+    firstFormStageUpSeconds: null,
     firstGrowthSeconds: null,
     firstSkillSeconds: null,
     firstRetreatSeconds: null,
@@ -97,6 +101,8 @@ function emptyTotals(): PlaytestTotals {
     retreats: 0,
     growthChoices: 0,
     buildsCompleted: 0,
+    buildingUpgrades: 0,
+    formStageUps: 0,
     buildCommitments: 0,
     recoveryObjectivesAssigned: 0,
     recoveryObjectivesReached: 0,
@@ -212,6 +218,7 @@ function milestoneKeyFor(code: string): keyof PlaytestMilestones | null {
     case 'DEPOSIT': return 'firstDepositSeconds';
     case 'BUILD_FUNDED': return 'firstBuildFundedSeconds';
     case 'BUILD_COMPLETE': return 'firstBuildCompleteSeconds';
+    case 'FORM_STAGE_UP': return 'firstFormStageUpSeconds';
     case 'GROWTH_APPLIED': return 'firstGrowthSeconds';
     case 'ACTIVE_SKILL': return 'firstSkillSeconds';
     case 'RETREAT_STARTED': return 'firstRetreatSeconds';
@@ -239,7 +246,12 @@ function updateTotals(totals: PlaytestTotals, event: PlaytestTelemetryEvent): Pl
     case 'ACTIVE_SKILL': return { ...totals, skillsUsed: totals.skillsUsed + 1 };
     case 'RETREAT_STARTED': return { ...totals, retreats: totals.retreats + 1 };
     case 'GROWTH_APPLIED': return { ...totals, growthChoices: totals.growthChoices + 1 };
-    case 'BUILD_COMPLETE': return { ...totals, buildsCompleted: totals.buildsCompleted + 1 };
+    case 'BUILD_COMPLETE': return {
+      ...totals,
+      buildsCompleted: totals.buildsCompleted + 1,
+      buildingUpgrades: totals.buildingUpgrades + Number(value > 1),
+    };
+    case 'FORM_STAGE_UP': return { ...totals, formStageUps: totals.formStageUps + 1 };
     case 'BUILD_PRIORITY_CHANGED': return {
       ...totals,
       buildCommitments: totals.buildCommitments + 1,

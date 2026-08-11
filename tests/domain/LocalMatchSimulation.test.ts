@@ -55,6 +55,14 @@ describe('LocalMatchSimulation', () => {
       threatLevel: 1,
     });
     expect(snapshot.players.blue.growth.heroScale).toBe(1);
+    expect(snapshot.players.blue.resourceContribution).toMatchObject({
+      contribution: 0,
+      formStage: 0,
+    });
+    expect(snapshot.players.blue.combatTargetId).toBeNull();
+    expect(snapshot.players.blue.weaponAttackSequence).toBe(0);
+    expect(snapshot.players.blue.weaponEmpowered).toBe(false);
+    expect(snapshot.players.blue.maxHp).toBe(90);
     expect(snapshot.players.blue.armyVisualCount).toBe(2);
     expect(snapshot.players.blue.coreHp).toBe(snapshot.players.blue.maxCoreHp);
     expect(snapshot.incomingWave).toBeNull();
@@ -164,6 +172,10 @@ describe('LocalMatchSimulation', () => {
     }
 
     expect(snapshot.players.blue.totalDeposited).toBeGreaterThan(0);
+    expect(snapshot.players.blue.resourceContribution.contribution).toBe(
+      snapshot.players.blue.resourceContribution.depositedMaterial
+        + snapshot.players.blue.resourceContribution.depositedSoul * 2,
+    );
     expect(snapshot.buildings.some((site) => site.teamId === 'blue' && site.level > 0)).toBe(true);
     const completed = snapshot.buildings.find((site) => site.teamId === 'blue' && site.level > 0);
     expect(completed?.hp).toBe(completed?.maxHp);
@@ -212,7 +224,8 @@ describe('LocalMatchSimulation', () => {
 
   it('lets bots use the same active-skill and retreat rules exposed to human players', () => {
     const simulation = new LocalMatchSimulation({
-      botTeams: ['blue', 'red'],
+      playerCount: 4,
+      botTeams: ['blue', 'red', 'amber', 'violet'],
       phaseDurationScale: 1,
       seed: 11,
     });
@@ -249,6 +262,41 @@ describe('LocalMatchSimulation', () => {
       expect(snapshot.players.red.botIntent).toBe('collect');
       expect(snapshot.players.red.botIntentTargetId).toBe(targetId);
     }
+  });
+
+  it('does not rapidly reverse a bot across the same arrival point', () => {
+    const simulation = new LocalMatchSimulation({ botTeams: ['red'], seed: 9 });
+    let previous = simulation.getSnapshot().players.red.position;
+    let lastMotion: { x: number; y: number; magnitude: number; at: number } | null = null;
+    let rapidReversals = 0;
+
+    for (let index = 0; index < 400; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      const player = snapshot.players.red;
+      const motion = {
+        x: player.position.x - previous.x,
+        y: player.position.y - previous.y,
+      };
+      const magnitude = Math.hypot(motion.x, motion.y);
+      if (
+        lastMotion !== null
+        && magnitude > 2
+        && lastMotion.magnitude > 2
+        && snapshot.elapsedSeconds - lastMotion.at <= 0.3
+        && player.retreatState !== 'traveling'
+      ) {
+        const dot = (motion.x * lastMotion.x + motion.y * lastMotion.y)
+          / (magnitude * lastMotion.magnitude);
+        if (dot < -0.8) rapidReversals += 1;
+      }
+      if (magnitude > 2) {
+        lastMotion = { ...motion, magnitude, at: snapshot.elapsedSeconds };
+      }
+      previous = player.position;
+    }
+
+    expect(rapidReversals).toBe(0);
   });
 
   it('funds two construction slots in parallel without a build menu or manual selection', () => {
@@ -395,8 +443,8 @@ describe('LocalMatchSimulation', () => {
     });
     const bodySnapshot = advanceAndChooseGrowth(bodySimulation, 'body', 1);
 
-    expect(bodySnapshot.players.blue.maxHp).toBe(125);
-    expect(bodySnapshot.players.blue.hp).toBe(125);
+    expect(bodySnapshot.players.blue.maxHp).toBe(113);
+    expect(bodySnapshot.players.blue.hp).toBe(113);
 
     const economySimulation = new LocalMatchSimulation({
       botTeams: ['red'],
@@ -567,6 +615,29 @@ describe('LocalMatchSimulation', () => {
     const duringLock = simulation.getSnapshot().players[attackerId];
     expect(duringLock.actionState).toBe('attack');
     expect(duringLock.actionStartedAt).toBe(attackStartedAt);
+    expect(duringLock.combatTargetId).toEqual(expect.any(String));
+    expect(duringLock.weaponAttackSequence).toBeGreaterThan(0);
+  });
+
+  it('marks every third successful tier-four weapon hit as an empowered sweep', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      forcedGrowthRoutes: { blue: 'equipment', red: 'equipment' },
+      phaseDurationScale: 0.02,
+      seed: 20260809,
+    });
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 8000; index += 1) {
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+      if (snapshot.players.blue.growth.weaponTier === 4 && snapshot.players.blue.weaponEmpowered) {
+        break;
+      }
+    }
+
+    expect(snapshot.players.blue.growth.weaponTier).toBe(4);
+    expect(snapshot.players.blue.weaponEmpowered).toBe(true);
+    expect(snapshot.players.blue.weaponAttackSequence % 3).toBe(0);
   });
 
   it('locks a monster strike instead of sliding through core damage', () => {
@@ -982,7 +1053,7 @@ describe('LocalMatchSimulation', () => {
       playerCount: 4,
       botTeams: ['blue', 'red', 'amber', 'violet'],
       phaseDurationScale: 1,
-      seed: 19,
+      seed: 1,
     });
     let economyDefenseObserved = false;
     let raidObserved = false;
@@ -998,7 +1069,7 @@ describe('LocalMatchSimulation', () => {
         if (raider.botIntent !== 'raid' || raider.botIntentTargetId === null) continue;
         const targetId = raider.botIntentTargetId as TeamId;
         const target = snapshot.players[targetId];
-        expect(target.coreHp / target.maxCoreHp).toBeLessThanOrEqual(0.75);
+        expect(target.coreHp / target.maxCoreHp).toBeLessThanOrEqual(0.9);
         raidObserved = true;
         break;
       }

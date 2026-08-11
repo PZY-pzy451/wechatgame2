@@ -7,7 +7,8 @@ export type VisualCueKind =
   | 'deposit-token'
   | 'build-token'
   | 'drop-burst'
-  | 'build-complete';
+  | 'build-complete'
+  | 'form-transform';
 
 export interface VisualCue {
   readonly key: string;
@@ -39,6 +40,7 @@ const DURATION: Readonly<Record<VisualCueKind, number>> = {
   'build-token': 0.32,
   'drop-burst': 0.42,
   'build-complete': 0.65,
+  'form-transform': 0.78,
 };
 
 export function planVisualCues(
@@ -59,7 +61,7 @@ export function planVisualCues(
       || event.targetPosition === undefined
     ) continue;
 
-    const isResourceCue = kind !== 'build-complete';
+    const isResourceCue = kind !== 'build-complete' && kind !== 'form-transform';
     if (
       isResourceCue
       && (
@@ -106,6 +108,7 @@ function cueKind(event: LocalMatchEvent): VisualCueKind | null {
     case 'BUILD_FUNDED': return 'build-token';
     case 'RESOURCE_DROPPED': return 'drop-burst';
     case 'BUILD_COMPLETE': return 'build-complete';
+    case 'FORM_STAGE_UP': return 'form-transform';
     default: return null;
   }
 }
