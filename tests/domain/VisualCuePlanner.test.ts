@@ -85,4 +85,27 @@ describe('visual cue planner', () => {
       }),
     ]);
   });
+
+  it('stages a resource-driven form transformation without requiring a resource type', () => {
+    const cues = planVisualCues([{
+      serial: 11,
+      atSeconds: 4,
+      code: 'FORM_STAGE_UP',
+      message: '',
+      teamId: 'blue',
+      value: 2,
+      sourceId: 'blue-core',
+      targetId: 'blue',
+      sourcePosition: { x: -100, y: 0 },
+      targetPosition: { x: -40, y: 10 },
+    }], 10);
+
+    expect(cues).toEqual([
+      expect.objectContaining({
+        kind: 'form-transform',
+        amount: 2,
+        duration: 0.78,
+      }),
+    ]);
+  });
 });

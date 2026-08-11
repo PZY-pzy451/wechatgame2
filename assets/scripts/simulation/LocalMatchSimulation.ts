@@ -12,6 +12,7 @@ import {
 import { visualMemberCountForArmyLevel } from '../army/Squad';
 import { canDamageCore } from '../base/BaseCore';
 import { deriveActiveSkillProfile } from '../domain/AbilityRules';
+import { divineWeaponProfile, isEmpoweredWeaponHit } from '../domain/DivineWeaponRules';
 import {
   advanceCenterCapture,
   createFinalCollapse,
@@ -33,6 +34,7 @@ import {
   type BuildSiteState,
   type BuildingType,
 } from '../domain/BuildRules';
+import { automaticBuildingLevelCap } from '../domain/AutomaticBuildingUpgradeRules';
 import {
   deriveBuildingEffects,
   selectActiveBuildSites,
@@ -49,6 +51,11 @@ import {
   type CatchupState,
 } from '../domain/ComebackRules';
 import { chooseAssaultBotIntent } from '../domain/BotAssaultStrategy';
+import {
+  botArrivalRadius,
+  planBotSteeringInput,
+  shouldLockCombatFacing,
+} from '../domain/BotSteeringPlanner';
 import {
   chooseBotGrowthRoute,
   shouldBotActivateSkill,
@@ -117,6 +124,12 @@ import {
   type ResourceType,
   type StoredInventory,
 } from '../domain/ResourceRules';
+import {
+  createResourceContributionState,
+  heroFormStats,
+  recordResourceDeposit,
+  type ResourceContributionState,
+} from '../domain/ResourceGrowthRules';
 
 export type TeamId = 'blue' | 'red' | 'amber' | 'violet';
 
@@ -138,6 +151,7 @@ export interface LocalPlayerSnapshot {
   readonly maxCoreHp: number;
   readonly carried: CarriedInventory;
   readonly stored: StoredInventory;
+  readonly resourceContribution: ResourceContributionState;
   readonly growth: GrowthState;
   readonly armyVisualCount: number;
   readonly respawnRemaining: number;
@@ -159,6 +173,9 @@ export interface LocalPlayerSnapshot {
   readonly catchupGatherMultiplier: 1 | 1.15;
   readonly botIntent: BotAction | 'defend' | null;
   readonly botIntentTargetId: string | null;
+  readonly combatTargetId: string | null;
+  readonly weaponAttackSequence: number;
+  readonly weaponEmpowered: boolean;
 }
 
 export interface LocalResourceSnapshot {
@@ -222,6 +239,7 @@ export type MatchEventCode =
   | 'WAVE_WARNING'
   | 'WAVE_SPAWN'
   | 'GROWTH_APPLIED'
+  | 'FORM_STAGE_UP'
   | 'PLAYER_DEFEATED'
   | 'RESOURCE_DROPPED'
   | 'RESOURCE_PICKED_UP'
@@ -308,6 +326,7 @@ interface MutablePlayer {
   coreDamageBands: Set<75 | 50 | 25>;
   carried: CarriedInventory;
   stored: StoredInventory;
+  resourceContribution: ResourceContributionState;
   growth: GrowthState;
   respawnRemaining: number;
   eliminated: boolean;
@@ -329,6 +348,9 @@ interface MutablePlayer {
   recoveryObjective: RecoveryObjective | null;
   botIntent: BotAction | 'defend' | null;
   botIntentTargetId: string | null;
+  combatTargetId: string | null;
+  weaponAttackSequence: number;
+  weaponEmpoweredUntil: number;
 }
 
 interface BotGatherCommitment {
@@ -635,9 +657,11 @@ export class LocalMatchSimulation {
     const choice = choices[cardSlot];
     if (choice === undefined || player.eliminated) return false;
     const previousMaximumHp = player.maxHp;
+    const previousWeaponTier = player.growth.weaponTier;
     player.growth = applyGrowthChoice(player.growth, choice);
+    if (player.growth.weaponTier !== previousWeaponTier) player.weaponAttackSequence = 0;
     player.carried = { ...player.carried, capacity: player.growth.carryCapacity };
-    player.maxHp = Math.round(100 * player.growth.maxHpMultiplier);
+    player.maxHp = this.maximumPlayerHp(player);
     player.hp = Math.min(player.maxHp, player.hp + Math.max(0, player.maxHp - previousMaximumHp));
     player.totalRouteLevels[route] += 1;
     this.pendingGrowthChoices[teamId] = [];
@@ -886,7 +910,7 @@ export class LocalMatchSimulation {
     this.updateRespawns(dt);
     this.updatePlayerAbilityTimers(dt);
     this.updateBotTactics(dt);
-    this.updateBotInputs();
+    this.updateBotInputs(dt);
     this.movePlayers(dt);
     this.updateRecoveryObjectives();
     this.updateBuildPriorities(dt);
@@ -925,13 +949,14 @@ export class LocalMatchSimulation {
       displayName,
       position: { ...resolvedHomePosition },
       homePosition: { ...resolvedHomePosition },
-      hp: 100,
-      maxHp: 100,
+      hp: 90,
+      maxHp: 90,
       coreHp: 600,
       maxCoreHp: 600,
       coreDamageBands: new Set(),
       carried: { material: 0, soul: 0, capacity: 100 },
       stored: { material: 20, soul: 0 },
+      resourceContribution: createResourceContributionState(),
       growth: createGrowthState(),
       respawnRemaining: 0,
       eliminated: false,
@@ -953,6 +978,9 @@ export class LocalMatchSimulation {
       recoveryObjective: null,
       botIntent: null,
       botIntentTargetId: null,
+      combatTargetId: null,
+      weaponAttackSequence: 0,
+      weaponEmpoweredUntil: 0,
     };
   }
 
@@ -972,6 +1000,7 @@ export class LocalMatchSimulation {
       maxCoreHp: player.maxCoreHp,
       carried: { ...player.carried },
       stored: { ...player.stored },
+      resourceContribution: { ...player.resourceContribution },
       growth: {
         ...player.growth,
         levels: { ...player.growth.levels },
@@ -1014,6 +1043,9 @@ export class LocalMatchSimulation {
       catchupGatherMultiplier: this.catchupStates[player.id].gatherMultiplier,
       botIntent: player.botIntent,
       botIntentTargetId: player.botIntentTargetId,
+      combatTargetId: player.combatTargetId,
+      weaponAttackSequence: player.weaponAttackSequence,
+      weaponEmpowered: this.elapsedSeconds < player.weaponEmpoweredUntil,
     };
   }
 
@@ -1083,17 +1115,33 @@ export class LocalMatchSimulation {
     }
   }
 
-  private updateBotInputs(): void {
+  private updateBotInputs(dt: number): void {
     for (const teamId of this.teamIds) {
       const player = this.players[teamId];
       if (!this.botTeams.has(teamId)) continue;
       if (player.eliminated || player.respawnRemaining > 0) {
         player.botIntent = null;
         player.botIntentTargetId = null;
+        player.moveInput = { x: 0, y: 0 };
         continue;
       }
       const goal = this.botGoal(teamId);
-      this.setMoveInput(teamId, goal === null ? { x: 0, y: 0 } : direction(player.position, goal));
+      if (
+        goal === null
+        || shouldLockCombatFacing(player.actionState, this.elapsedSeconds, player.actionStateUntil)
+      ) {
+        player.moveInput = { x: 0, y: 0 };
+        continue;
+      }
+      const arrivalRadius = botArrivalRadius(player.botIntent, player.botIntentTargetId);
+      player.moveInput = planBotSteeringInput({
+        position: player.position,
+        target: goal,
+        previousInput: player.moveInput,
+        arrivalRadius,
+        slowdownRadius: arrivalRadius + 40,
+        deltaSeconds: dt,
+      });
     }
   }
 
@@ -1334,7 +1382,12 @@ export class LocalMatchSimulation {
         };
       }
       player.previousPosition = { ...previousPosition };
-      player.facing = deriveFacing(previousPosition, player.position, player.facing);
+      if (!(
+        this.botTeams.has(player.id)
+        && shouldLockCombatFacing(player.actionState, this.elapsedSeconds, player.actionStateUntil)
+      )) {
+        player.facing = deriveFacing(previousPosition, player.position, player.facing);
+      }
       if (this.elapsedSeconds >= player.actionStateUntil) {
         const locomotion = resolveLocomotionAction(previousPosition, player.position);
         if (locomotion !== player.actionState) {
@@ -1477,6 +1530,18 @@ export class LocalMatchSimulation {
         player.stored = result.stored;
         player.totalDeposited += result.deposited;
         if (result.deposited > 0) {
+          const previousStage = player.resourceContribution.formStage;
+          const previousMaximumHp = player.maxHp;
+          player.resourceContribution = recordResourceDeposit(
+            player.resourceContribution,
+            type,
+            result.deposited,
+          );
+          player.maxHp = this.maximumPlayerHp(player);
+          player.hp = Math.min(
+            player.maxHp,
+            player.hp + Math.max(0, player.maxHp - previousMaximumHp),
+          );
           this.emit({
             code: 'DEPOSIT',
             message: `${player.displayName}回城自动投放`,
@@ -1488,16 +1553,30 @@ export class LocalMatchSimulation {
             sourcePosition: { ...player.position },
             targetPosition: { ...player.homePosition },
           });
+          if (player.resourceContribution.formStage > previousStage) {
+            this.emit({
+              code: 'FORM_STAGE_UP',
+              message: `${player.displayName}完成资源蜕变`,
+              teamId: player.id,
+              value: player.resourceContribution.formStage,
+              sourceId: `${player.id}-core`,
+              targetId: player.id,
+              sourcePosition: { ...player.homePosition },
+              targetPosition: { ...player.position },
+            });
+          }
         }
       }
     }
   }
 
   private updateBuildings(dt: number): void {
+    const match = this.director.getSnapshot();
     for (const teamId of this.teamIds) {
       const player = this.players[teamId];
+      const automaticLevelCap = automaticBuildingLevelCap(match.waveNumber, player.growth.baseTier);
       for (const building of this.buildings.filter((candidate) => candidate.teamId === teamId)) {
-        if (building.state.phase !== 'complete' || building.state.level >= player.growth.baseTier) continue;
+        if (building.state.phase !== 'complete' || building.state.level >= automaticLevelCap) continue;
         const upgradeLevel = building.state.level + 1;
         building.state = beginUpgrade(
           building.state,
@@ -1928,40 +2007,64 @@ export class LocalMatchSimulation {
 
   private updateAutomaticCombat(dt: number): void {
     for (const player of Object.values(this.players)) {
-      if (player.eliminated || player.respawnRemaining > 0) continue;
+      if (player.eliminated || player.respawnRemaining > 0) {
+        player.combatTargetId = null;
+        continue;
+      }
       player.attackCooldown = Math.max(0, player.attackCooldown - dt);
       if (
         player.retreatChargeRemaining > 0 ||
         player.retreatDestination !== null ||
         (player.actionState === 'skill' && this.elapsedSeconds < player.actionStateUntil)
-      ) continue;
+      ) {
+        player.combatTargetId = null;
+        continue;
+      }
+      const nextWeaponAttackSequence = player.weaponAttackSequence + 1;
+      const empoweredWeaponHit = isEmpoweredWeaponHit(
+        nextWeaponAttackSequence,
+        player.growth.weaponTier,
+      );
+      const weaponProfile = divineWeaponProfile(player.growth.weaponTier);
       const attackTargets = selectCleaveTargets(
         player.position,
         this.monsters.map((monster) => ({ ...monster, active: monster.hp > 0 })),
         105 * player.growth.attackRangeMultiplier,
-        player.growth.cleaveTargets,
+        player.growth.cleaveTargets + (empoweredWeaponHit ? weaponProfile.cleaveBonus : 0),
       );
-      if (attackTargets.length > 0 && player.attackCooldown <= 0) {
-        for (const target of attackTargets) {
-          const monster = this.monsters.find((candidate) => candidate.id === target.id);
-          if (monster === undefined) continue;
-          monster.hp = Math.max(0, monster.hp - 12 * player.growth.damageMultiplier);
-          if (monster.hp > 0) this.startHurt(monster, 0.2);
-        }
+      if (attackTargets.length > 0) {
         const primary = attackTargets[0];
-        if (primary !== undefined && player.growth.shockwaveRadius > 0) {
-          for (const monster of this.monsters) {
-            if (
-              monster.hp <= 0 ||
-              attackTargets.some((target) => target.id === monster.id) ||
-              distance(primary.position, monster.position) > player.growth.shockwaveRadius
-            ) continue;
-            monster.hp = Math.max(0, monster.hp - 6 * player.growth.damageMultiplier);
+        player.combatTargetId = primary?.id ?? null;
+        if (primary !== undefined) {
+          player.facing = deriveFacing(player.position, primary.position, player.facing);
+        }
+        if (player.attackCooldown <= 0) {
+          for (const target of attackTargets) {
+            const monster = this.monsters.find((candidate) => candidate.id === target.id);
+            if (monster === undefined) continue;
+            monster.hp = Math.max(
+              0,
+              monster.hp - 12 * player.growth.damageMultiplier
+                * heroFormStats(player.resourceContribution.formStage).damageMultiplier,
+            );
             if (monster.hp > 0) this.startHurt(monster, 0.2);
           }
+          if (primary !== undefined && player.growth.shockwaveRadius > 0) {
+            for (const monster of this.monsters) {
+              if (
+                monster.hp <= 0 ||
+                attackTargets.some((target) => target.id === monster.id) ||
+                distance(primary.position, monster.position) > player.growth.shockwaveRadius
+              ) continue;
+              monster.hp = Math.max(0, monster.hp - 6 * player.growth.damageMultiplier);
+              if (monster.hp > 0) this.startHurt(monster, 0.2);
+            }
+          }
+          player.attackCooldown = 0.9;
+          player.weaponAttackSequence = nextWeaponAttackSequence;
+          if (empoweredWeaponHit) player.weaponEmpoweredUntil = this.elapsedSeconds + 0.36;
+          this.startAction(player, 'attack', 0.6);
         }
-        player.attackCooldown = 0.9;
-        this.startAction(player, 'attack', 0.6);
         continue;
       }
 
@@ -1970,20 +2073,28 @@ export class LocalMatchSimulation {
         enemy !== null &&
         !enemy.eliminated &&
         enemy.respawnRemaining <= 0 &&
-        distance(player.position, enemy.position) <= 82 &&
-        player.attackCooldown <= 0
+        distance(player.position, enemy.position) <= 82
       ) {
-        const receivedDamage = applyGrowthDamageReduction(
-          10 * player.growth.damageMultiplier,
-          enemy.growth.damageReduction,
-        );
-        this.interruptRetreatCharge(enemy);
-        enemy.hp = Math.max(0, enemy.hp - receivedDamage);
-        player.attackCooldown = 0.9;
-        this.startAction(player, 'attack', 0.6);
-        if (enemy.hp <= 0) this.defeatPlayer(enemy, player.id);
-        else this.startHurt(enemy, 0.2);
+        player.combatTargetId = enemy.id;
+        player.facing = deriveFacing(player.position, enemy.position, player.facing);
+        if (player.attackCooldown <= 0) {
+          const receivedDamage = applyGrowthDamageReduction(
+            10 * player.growth.damageMultiplier
+              * heroFormStats(player.resourceContribution.formStage).damageMultiplier,
+            enemy.growth.damageReduction,
+          );
+          this.interruptRetreatCharge(enemy);
+          enemy.hp = Math.max(0, enemy.hp - receivedDamage);
+          player.attackCooldown = 0.9;
+          player.weaponAttackSequence = nextWeaponAttackSequence;
+          if (empoweredWeaponHit) player.weaponEmpoweredUntil = this.elapsedSeconds + 0.36;
+          this.startAction(player, 'attack', 0.6);
+          if (enemy.hp <= 0) this.defeatPlayer(enemy, player.id);
+          else this.startHurt(enemy, 0.2);
+        }
+        continue;
       }
+      player.combatTargetId = null;
     }
 
     for (const player of Object.values(this.players)) {
@@ -2044,6 +2155,9 @@ export class LocalMatchSimulation {
     player.buildCommitment = createBuildCommitmentState(player.buildCommitment.defaultPriority);
     player.buildPriority = player.buildCommitment.defaultPriority;
     player.moveInput = { x: 0, y: 0 };
+    player.combatTargetId = null;
+    player.weaponAttackSequence = 0;
+    player.weaponEmpoweredUntil = 0;
     player.retreatChargeRemaining = 0;
     player.retreatDestination = null;
     this.startAction(player, 'defeat', 0.8);
@@ -2417,6 +2531,14 @@ export class LocalMatchSimulation {
     return value === 'blue' || value === 'red' || value === 'amber' || value === 'violet'
       ? value
       : null;
+  }
+
+  private maximumPlayerHp(player: Pick<MutablePlayer, 'growth' | 'resourceContribution'>): number {
+    return Math.round(
+      100
+      * player.growth.maxHpMultiplier
+      * heroFormStats(player.resourceContribution.formStage).maxHpMultiplier,
+    );
   }
 }
 

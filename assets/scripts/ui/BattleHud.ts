@@ -13,6 +13,7 @@ import {
   type GrowthPreviewScene,
 } from '../domain/GrowthPreviewPlanner';
 import type { GrowthChoice, GrowthRoute, GrowthState } from '../domain/GrowthRules';
+import { contributionProgress } from '../domain/ResourceGrowthRules';
 import {
   deriveRiskPresentation,
   type RiskPresentation,
@@ -73,6 +74,7 @@ export class BattleHud {
   private readonly resourceLabel;
   private readonly soulLabel;
   private readonly carriedLabel;
+  private readonly formProgressLabel;
   private readonly lossLabel: Label;
   private readonly returnLabel: Label;
   private readonly waveLabel;
@@ -113,6 +115,7 @@ export class BattleHud {
     this.resourceLabel = addText(this.root, 'MaterialValue', '', -535, 306, 90, 40, 22);
     this.soulLabel = addText(this.root, 'SoulValue', '', -375, 306, 90, 40, 22);
     this.carriedLabel = addText(this.root, 'Carried', '', -338, 282, 100, 24, 15, UI_COLORS.muted, 1);
+    this.formProgressLabel = addText(this.root, 'FormProgress', '', -206, 305, 48, 24, 14, UI_COLORS.gold, 1);
     this.lossLabel = addText(this.root, 'RiskLoss', '', -258, 282, 30, 24, 18, UI_COLORS.gold, 2);
     this.returnLabel = addText(this.root, 'RiskReturn', '', -197, 282, 32, 24, 18, UI_COLORS.gold, 2);
     this.waveLabel = addText(this.root, 'Wave', '', 0, 307, 260, 38, 24, UI_COLORS.gold);
@@ -210,6 +213,10 @@ export class BattleHud {
     this.resourceLabel.string = `${Math.floor(blue.stored.material)}`;
     this.soulLabel.string = `${Math.floor(blue.stored.soul)}`;
     this.carriedLabel.string = `${Math.floor(blue.carried.material + blue.carried.soul)} / ${Math.floor(blue.carried.capacity)}`;
+    const formProgress = contributionProgress(blue.resourceContribution);
+    this.formProgressLabel.string = formProgress.nextThreshold === null
+      ? 'MAX'
+      : `${Math.ceil(formProgress.remaining)}`;
     const risk = this.riskPresentationFor(snapshot);
     this.lossLabel.string = risk.severity === 'empty' ? '' : `${risk.lossAmount}`;
     this.returnLabel.string = risk.severity === 'empty' ? '' : `${Math.ceil(risk.returnSeconds)}s`;
@@ -397,6 +404,7 @@ export class BattleHud {
     if (snapshot.elapsedSeconds < this.soulSpentUntil) {
       this.drawSpendNotch(g, -430, 288, UI_COLORS.soul);
     }
+    this.drawFormProgress(g, snapshot);
 
     const blue = snapshot.players.blue;
     const capacity = Math.max(1, blue.carried.capacity);
@@ -944,6 +952,37 @@ export class BattleHud {
     graphics.fill();
   }
 
+  private drawFormProgress(graphics: Graphics, snapshot: LocalMatchSnapshot): void {
+    const player = snapshot.players.blue;
+    const progress = contributionProgress(player.resourceContribution);
+    for (let stage = 0; stage < 4; stage += 1) {
+      const x = -300 + stage * 24;
+      const y = 306;
+      const achieved = stage <= player.resourceContribution.formStage;
+      graphics.fillColor = achieved
+        ? stage === 3 ? UI_COLORS.gold : UI_COLORS.blue
+        : new Color(24, 35, 40, 230);
+      graphics.strokeColor = stage === player.resourceContribution.formStage
+        ? UI_COLORS.gold
+        : new Color(117, 142, 149, 210);
+      graphics.lineWidth = stage === player.resourceContribution.formStage ? 3 : 2;
+      graphics.circle(x, y + 2, 6 + stage * 0.7);
+      graphics.fill();
+      graphics.stroke();
+      graphics.moveTo(x - 7, y - 7);
+      graphics.lineTo(x, y - 12 - stage * 0.5);
+      graphics.lineTo(x + 7, y - 7);
+      graphics.close();
+      graphics.fill();
+      if (stage !== player.resourceContribution.formStage + 1 || progress.nextThreshold === null) {
+        continue;
+      }
+      graphics.fillColor = UI_COLORS.gold;
+      graphics.roundRect(x - 8, y - 15, 16 * progress.ratio, 2, 1);
+      graphics.fill();
+    }
+  }
+
   private panel(g: Graphics, x: number, y: number, width: number, height: number, color: Color): void {
     g.fillColor = color;
     g.roundRect(x - width / 2, y - height / 2, width, height, 14);
@@ -1191,12 +1230,19 @@ function drawGrowthFutureScene(
     g.circle(heroX, y + 11, 6);
     g.roundRect(heroX - 8, y - 10, 16, 18, 5);
     g.fill();
-    const length = 20 + scene.weaponTier * 7;
+    const length = 12 + scene.weaponLength * 0.55;
     g.strokeColor = accent;
-    g.lineWidth = 3 + scene.weaponTier;
+    g.lineWidth = 2 + scene.weaponTier * 1.6;
     g.moveTo(heroX + 4, y + 1);
     g.lineTo(heroX + length, y + 13 + scene.weaponTier * 2);
     g.stroke();
+    if (scene.weaponSilhouette === 'broken') {
+      g.strokeColor = UI_COLORS.ink;
+      g.lineWidth = 2;
+      g.moveTo(heroX + length - 7, y + 14 + scene.weaponTier * 2);
+      g.lineTo(heroX + length - 2, y + 9 + scene.weaponTier * 2);
+      g.stroke();
+    }
     g.moveTo(heroX + length, y + 13 + scene.weaponTier * 2);
     g.lineTo(heroX + length - 8, y + 17 + scene.weaponTier * 2);
     g.lineTo(heroX + length - 4, y + 7 + scene.weaponTier * 2);

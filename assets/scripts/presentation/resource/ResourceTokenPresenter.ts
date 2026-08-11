@@ -48,6 +48,14 @@ class ResourceTokenVisual {
   }
 
   public configure(cue: VisualCue, progress: number, reducedMotion: boolean): void {
+    if (cue.kind === 'form-transform') {
+      this.node.setPosition(cue.to.x, cue.to.y);
+      this.node.setScale(1, 1, 1);
+      this.graphics.clear();
+      const transformProgress = reducedMotion ? clamp01(progress * (0.78 / 0.16)) : progress;
+      this.drawFormTransform(cue, transformProgress, reducedMotion);
+      return;
+    }
     const position = cuePosition(cue, progress, reducedMotion);
     this.node.setPosition(position.x, position.y);
     const arrival = clamp01((progress - 0.82) / 0.18);
@@ -132,6 +140,74 @@ class ResourceTokenVisual {
       this.graphics.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
     }
     this.graphics.stroke();
+  }
+
+  private drawFormTransform(cue: VisualCue, progress: number, reducedMotion: boolean): void {
+    const fade = 1 - progress;
+    if (reducedMotion) {
+      setColor(this.stroke, 255, 220, 104, Math.round(245 * fade));
+      this.graphics.strokeColor = this.stroke;
+      this.graphics.lineWidth = 6;
+      this.graphics.circle(0, 0, 43 + progress * 8);
+      this.graphics.stroke();
+      return;
+    }
+
+    if (progress < 0.34) {
+      const intake = progress / 0.34;
+      const sourceX = cue.from.x - cue.to.x;
+      const sourceY = cue.from.y - cue.to.y;
+      for (let index = 0; index < 8; index += 1) {
+        const spread = (index - 3.5) * 0.1;
+        const x = sourceX * (1 - intake) + Math.cos(index * 2.1) * 34 * (1 - intake) + spread * 24;
+        const y = sourceY * (1 - intake) + Math.sin(index * 2.1) * 22 * (1 - intake);
+        const size = 4 + intake * 2;
+        const alpha = Math.round(230 * (1 - intake * 0.35));
+        if (index % 2 === 0) {
+          setColor(this.fill, 85, 169, 96, alpha);
+          this.graphics.fillColor = this.fill;
+          this.graphics.roundRect(x - size, y - size * 0.65, size * 2, size * 1.3, 2);
+          this.graphics.fill();
+        } else {
+          setColor(this.fill, 176, 75, 235, alpha);
+          this.graphics.fillColor = this.fill;
+          this.graphics.moveTo(x, y + size);
+          this.graphics.lineTo(x + size, y);
+          this.graphics.lineTo(x, y - size);
+          this.graphics.lineTo(x - size, y);
+          this.graphics.close();
+          this.graphics.fill();
+        }
+      }
+    }
+
+    if (progress >= 0.22 && progress < 0.5) {
+      const anticipation = (progress - 0.22) / 0.28;
+      setColor(this.stroke, 108, 224, 255, 220);
+      this.graphics.strokeColor = this.stroke;
+      this.graphics.lineWidth = 5;
+      this.graphics.circle(0, 0, 46 - anticipation * 22);
+      this.graphics.stroke();
+    }
+
+    if (progress >= 0.42) {
+      const release = clamp01((progress - 0.42) / 0.58);
+      setColor(this.stroke, 255, 211, 82, Math.round(245 * (1 - release)));
+      this.graphics.strokeColor = this.stroke;
+      this.graphics.lineWidth = 8 - release * 5;
+      this.graphics.circle(0, 0, 25 + release * 66);
+      this.graphics.stroke();
+      setColor(this.fill, 255, 235, 151, Math.round(225 * (1 - release)));
+      this.graphics.fillColor = this.fill;
+      for (let ray = 0; ray < 10; ray += 1) {
+        const angle = ray * Math.PI / 5;
+        const inner = 29 + release * 30;
+        const outer = inner + 13 + release * 18;
+        this.graphics.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+        this.graphics.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+      }
+      this.graphics.stroke();
+    }
   }
 }
 

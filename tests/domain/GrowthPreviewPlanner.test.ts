@@ -72,7 +72,7 @@ describe('planGrowthPreview', () => {
   );
 
   it.each([
-    ['equipment', 'duel', { weaponTier: 1 }, { weaponTier: 2 }],
+    ['equipment', 'duel', { weaponTier: 1, weaponLength: 28, weaponSilhouette: 'broken' }, { weaponTier: 2, weaponLength: 40, weaponSilhouette: 'restored' }],
     ['body', 'giant', { heroScalePercent: 100 }, { heroScalePercent: 115 }],
     ['army', 'formation', { unitCount: 2 }, { unitCount: 6 }],
     ['economy', 'caravan', { cartTier: 0, cargoCount: 0 }, { cartTier: 1, cargoCount: 2 }],

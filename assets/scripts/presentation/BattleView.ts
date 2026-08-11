@@ -19,12 +19,18 @@ import {
 } from '../domain/CombatCuePlanner';
 import type { GrowthRoute } from '../domain/GrowthRules';
 import { planFtueCue, type FtueCue } from '../domain/FtueCuePlanner';
+import { planHeroProgressionAppearance } from '../domain/HeroProgressionPresentation';
+import { divineWeaponProfile } from '../domain/DivineWeaponRules';
 import {
   planRegionArt,
   planResourceEcology,
   type RegionVisualZone,
   type ThreatGateVisual,
 } from '../domain/RegionArtPlanner';
+import {
+  planTargetCues,
+  type TargetCuePlan,
+} from '../domain/TargetCuePlanner';
 import type {
   LocalBuildingSnapshot,
   LocalMatchSnapshot,
@@ -82,6 +88,8 @@ export class BattleView {
   private readonly staticArtLayer: Node;
   private readonly worldGraphics: Graphics;
   private readonly combatCueGraphics: Graphics;
+  private readonly targetCueGraphics: Graphics;
+  private readonly heroOverlayGraphics: Graphics;
   private readonly monsterPool: CocosNodePool<Node>;
   private readonly squadPool: CocosNodePool<Node>;
   private readonly monsterFallback: LocalMonsterSnapshot[] = [];
@@ -109,6 +117,8 @@ export class BattleView {
     this.worldGraphics = worldGraphicsLayer.addComponent(Graphics);
     this.staticArtLayer = createLayer(this.world, 'StaticArt');
     this.combatCueGraphics = createLayer(this.world, 'CombatCues').addComponent(Graphics);
+    this.targetCueGraphics = createLayer(this.world, 'TargetCues').addComponent(Graphics);
+    this.heroOverlayGraphics = createLayer(this.world, 'HeroProgressionOverlays').addComponent(Graphics);
     this.resourceTokenPresenter = new ResourceTokenPresenter(this.world);
     this.monsterPool = new CocosNodePool(
       () => this.createPooledGraphicsNode('MonsterVisual'),
@@ -146,8 +156,10 @@ export class BattleView {
     const presentation = this.actorPresenter?.render(snapshot, squads);
     this.drawWorld(snapshot, presentation?.heroTeamIds, staticPresentation);
     this.drawCombatCues(snapshot);
+    this.drawTargetCues(snapshot);
     this.renderMonsters(snapshot.monsters, presentation?.monsterIds);
     this.renderSquads(squads, presentation?.squadIds);
+    this.drawHeroProgressionOverlays(snapshot);
     const visualCues = this.visualEventBridge.consume(snapshot, this.presentationNow);
     this.resourceTokenPresenter.render(
       visualCues,
@@ -745,6 +757,92 @@ export class BattleView {
     }
   }
 
+  private drawTargetCues(snapshot: LocalMatchSnapshot): void {
+    const g = this.targetCueGraphics;
+    g.clear();
+    const cues = planTargetCues({
+      players: snapshot.teamIds.map((teamId) => {
+        const player = snapshot.players[teamId];
+        return {
+          id: player.id,
+          position: positionActorOutsideHome(player.position, player.homePosition, 76),
+          homePosition: player.homePosition,
+          eliminated: player.eliminated,
+          respawnRemaining: player.respawnRemaining,
+          combatTargetId: player.combatTargetId,
+          botIntentTargetId: player.botIntentTargetId,
+        };
+      }),
+      monsters: snapshot.monsters,
+      buildings: snapshot.buildings,
+    }, 'blue');
+    for (const cue of cues) this.drawTargetCue(g, cue, snapshot.elapsedSeconds);
+  }
+
+  private drawTargetCue(g: Graphics, cue: TargetCuePlan, elapsedSeconds: number): void {
+    const pulse = this.effectsReduced ? 0 : Math.sin(elapsedSeconds * 5.5) * 2;
+    const radius = 31 + pulse;
+    const { x, y } = cue.position;
+    if (cue.shape === 'solid-crescent') {
+      g.strokeColor = new Color(255, 207, 76, 245);
+      g.lineWidth = 7;
+      g.arc(x, y, radius, Math.PI * 0.16, Math.PI * 1.44, false);
+      g.stroke();
+      if (!this.effectsReduced) {
+        g.strokeColor = new Color(82, 224, 255, 235);
+        g.lineWidth = 3;
+        g.arc(x, y, radius + 7, Math.PI * 0.18, Math.PI * 1.42, false);
+        g.stroke();
+      }
+      g.fillColor = new Color(255, 207, 76, 245);
+      g.moveTo(x + radius * 0.2, y - radius * 0.92);
+      g.lineTo(x - 5, y - radius * 0.52);
+      g.lineTo(x + 13, y - radius * 0.58);
+      g.close();
+      g.fill();
+      return;
+    }
+
+    if (cue.shape === 'notched-horns') {
+      g.strokeColor = new Color(239, 78, 51, 240);
+      g.lineWidth = 6;
+      g.arc(x, y, radius, Math.PI * 0.12, Math.PI * 0.82, false);
+      g.stroke();
+      g.arc(x, y, radius, Math.PI * 1.18, Math.PI * 1.88, false);
+      g.stroke();
+      g.fillColor = new Color(255, 143, 48, 245);
+      for (const side of [-1, 1]) {
+        g.moveTo(x + side * (radius - 5), y + radius * 0.35);
+        g.lineTo(x + side * (radius + 14), y + radius * 0.72);
+        g.lineTo(x + side * (radius + 3), y + radius * 0.05);
+        g.close();
+        g.fill();
+      }
+      return;
+    }
+
+    g.strokeColor = new Color(173, 78, 214, 245);
+    g.fillColor = new Color(97, 27, 115, 220);
+    g.lineWidth = 5;
+    g.moveTo(x - radius - 7, y);
+    g.quadraticCurveTo(x, y + radius, x + radius + 7, y);
+    g.quadraticCurveTo(x, y - radius, x - radius - 7, y);
+    g.close();
+    g.fill();
+    g.stroke();
+    g.fillColor = new Color(236, 112, 255, 245);
+    g.circle(x, y, 7);
+    g.fill();
+    if (cue.targetKind !== 'core') return;
+    g.strokeColor = new Color(115, 31, 133, 255);
+    g.lineWidth = 3;
+    g.moveTo(x - 11, y + 20);
+    g.lineTo(x + 3, y + 5);
+    g.lineTo(x - 5, y - 5);
+    g.lineTo(x + 12, y - 22);
+    g.stroke();
+  }
+
   private monsterTargetPosition(
     snapshot: LocalMatchSnapshot,
     monster: LocalMonsterSnapshot,
@@ -1012,7 +1110,8 @@ export class BattleView {
     spritePresented: boolean,
   ): void {
     if (player.eliminated || player.respawnRemaining > 0) return;
-    const scale = player.growth.heroScale;
+    const appearance = planHeroProgressionAppearance(player.resourceContribution.formStage);
+    const scale = player.growth.heroScale * appearance.scale;
     const visualPosition = positionActorOutsideHome(player.position, player.homePosition, 76);
     const x = visualPosition.x;
     const y = visualPosition.y;
@@ -1023,7 +1122,9 @@ export class BattleView {
       g.fillColor = new Color(16, 24, 31, 255);
       g.roundRect(x - bodyWidth / 2 - 3, y - bodyHeight / 2 - 3, bodyWidth + 6, bodyHeight + 6, 12);
       g.fill();
-      g.fillColor = color;
+      g.fillColor = appearance.damaged
+        ? new Color(110, 124, 132, 255)
+        : color;
       g.roundRect(x - bodyWidth / 2, y - bodyHeight / 2, bodyWidth, bodyHeight, 10);
       g.fill();
       g.fillColor = new Color(247, 206, 159, 255);
@@ -1036,12 +1137,6 @@ export class BattleView {
       g.close();
       g.fill();
 
-      const weaponLength = 25 + player.growth.weaponTier * 9;
-      g.strokeColor = accent;
-      g.lineWidth = 5 + player.growth.weaponTier;
-      g.moveTo(x + directionSign * bodyWidth * 0.35, y + 4);
-      g.lineTo(x + directionSign * weaponLength, y + 18);
-      g.stroke();
     }
 
     this.carryPresenter.draw(g, player, directionSign);
@@ -1052,6 +1147,166 @@ export class BattleView {
     g.fillColor = color;
     g.roundRect(x - 24, y + 48 * scale, 48 * hpRatio, 6, 3);
     g.fill();
+  }
+
+  private drawHeroProgressionOverlays(snapshot: LocalMatchSnapshot): void {
+    const g = this.heroOverlayGraphics;
+    g.node.setSiblingIndex(this.world.children.length - 1);
+    g.clear();
+    for (const teamId of snapshot.teamIds) {
+      const player = snapshot.players[teamId];
+      if (player.eliminated || player.respawnRemaining > 0) continue;
+      const appearance = planHeroProgressionAppearance(player.resourceContribution.formStage);
+      const scale = player.growth.heroScale * appearance.scale;
+      const position = positionActorOutsideHome(player.position, player.homePosition, 76);
+      const color = teamColor(teamId);
+      const accent = teamAccent(teamId);
+      if (appearance.auraRings > 0) {
+        for (let ring = 0; ring < appearance.auraRings; ring += 1) {
+          const pulse = this.effectsReduced ? 0 : Math.sin(snapshot.elapsedSeconds * 3.2 + ring) * 3;
+          g.strokeColor = ring === 0
+            ? new Color(color.r, color.g, color.b, 170)
+            : new Color(255, 211, 82, 205);
+          g.lineWidth = ring === 0 ? 4 : 3;
+          g.ellipse(position.x, position.y - 27 * scale, 37 * scale + ring * 10 + pulse, 13 + ring * 4);
+          g.stroke();
+        }
+      }
+      if (appearance.damaged) {
+        g.strokeColor = new Color(60, 68, 73, 235);
+        g.lineWidth = 5;
+        g.moveTo(position.x - 19 * scale, position.y + 8 * scale);
+        g.lineTo(position.x - 30 * scale, position.y - 11 * scale);
+        g.moveTo(position.x + 18 * scale, position.y - 1 * scale);
+        g.lineTo(position.x + 27 * scale, position.y - 20 * scale);
+        g.stroke();
+        g.fillColor = new Color(87, 98, 105, 225);
+        for (const side of [-1, 1]) {
+          g.moveTo(position.x + side * 17 * scale, position.y - 13 * scale);
+          g.lineTo(position.x + side * 31 * scale, position.y - 25 * scale);
+          g.lineTo(position.x + side * 22 * scale, position.y - 30 * scale);
+          g.close();
+          g.fill();
+        }
+      }
+      if (appearance.armorTier > 0) {
+        g.fillColor = appearance.armorTier === 2 ? accent : color;
+        g.strokeColor = new Color(45, 43, 38, 245);
+        g.lineWidth = 3;
+        for (const side of [-1, 1]) {
+          const shoulderX = position.x + side * 26 * scale;
+          g.moveTo(shoulderX, position.y + 18 * scale);
+          g.lineTo(shoulderX + side * (11 + appearance.armorTier * 4) * scale, position.y + 9 * scale);
+          g.lineTo(shoulderX + side * 8 * scale, position.y - 1 * scale);
+          g.lineTo(shoulderX - side * 5 * scale, position.y + 7 * scale);
+          g.close();
+          g.fill();
+          g.stroke();
+        }
+        if (appearance.armorTier === 2) {
+          g.strokeColor = new Color(255, 229, 139, 235);
+          g.lineWidth = 3;
+          g.moveTo(position.x - 13 * scale, position.y + 3 * scale);
+          g.lineTo(position.x, position.y - 15 * scale);
+          g.lineTo(position.x + 13 * scale, position.y + 3 * scale);
+          g.stroke();
+        }
+      }
+      this.drawDivineWeapon(g, player, position, scale, accent, snapshot.elapsedSeconds);
+    }
+  }
+
+  private drawDivineWeapon(
+    g: Graphics,
+    player: LocalPlayerSnapshot,
+    position: { readonly x: number; readonly y: number },
+    heroScale: number,
+    accent: Color,
+    elapsedSeconds: number,
+  ): void {
+    const profile = divineWeaponProfile(player.growth.weaponTier);
+    const facingAngle = player.facing === 'right'
+      ? 0.34
+      : player.facing === 'left'
+        ? Math.PI - 0.34
+        : player.facing === 'up' ? Math.PI * 0.42 : -Math.PI * 0.42;
+    const attackAge = elapsedSeconds - player.actionStartedAt;
+    const attackProgress = player.actionState === 'attack'
+      ? Math.min(1, Math.max(0, attackAge / 0.6))
+      : 0.5;
+    const sweepRadians = profile.arcDegrees * Math.PI / 180;
+    const angle = facingAngle + (0.5 - attackProgress) * sweepRadians * 0.76;
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    const px = -uy;
+    const py = ux;
+    const gripX = position.x + ux * 8 * heroScale;
+    const gripY = position.y + uy * 8 * heroScale;
+    const bladeStartX = gripX + ux * 10;
+    const bladeStartY = gripY + uy * 10;
+    const length = profile.length * (0.88 + heroScale * 0.12);
+    const tipX = bladeStartX + ux * length;
+    const tipY = bladeStartY + uy * length;
+
+    if (player.actionState === 'attack' && profile.trailAlpha > 0) {
+      const trailAlpha = Math.round(
+        205 * profile.trailAlpha * (player.weaponEmpowered ? 1 : 0.62) * Math.sin(Math.PI * attackProgress),
+      );
+      g.strokeColor = player.weaponEmpowered
+        ? new Color(255, 219, 91, trailAlpha)
+        : new Color(accent.r, accent.g, accent.b, trailAlpha);
+      g.lineWidth = profile.width * (player.weaponEmpowered ? 1.35 : 0.75);
+      const start = angle - sweepRadians * (player.weaponEmpowered ? 0.72 : 0.42);
+      g.arc(position.x, position.y, length + 18, start, angle, false);
+      g.stroke();
+    }
+
+    g.strokeColor = new Color(39, 34, 30, 255);
+    g.lineWidth = Math.max(5, profile.width * 0.46);
+    g.moveTo(position.x - ux * 7, position.y - uy * 7);
+    g.lineTo(bladeStartX, bladeStartY);
+    g.stroke();
+    g.strokeColor = accent;
+    g.lineWidth = 5;
+    g.moveTo(gripX + px * 10, gripY + py * 10);
+    g.lineTo(gripX - px * 10, gripY - py * 10);
+    g.stroke();
+
+    const halfWidth = profile.width / 2;
+    g.fillColor = profile.tier === 4
+      ? new Color(243, 230, 188, 255)
+      : new Color(195, 221, 229, 255);
+    g.strokeColor = new Color(41, 47, 51, 255);
+    g.lineWidth = 3;
+    g.moveTo(bladeStartX + px * halfWidth, bladeStartY + py * halfWidth);
+    if (profile.silhouette === 'broken') {
+      const brokenX = bladeStartX + ux * length * 0.72;
+      const brokenY = bladeStartY + uy * length * 0.72;
+      g.lineTo(brokenX + px * halfWidth, brokenY + py * halfWidth);
+      g.lineTo(brokenX - ux * 5, brokenY - uy * 5);
+      g.lineTo(brokenX - px * halfWidth, brokenY - py * halfWidth);
+    } else {
+      g.lineTo(tipX + px * halfWidth * 0.55, tipY + py * halfWidth * 0.55);
+      g.lineTo(tipX + ux * (profile.tier >= 3 ? 12 : 8), tipY + uy * (profile.tier >= 3 ? 12 : 8));
+      if (profile.tier >= 3) {
+        const notchX = bladeStartX + ux * length * 0.62;
+        const notchY = bladeStartY + uy * length * 0.62;
+        g.lineTo(notchX - px * halfWidth * 0.18, notchY - py * halfWidth * 0.18);
+      }
+      g.lineTo(tipX - px * halfWidth * 0.65, tipY - py * halfWidth * 0.65);
+    }
+    g.lineTo(bladeStartX - px * halfWidth, bladeStartY - py * halfWidth);
+    g.close();
+    g.fill();
+    g.stroke();
+
+    if (profile.tier >= 2) {
+      g.strokeColor = profile.tier === 4 ? new Color(255, 205, 68, 250) : accent;
+      g.lineWidth = profile.tier === 4 ? 4 : 2;
+      g.moveTo(bladeStartX, bladeStartY);
+      g.lineTo(tipX + ux * 4, tipY + uy * 4);
+      g.stroke();
+    }
   }
 
   private renderMonsters(

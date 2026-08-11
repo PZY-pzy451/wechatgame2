@@ -1,4 +1,5 @@
 import type { GrowthChoice, GrowthRoute, GrowthState } from './GrowthRules';
+import { divineWeaponProfile, type DivineWeaponSilhouette } from './DivineWeaponRules';
 
 export type GrowthPreviewMetric =
   | 'weapon-tier'
@@ -24,6 +25,8 @@ export type GrowthDecisionGlyph =
 export interface GrowthPreviewScene {
   readonly heroScalePercent: number;
   readonly weaponTier: number;
+  readonly weaponLength: number;
+  readonly weaponSilhouette: DivineWeaponSilhouette;
   readonly unitCount: number;
   readonly cartTier: number;
   readonly cargoCount: number;
@@ -143,9 +146,12 @@ function growthPreviewScene(
 ): GrowthPreviewScene {
   const cartTier = visualDelta.resourceCartTier ?? state.resourceCartTier;
   const coreTier = visualDelta.baseTier ?? state.baseTier;
+  const weapon = divineWeaponProfile(visualDelta.weaponTier ?? state.weaponTier);
   return {
     heroScalePercent: Math.round((visualDelta.heroScale ?? state.heroScale) * 100),
-    weaponTier: visualDelta.weaponTier ?? state.weaponTier,
+    weaponTier: weapon.tier,
+    weaponLength: weapon.length,
+    weaponSilhouette: weapon.silhouette,
     unitCount: visualDelta.squadVisualCount ?? state.armyCap,
     cartTier,
     cargoCount: cartTier <= 0 ? 0 : cartTier * 2,

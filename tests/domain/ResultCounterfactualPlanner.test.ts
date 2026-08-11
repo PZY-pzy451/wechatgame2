@@ -12,6 +12,8 @@ const totals = {
   retreats: 0,
   growthChoices: 0,
   buildsCompleted: 0,
+  buildingUpgrades: 0,
+  formStageUps: 0,
   buildCommitments: 0,
   recoveryObjectivesAssigned: 0,
   recoveryObjectivesReached: 0,
