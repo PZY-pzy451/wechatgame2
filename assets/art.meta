@@ -7,9 +7,14 @@
   "subMetas": {},
   "userData": {
     "isBundle": true,
+    "bundleConfigID": "default",
     "bundleName": "art",
     "priority": 6,
-    "compressionType": {},
-    "isRemoteBundle": false
+    "compressionType": {
+      "miniGame": "subpackage"
+    },
+    "isRemoteBundle": {
+      "miniGame": false
+    }
   }
 }

@@ -1,3 +1,11 @@
+import {
+  advanceCatchupTelemetry,
+  createCatchupTelemetry,
+  recordCatchupBonusMaterial,
+  snapshotCatchupTelemetry,
+  type CatchupTelemetrySnapshot,
+} from './CatchupTelemetry';
+
 export type PlaytestTeamId = 'blue' | 'red' | 'amber' | 'violet';
 
 export interface PlaytestTelemetryEvent {
@@ -23,17 +31,41 @@ export interface PlaytestTotals {
   readonly collected: number;
   readonly deposited: number;
   readonly dropped: number;
+  readonly largestSingleDrop: number;
   readonly defeats: number;
+  readonly skillsUsed: number;
   readonly retreats: number;
   readonly growthChoices: number;
   readonly buildsCompleted: number;
+  readonly buildCommitments: number;
+  readonly recoveryObjectivesAssigned: number;
+  readonly recoveryObjectivesReached: number;
+}
+
+export type GrowthDecisionSource = 'player' | 'bot' | 'timeout';
+
+export interface GrowthDecisionRecord {
+  readonly source: GrowthDecisionSource;
+  readonly decisionSeconds: number;
+  readonly cardSlot: 0 | 1 | 2;
+}
+
+export interface GrowthDecisionTotals {
+  readonly choices: number;
+  readonly playerChoices: number;
+  readonly botChoices: number;
+  readonly timeouts: number;
+  readonly totalDecisionSeconds: number;
+  readonly cardSlotCounts: readonly [number, number, number];
 }
 
 export interface PlaytestTelemetrySnapshot {
   readonly activeTeamIds: readonly PlaytestTeamId[];
   readonly milestones: Readonly<Record<PlaytestTeamId, PlaytestMilestones>>;
   readonly totals: Readonly<Record<PlaytestTeamId, PlaytestTotals>>;
+  readonly growthDecisions: Readonly<Record<PlaytestTeamId, GrowthDecisionTotals>>;
   readonly matchFinishedSeconds: number | null;
+  readonly catchup: CatchupTelemetrySnapshot;
 }
 
 export type PlaytestTelemetry = PlaytestTelemetrySnapshot;
@@ -59,10 +91,26 @@ function emptyTotals(): PlaytestTotals {
     collected: 0,
     deposited: 0,
     dropped: 0,
+    largestSingleDrop: 0,
     defeats: 0,
+    skillsUsed: 0,
     retreats: 0,
     growthChoices: 0,
     buildsCompleted: 0,
+    buildCommitments: 0,
+    recoveryObjectivesAssigned: 0,
+    recoveryObjectivesReached: 0,
+  };
+}
+
+function emptyGrowthDecisions(): GrowthDecisionTotals {
+  return {
+    choices: 0,
+    playerChoices: 0,
+    botChoices: 0,
+    timeouts: 0,
+    totalDecisionSeconds: 0,
+    cardSlotCounts: [0, 0, 0],
   };
 }
 
@@ -84,6 +132,15 @@ function createTotalsRecord(): Record<PlaytestTeamId, PlaytestTotals> {
   };
 }
 
+function createGrowthDecisionRecord(): Record<PlaytestTeamId, GrowthDecisionTotals> {
+  return {
+    blue: emptyGrowthDecisions(),
+    red: emptyGrowthDecisions(),
+    amber: emptyGrowthDecisions(),
+    violet: emptyGrowthDecisions(),
+  };
+}
+
 export function createPlaytestTelemetry(
   activeTeamIds: readonly PlaytestTeamId[],
 ): PlaytestTelemetry {
@@ -92,8 +149,61 @@ export function createPlaytestTelemetry(
     activeTeamIds: uniqueActiveTeamIds,
     milestones: createMilestoneRecord(),
     totals: createTotalsRecord(),
+    growthDecisions: createGrowthDecisionRecord(),
     matchFinishedSeconds: null,
+    catchup: createCatchupTelemetry(uniqueActiveTeamIds).teams,
   };
+}
+
+export function recordPlaytestGrowthDecision(
+  state: PlaytestTelemetry,
+  teamId: PlaytestTeamId,
+  decision: GrowthDecisionRecord,
+): PlaytestTelemetry {
+  if (!state.activeTeamIds.includes(teamId)) return state;
+  if (!Number.isFinite(decision.decisionSeconds) || decision.decisionSeconds < 0) {
+    throw new RangeError('decisionSeconds must be finite and non-negative');
+  }
+  if (![0, 1, 2].includes(decision.cardSlot)) {
+    throw new RangeError('cardSlot must be 0, 1, or 2');
+  }
+  const current = state.growthDecisions[teamId];
+  const slots = [...current.cardSlotCounts] as [number, number, number];
+  slots[decision.cardSlot] += 1;
+  const next: GrowthDecisionTotals = {
+    choices: current.choices + 1,
+    playerChoices: current.playerChoices + Number(decision.source === 'player'),
+    botChoices: current.botChoices + Number(decision.source === 'bot'),
+    timeouts: current.timeouts + Number(decision.source === 'timeout'),
+    totalDecisionSeconds: current.totalDecisionSeconds + decision.decisionSeconds,
+    cardSlotCounts: slots,
+  };
+  return {
+    ...state,
+    growthDecisions: { ...state.growthDecisions, [teamId]: next },
+  };
+}
+
+export function recordPlaytestCatchupActivity(
+  state: PlaytestTelemetry,
+  teamId: PlaytestTeamId,
+  wasActive: boolean,
+  isActive: boolean,
+  deltaSeconds: number,
+): PlaytestTelemetry {
+  const previous = { activeTeamIds: state.activeTeamIds, teams: state.catchup };
+  const catchup = advanceCatchupTelemetry(previous, teamId, wasActive, isActive, deltaSeconds);
+  return catchup === previous ? state : { ...state, catchup: catchup.teams };
+}
+
+export function recordPlaytestCatchupBonusMaterial(
+  state: PlaytestTelemetry,
+  teamId: PlaytestTeamId,
+  amount: number,
+): PlaytestTelemetry {
+  const previous = { activeTeamIds: state.activeTeamIds, teams: state.catchup };
+  const catchup = recordCatchupBonusMaterial(previous, teamId, amount);
+  return catchup === previous ? state : { ...state, catchup: catchup.teams };
 }
 
 function milestoneKeyFor(code: string): keyof PlaytestMilestones | null {
@@ -120,11 +230,28 @@ function updateTotals(totals: PlaytestTotals, event: PlaytestTelemetryEvent): Pl
   switch (event.code) {
     case 'COLLECT': return { ...totals, collected: totals.collected + value };
     case 'DEPOSIT': return { ...totals, deposited: totals.deposited + value };
-    case 'RESOURCE_DROPPED': return { ...totals, dropped: totals.dropped + value };
+    case 'RESOURCE_DROPPED': return {
+      ...totals,
+      dropped: totals.dropped + value,
+      largestSingleDrop: Math.max(totals.largestSingleDrop, value),
+    };
     case 'PLAYER_DEFEATED': return { ...totals, defeats: totals.defeats + 1 };
+    case 'ACTIVE_SKILL': return { ...totals, skillsUsed: totals.skillsUsed + 1 };
     case 'RETREAT_STARTED': return { ...totals, retreats: totals.retreats + 1 };
     case 'GROWTH_APPLIED': return { ...totals, growthChoices: totals.growthChoices + 1 };
     case 'BUILD_COMPLETE': return { ...totals, buildsCompleted: totals.buildsCompleted + 1 };
+    case 'BUILD_PRIORITY_CHANGED': return {
+      ...totals,
+      buildCommitments: totals.buildCommitments + 1,
+    };
+    case 'RECOVERY_OBJECTIVE_ASSIGNED': return {
+      ...totals,
+      recoveryObjectivesAssigned: totals.recoveryObjectivesAssigned + 1,
+    };
+    case 'RECOVERY_OBJECTIVE_REACHED': return {
+      ...totals,
+      recoveryObjectivesReached: totals.recoveryObjectivesReached + 1,
+    };
     default: return totals;
   }
 }
@@ -180,6 +307,13 @@ export function snapshotPlaytestTelemetry(
       amber: { ...state.totals.amber },
       violet: { ...state.totals.violet },
     },
+    growthDecisions: {
+      blue: { ...state.growthDecisions.blue, cardSlotCounts: [...state.growthDecisions.blue.cardSlotCounts] as [number, number, number] },
+      red: { ...state.growthDecisions.red, cardSlotCounts: [...state.growthDecisions.red.cardSlotCounts] as [number, number, number] },
+      amber: { ...state.growthDecisions.amber, cardSlotCounts: [...state.growthDecisions.amber.cardSlotCounts] as [number, number, number] },
+      violet: { ...state.growthDecisions.violet, cardSlotCounts: [...state.growthDecisions.violet.cardSlotCounts] as [number, number, number] },
+    },
     matchFinishedSeconds: state.matchFinishedSeconds,
+    catchup: snapshotCatchupTelemetry({ activeTeamIds: state.activeTeamIds, teams: state.catchup }),
   };
 }

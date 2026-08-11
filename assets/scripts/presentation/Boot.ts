@@ -16,6 +16,7 @@ import {
 import type { SpriteFrame } from 'cc';
 
 import type { GrowthRoute } from '../domain/GrowthRules';
+import { createPlaytestReport, type PlaytestReport } from '../domain/PlaytestReport';
 import { parseQaOptions, type QaOptions } from '../domain/QaMode';
 import { simulationDelta } from '../domain/RuntimeActivity';
 import {
@@ -66,6 +67,8 @@ interface QaBridge {
     readonly error: string | null;
   };
   readonly accessibility: AccessibilitySettings;
+  readonly exportPlaytestReport: () => PlaytestReport;
+  readonly setSimulationTimeScale: (scale: number) => boolean;
 }
 
 @ccclass('Boot')
@@ -107,9 +110,10 @@ export class Boot extends Component {
 
   protected update(deltaSeconds: number): void {
     const activeDelta = simulationDelta(deltaSeconds, this.appSuspended, this.simulationTimeScale);
-    if (activeDelta <= 0) return;
-    if (!this.touchJoystickActive) this.applyKeyboardMovement();
-    this.simulation.update(activeDelta);
+    if (activeDelta > 0) {
+      if (!this.touchJoystickActive) this.applyKeyboardMovement();
+      this.simulation.update(activeDelta);
+    }
     const snapshot = this.simulation.getSnapshot();
     this.feedbackController.consume(snapshot);
     this.musicController.consume(snapshot, activeDelta);
@@ -136,6 +140,12 @@ export class Boot extends Component {
         error: this.musicController.loadError,
       },
       accessibility: this.accessibility,
+      exportPlaytestReport: () => createPlaytestReport(snapshot),
+      setSimulationTimeScale: (scale) => {
+        if (!Number.isFinite(scale) || scale < 0 || scale > 4) return false;
+        this.simulationTimeScale = scale;
+        return true;
+      },
     };
   }
 
@@ -173,6 +183,7 @@ export class Boot extends Component {
       playerCount: qa.playerCount,
       botTeams: qa.autoplay ? teams : teams.filter((teamId) => teamId !== 'blue'),
       phaseDurationScale: qa.fast ? 0.05 : 1,
+      paceProfile: qa.paceProfile,
     });
     this.battleView = new BattleView(this.node, {
       chooseGrowth: (route) => this.chooseGrowth(route),

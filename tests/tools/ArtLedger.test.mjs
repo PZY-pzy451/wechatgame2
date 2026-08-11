@@ -55,6 +55,23 @@ describe('art ledger', () => {
     expect(errors).toContain('integrated asset has no runtime file: AD-001');
   });
 
+  it('rejects missing or escaping source files when file validation is enabled', () => {
+    const errors = validateArtLedger([{
+      ...valid,
+      status: 'approved',
+      sourceFiles: [
+        'art_source/approved/AD-001/missing.png',
+        '../outside.png',
+      ],
+    }], ['AD-001'], {
+      projectRoot: '/project',
+      pathExists: () => false,
+    });
+
+    expect(errors).toContain('approved asset source file does not exist: AD-001: art_source/approved/AD-001/missing.png');
+    expect(errors).toContain('approved asset source file escapes project root: AD-001: ../outside.png');
+  });
+
   it('extracts the 142 case-sensitive asset rows from requirement 002', () => {
     const markdown = readFileSync(
       'docs/requirements/002-art-asset-production-list-and-prompts.md',

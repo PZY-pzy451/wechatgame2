@@ -7,6 +7,9 @@ const edge = process.env.EDGE_PATH ??
 const port = Number(process.env.CDP_PORT ?? 9331);
 const requestedUrl = process.argv[2] ?? 'http://127.0.0.1:7456/';
 const output = resolve(process.argv[3] ?? '.artifacts/qa/web-capture.png');
+const reportOutput = process.env.CAPTURE_REPORT_PATH === undefined
+  ? null
+  : resolve(process.env.CAPTURE_REPORT_PATH);
 const settleMs = Number(process.env.CAPTURE_WAIT_MS ?? 500);
 const targetPhase = process.env.CAPTURE_PHASE;
 const targetWave = parseTargetWave(process.env.CAPTURE_WAVE);
@@ -76,11 +79,12 @@ try {
   ]);
   await cdp.send('Page.navigate', { url });
   await waitForQaBridge(cdp, 20000);
-  if (new URL(url).searchParams.get('graybox') !== '1') await waitForArtLoaded(cdp, 20000);
-  const viewport = await readViewport(cdp);
   if (targetPhase !== undefined || targetWave !== null) {
     await waitForState(cdp, targetPhase, targetWave, captureTimeoutMs);
+    await pauseQaSimulation(cdp);
   }
+  if (new URL(url).searchParams.get('graybox') !== '1') await waitForArtLoaded(cdp, 20000);
+  const viewport = await readViewport(cdp);
   if (openSettings) {
     if (!await waitForSettingsVisible(cdp, 2500)) {
       throw new Error('settings panel did not open in explicit QA settings mode');
@@ -100,7 +104,12 @@ try {
     captureBeyondViewport: false,
   });
   await writeFile(output, Buffer.from(screenshot.data, 'base64'));
-  console.log(JSON.stringify({ output, viewport, qa, errors }, null, 2));
+  if (reportOutput !== null) {
+    const report = await readPlaytestReport(cdp);
+    await mkdir(dirname(reportOutput), { recursive: true });
+    await writeFile(reportOutput, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  }
+  console.log(JSON.stringify({ output, reportOutput, viewport, qa, errors }, null, 2));
   await cdp.close();
 } finally {
   browserProcess.kill();
@@ -215,6 +224,28 @@ async function readQaBridge(cdp) {
     returnByValue: true,
   });
   return result.result?.value ?? null;
+}
+
+async function readPlaytestReport(cdp) {
+  const result = await cdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      const exporter = globalThis.__SHANHAI_QA__?.exportPlaytestReport;
+      if (typeof exporter !== 'function') return null;
+      return exporter();
+    })()`,
+    returnByValue: true,
+  });
+  const report = result.result?.value ?? null;
+  if (report === null) throw new Error('QA playtest report exporter is unavailable');
+  return report;
+}
+
+async function pauseQaSimulation(cdp) {
+  const result = await cdp.send('Runtime.evaluate', {
+    expression: `globalThis.__SHANHAI_QA__?.setSimulationTimeScale?.(0) ?? false`,
+    returnByValue: true,
+  });
+  if (result.result?.value !== true) throw new Error('QA simulation pause was rejected');
 }
 
 function parseGrowthChoiceIndex(value) {

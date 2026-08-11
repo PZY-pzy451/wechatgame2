@@ -104,4 +104,22 @@ describe('15-minute automated local match', () => {
       maximumMonsters,
     }));
   });
+
+  it('finishes the four-side compact QA experiment inside its target session window', () => {
+    const simulation = new LocalMatchSimulation({
+      playerCount: 4,
+      botTeams: ['blue', 'red', 'amber', 'violet'],
+      seed: 20260809,
+      paceProfile: 'compact',
+    });
+    for (let scheduledTenths = 1; scheduledTenths <= 7_000; scheduledTenths += 1) {
+      simulation.update(0.1);
+    }
+
+    const snapshot = simulation.getSnapshot();
+    expect(snapshot.match.phase).toBe(MatchPhase.Finished);
+    expect(snapshot.elapsedSeconds).toBeGreaterThan(400);
+    expect(snapshot.elapsedSeconds).toBeLessThan(560);
+    expect(snapshot.paceProfile).toBe('compact');
+  });
 });

@@ -4,11 +4,40 @@ from PIL import Image
 
 from tools.art.process_art import (
     extract_subject_from_anchor,
+    isolate_dominant_alpha_subject,
     normalize_transparent_sprite,
+    resize_transparent_frame,
     slice_frames,
     slice_proportional_frames,
     validate_alpha_corners,
 )
+
+
+def test_isolate_dominant_alpha_subject_removes_adjacent_stage_fragments_without_reframing(
+    tmp_path: Path,
+) -> None:
+    source = Image.new("RGBA", (96, 64), (0, 0, 0, 0))
+    for x in range(18, 58):
+        for y in range(12, 58):
+            source.putpixel((x, y), (38, 96, 176, 255))
+    for x in range(76, 92):
+        for y in range(18, 50):
+            source.putpixel((x, y), (224, 126, 48, 255))
+    source.putpixel((6, 6), (255, 255, 255, 255))
+    source_path = tmp_path / "contaminated.png"
+    output_path = tmp_path / "isolated.png"
+    source.save(source_path)
+
+    isolate_dominant_alpha_subject(source_path, output_path)
+
+    with Image.open(output_path) as isolated:
+        assert isolated.mode == "RGBA"
+        assert isolated.size == (96, 64)
+        assert isolated.getchannel("A").getbbox() == (18, 12, 58, 58)
+        assert isolated.getpixel((30, 30)) == (38, 96, 176, 255)
+        assert isolated.getpixel((80, 30))[3] == 0
+        assert isolated.getpixel((6, 6))[3] == 0
+    assert validate_alpha_corners(output_path, (96, 64)) == []
 
 
 def test_normalize_transparent_sprite_trims_scales_and_bottom_aligns(tmp_path: Path) -> None:
@@ -129,3 +158,45 @@ def test_extract_subject_removes_paper_and_guide_marks(tmp_path: Path) -> None:
         assert sprite.getpixel((32, 25))[3] > 0
         assert sprite.getpixel((32, 2))[3] == 0
     assert validate_alpha_corners(output_path, (64, 64)) == []
+
+
+def test_resize_transparent_frame_preserves_shared_sheet_coordinates(tmp_path: Path) -> None:
+    source = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+    for x in range(20, 40):
+        for y in range(50, 90):
+            source.putpixel((x, y), (40, 90, 180, 255))
+    source_path = tmp_path / "frame.png"
+    output_path = tmp_path / "resized.png"
+    source.save(source_path)
+
+    resize_transparent_frame(source_path, output_path, width=50, height=50)
+
+    with Image.open(output_path) as resized:
+        assert resized.size == (50, 50)
+        assert resized.mode == "RGBA"
+        bounds = resized.getchannel("A").getbbox()
+        assert bounds is not None
+        assert 6 <= bounds[0] <= 12
+        assert 18 <= bounds[2] <= 24
+        assert 21 <= bounds[1] <= 27
+        assert 43 <= bounds[3] <= 49
+    assert validate_alpha_corners(output_path, (50, 50)) == []
+
+
+def test_resize_transparent_frame_adds_safe_inset_for_near_edge_antialiasing(tmp_path: Path) -> None:
+    source = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+    for x in range(1, 40):
+        for y in range(20, 80):
+            source.putpixel((x, y), (255, 240, 180, 255))
+    source_path = tmp_path / "near-edge.png"
+    output_path = tmp_path / "safe.png"
+    source.save(source_path)
+
+    resize_transparent_frame(source_path, output_path, width=50, height=50, padding=4)
+
+    assert validate_alpha_corners(output_path, (50, 50)) == []
+    with Image.open(output_path) as resized:
+        bounds = resized.getchannel("A").getbbox()
+        assert bounds is not None
+        assert bounds[0] >= 4
+        assert bounds[2] <= 46

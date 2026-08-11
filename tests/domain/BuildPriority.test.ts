@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceBuildCommitment,
+  createBuildCommitmentState,
   selectNearbyBuildPriority,
   sortBuildSitesByPriority,
 } from '../../assets/scripts/domain/BuildPriority';
@@ -25,6 +27,77 @@ function site(
 }
 
 describe('BuildPriority', () => {
+  it('turns entering a fixed site into one ten-second commitment, then restores default', () => {
+    const candidates = [site('own-barracks', 'blue', 'barracks', 40, 0)];
+    const initial = createBuildCommitmentState('tower');
+    const entered = advanceBuildCommitment(
+      initial,
+      { teamId: 'blue', position: { x: 0, y: 0 } },
+      candidates,
+      62,
+      0,
+      10,
+    );
+
+    expect(entered).toMatchObject({
+      preferred: 'barracks',
+      remainingSeconds: 10,
+      activeSiteId: 'own-barracks',
+      nearbySiteId: 'own-barracks',
+      commitmentStarted: true,
+    });
+    const left = advanceBuildCommitment(
+      entered,
+      { teamId: 'blue', position: { x: 200, y: 0 } },
+      candidates,
+      62,
+      4,
+      10,
+    );
+    expect(left).toMatchObject({ preferred: 'barracks', remainingSeconds: 6 });
+    const expired = advanceBuildCommitment(
+      left,
+      { teamId: 'blue', position: { x: 200, y: 0 } },
+      candidates,
+      62,
+      6,
+      10,
+    );
+    expect(expired).toMatchObject({
+      preferred: 'tower',
+      remainingSeconds: 0,
+      activeSiteId: null,
+      commitmentStarted: false,
+    });
+  });
+
+  it('does not continuously recommit while standing inside the same site', () => {
+    const candidates = [site('own-barracks', 'blue', 'barracks', 40, 0)];
+    const entered = advanceBuildCommitment(
+      createBuildCommitmentState('tower'),
+      { teamId: 'blue', position: { x: 0, y: 0 } },
+      candidates,
+      62,
+      0,
+      10,
+    );
+    const expiredInside = advanceBuildCommitment(
+      entered,
+      { teamId: 'blue', position: { x: 0, y: 0 } },
+      candidates,
+      62,
+      10,
+      10,
+    );
+
+    expect(expiredInside).toMatchObject({
+      preferred: 'tower',
+      remainingSeconds: 0,
+      nearbySiteId: 'own-barracks',
+      commitmentStarted: false,
+    });
+  });
+
   it('selects the nearest own site within the radius and ignores enemy sites', () => {
     const candidates = [
       site('enemy-barracks', 'red', 'barracks', 4, 0),

@@ -1,153 +1,3740 @@
 {
   "version": 1,
   "sprites": [
-    { "assetId": "ENV-BASEPAD-001", "frames": ["env_basepad_001_frame_000", "env_basepad_001_frame_001", "env_basepad_001_frame_002", "env_basepad_001_frame_003"] },
-    { "assetId": "ENV-BOUNDARY-GATE-001", "frames": ["env_boundary_gate_001"] },
-    { "assetId": "ENV-CENTER-001", "frames": ["env_center_001_frame_000", "env_center_001_frame_001", "env_center_001_frame_002", "env_center_001_frame_003"] },
-    { "assetId": "ENV-CENTER-OVERLAY-001", "frames": ["env_center_overlay_001_frame_000", "env_center_overlay_001_frame_001", "env_center_overlay_001_frame_002", "env_center_overlay_001_frame_003"] },
-    { "assetId": "ENV-DECAL-001", "frames": ["env_decal_001_frame_000", "env_decal_001_frame_001", "env_decal_001_frame_002", "env_decal_001_frame_003", "env_decal_001_frame_004", "env_decal_001_frame_005"] },
-    { "assetId": "ENV-EDGE-001", "frames": ["env_edge_001_frame_000", "env_edge_001_frame_001", "env_edge_001_frame_002", "env_edge_001_frame_003", "env_edge_001_frame_004", "env_edge_001_frame_005"] },
-    { "assetId": "ENV-GROUND-001", "frames": ["env_ground_001"] },
-    { "assetId": "ENV-RESPAWN-001", "frames": ["env_respawn_001"] },
-    { "assetId": "ENV-ROAD-001", "frames": ["env_road_001_frame_000", "env_road_001_frame_001", "env_road_001_frame_002", "env_road_001_frame_003", "env_road_001_frame_004", "env_road_001_frame_005", "env_road_001_frame_006", "env_road_001_frame_007", "env_road_001_frame_008"] },
-    { "assetId": "ENV-ROCK-001", "frames": ["env_rock_001_frame_000", "env_rock_001_frame_001", "env_rock_001_frame_002", "env_rock_001_frame_003", "env_rock_001_frame_004", "env_rock_001_frame_005"] },
-    { "assetId": "ENV-SHADOW-001", "frames": ["env_shadow_001_frame_000", "env_shadow_001_frame_001", "env_shadow_001_frame_002", "env_shadow_001_frame_003", "env_shadow_001_frame_004"] },
-    { "assetId": "ENV-TERRITORY-001", "frames": ["env_territory_001_frame_000", "env_territory_001_frame_001", "env_territory_001_frame_002"] },
-    { "assetId": "ENV-VEG-001", "frames": ["env_veg_001_frame_000", "env_veg_001_frame_001", "env_veg_001_frame_002", "env_veg_001_frame_003", "env_veg_001_frame_004", "env_veg_001_frame_005", "env_veg_001_frame_006", "env_veg_001_frame_007"] },
-    { "assetId": "BLD-BARRACKS-001", "frames": ["bld_barracks_001_frame_000", "bld_barracks_001_frame_001", "bld_barracks_001_frame_002"] },
-    { "assetId": "BLD-BUILD-001", "frames": ["bld_build_001"] },
-    { "assetId": "BLD-CORE-001", "frames": ["bld_core_001_frame_000", "bld_core_001_frame_001", "bld_core_001_frame_002"] },
-    { "assetId": "BLD-DAMAGE-001", "frames": ["bld_damage_001_frame_000", "bld_damage_001_frame_001", "bld_damage_001_frame_002", "bld_damage_001_frame_003", "bld_damage_001_frame_004", "bld_damage_001_frame_005"] },
-    { "assetId": "BLD-FUND-001", "frames": ["bld_fund_001_frame_000", "bld_fund_001_frame_001", "bld_fund_001_frame_002"] },
-    { "assetId": "BLD-MARKER-001", "frames": ["bld_marker_001_frame_000", "bld_marker_001_frame_001", "bld_marker_001_frame_002"] },
-    { "assetId": "BLD-RUIN-001", "frames": ["bld_ruin_001_frame_000", "bld_ruin_001_frame_001", "bld_ruin_001_frame_002"] },
-    { "assetId": "BLD-SITE-001", "frames": ["bld_site_001_frame_000", "bld_site_001_frame_001", "bld_site_001_frame_002"] },
-    { "assetId": "BLD-TOWER-001", "frames": ["bld_tower_001_frame_000", "bld_tower_001_frame_001", "bld_tower_001_frame_002"] },
-    { "assetId": "BLD-UPGRADE-001", "frames": ["bld_upgrade_001"] },
-    { "assetId": "RES-CART-001", "frames": ["res_cart_001"] },
-    { "assetId": "RES-CART-002", "frames": ["res_cart_002"] },
-    { "assetId": "RES-CART-CARGO-001", "frames": ["res_cart_cargo_001_frame_000", "res_cart_cargo_001_frame_001", "res_cart_cargo_001_frame_002", "res_cart_cargo_001_frame_003"] },
-    { "assetId": "RES-DROP-001", "frames": ["res_drop_001_frame_000", "res_drop_001_frame_001", "res_drop_001_frame_002"] },
-    { "assetId": "RES-MATERIAL-001", "frames": ["res_material_001_frame_000", "res_material_001_frame_001", "res_material_001_frame_002", "res_material_001_frame_003"] },
-    { "assetId": "RES-SOUL-001", "frames": ["res_soul_001_frame_000", "res_soul_001_frame_001", "res_soul_001_frame_002", "res_soul_001_frame_003"] },
-    { "assetId": "RES-TOKEN-001", "frames": ["res_token_001_frame_000", "res_token_001_frame_001"] }
+    {
+      "assetId": "ENV-BASEPAD-001",
+      "frames": [
+        "env_basepad_001_frame_000",
+        "env_basepad_001_frame_001",
+        "env_basepad_001_frame_002",
+        "env_basepad_001_frame_003"
+      ]
+    },
+    {
+      "assetId": "ENV-BOUNDARY-GATE-001",
+      "frames": [
+        "env_boundary_gate_001"
+      ]
+    },
+    {
+      "assetId": "ENV-CENTER-001",
+      "frames": [
+        "env_center_001_frame_000",
+        "env_center_001_frame_001",
+        "env_center_001_frame_002",
+        "env_center_001_frame_003"
+      ]
+    },
+    {
+      "assetId": "ENV-CENTER-OVERLAY-001",
+      "frames": [
+        "env_center_overlay_001_frame_000",
+        "env_center_overlay_001_frame_001",
+        "env_center_overlay_001_frame_002",
+        "env_center_overlay_001_frame_003"
+      ]
+    },
+    {
+      "assetId": "ENV-DECAL-001",
+      "frames": [
+        "env_decal_001_frame_000",
+        "env_decal_001_frame_001",
+        "env_decal_001_frame_002",
+        "env_decal_001_frame_003",
+        "env_decal_001_frame_004",
+        "env_decal_001_frame_005"
+      ]
+    },
+    {
+      "assetId": "ENV-EDGE-001",
+      "frames": [
+        "env_edge_001_frame_000",
+        "env_edge_001_frame_001",
+        "env_edge_001_frame_002",
+        "env_edge_001_frame_003",
+        "env_edge_001_frame_004",
+        "env_edge_001_frame_005"
+      ]
+    },
+    {
+      "assetId": "ENV-GROUND-001",
+      "frames": [
+        "env_ground_001"
+      ]
+    },
+    {
+      "assetId": "ENV-RESPAWN-001",
+      "frames": [
+        "env_respawn_001"
+      ]
+    },
+    {
+      "assetId": "ENV-ROAD-001",
+      "frames": [
+        "env_road_001_frame_000",
+        "env_road_001_frame_001",
+        "env_road_001_frame_002",
+        "env_road_001_frame_003",
+        "env_road_001_frame_004",
+        "env_road_001_frame_005",
+        "env_road_001_frame_006",
+        "env_road_001_frame_007",
+        "env_road_001_frame_008"
+      ]
+    },
+    {
+      "assetId": "ENV-ROCK-001",
+      "frames": [
+        "env_rock_001_frame_000",
+        "env_rock_001_frame_001",
+        "env_rock_001_frame_002",
+        "env_rock_001_frame_003",
+        "env_rock_001_frame_004",
+        "env_rock_001_frame_005"
+      ]
+    },
+    {
+      "assetId": "ENV-SHADOW-001",
+      "frames": [
+        "env_shadow_001_frame_000",
+        "env_shadow_001_frame_001",
+        "env_shadow_001_frame_002",
+        "env_shadow_001_frame_003",
+        "env_shadow_001_frame_004"
+      ]
+    },
+    {
+      "assetId": "ENV-TERRITORY-001",
+      "frames": [
+        "env_territory_001_frame_000",
+        "env_territory_001_frame_001",
+        "env_territory_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "ENV-VEG-001",
+      "frames": [
+        "env_veg_001_frame_000",
+        "env_veg_001_frame_001",
+        "env_veg_001_frame_002",
+        "env_veg_001_frame_003",
+        "env_veg_001_frame_004",
+        "env_veg_001_frame_005",
+        "env_veg_001_frame_006",
+        "env_veg_001_frame_007"
+      ]
+    },
+    {
+      "assetId": "BLD-BARRACKS-001",
+      "frames": [
+        "bld_barracks_001_frame_000",
+        "bld_barracks_001_frame_001",
+        "bld_barracks_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "BLD-BUILD-001",
+      "frames": [
+        "bld_build_001"
+      ]
+    },
+    {
+      "assetId": "BLD-CORE-001",
+      "frames": [
+        "bld_core_001_frame_000",
+        "bld_core_001_frame_001",
+        "bld_core_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "BLD-DAMAGE-001",
+      "frames": [
+        "bld_damage_001_frame_000",
+        "bld_damage_001_frame_001",
+        "bld_damage_001_frame_002",
+        "bld_damage_001_frame_003",
+        "bld_damage_001_frame_004",
+        "bld_damage_001_frame_005"
+      ]
+    },
+    {
+      "assetId": "BLD-FUND-001",
+      "frames": [
+        "bld_fund_001_frame_000",
+        "bld_fund_001_frame_001",
+        "bld_fund_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "BLD-MARKER-001",
+      "frames": [
+        "bld_marker_001_frame_000",
+        "bld_marker_001_frame_001",
+        "bld_marker_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "BLD-RUIN-001",
+      "frames": [
+        "bld_ruin_001_frame_000",
+        "bld_ruin_001_frame_001",
+        "bld_ruin_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "BLD-SITE-001",
+      "frames": [
+        "bld_site_001_frame_000",
+        "bld_site_001_frame_001",
+        "bld_site_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "BLD-TOWER-001",
+      "frames": [
+        "bld_tower_001_frame_000",
+        "bld_tower_001_frame_001",
+        "bld_tower_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "BLD-UPGRADE-001",
+      "frames": [
+        "bld_upgrade_001"
+      ]
+    },
+    {
+      "assetId": "RES-CART-001",
+      "frames": [
+        "res_cart_001"
+      ]
+    },
+    {
+      "assetId": "RES-CART-002",
+      "frames": [
+        "res_cart_002"
+      ]
+    },
+    {
+      "assetId": "RES-CART-CARGO-001",
+      "frames": [
+        "res_cart_cargo_001_frame_000",
+        "res_cart_cargo_001_frame_001",
+        "res_cart_cargo_001_frame_002",
+        "res_cart_cargo_001_frame_003"
+      ]
+    },
+    {
+      "assetId": "RES-DROP-001",
+      "frames": [
+        "res_drop_001_frame_000",
+        "res_drop_001_frame_001",
+        "res_drop_001_frame_002"
+      ]
+    },
+    {
+      "assetId": "RES-MATERIAL-001",
+      "frames": [
+        "res_material_001_frame_000",
+        "res_material_001_frame_001",
+        "res_material_001_frame_002",
+        "res_material_001_frame_003"
+      ]
+    },
+    {
+      "assetId": "RES-SOUL-001",
+      "frames": [
+        "res_soul_001_frame_000",
+        "res_soul_001_frame_001",
+        "res_soul_001_frame_002",
+        "res_soul_001_frame_003"
+      ]
+    },
+    {
+      "assetId": "RES-TOKEN-001",
+      "frames": [
+        "res_token_001_frame_000",
+        "res_token_001_frame_001"
+      ]
+    }
   ],
   "actors": [
     {
       "assetId": "HERO-BLUE",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_blue_idle_down_00"] },
-        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_blue_idle_up_00"] },
-        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_blue_idle_right_00"] },
-        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_blue_idle_left_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_blue_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_blue_idle_up_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_blue_idle_right_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "left",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_blue_idle_left_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_blue_move_right_00",
+            "hero_blue_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "hero_blue_attack_right_00",
+            "hero_blue_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_blue_move_right_00",
+            "hero_blue_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_blue_attack_right_00",
+            "hero_blue_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_blue_move_right_00",
+            "hero_blue_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_blue_attack_right_00",
+            "hero_blue_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_blue_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_blue_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_blue_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_blue_idle_up_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "HERO-RED",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_red_idle_down_00"] },
-        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_red_idle_up_00"] },
-        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_red_idle_right_00"] },
-        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_red_idle_left_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_red_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_red_idle_up_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_red_idle_right_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "left",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_red_idle_left_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_red_move_right_00",
+            "hero_red_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "hero_red_attack_right_00",
+            "hero_red_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_red_move_right_00",
+            "hero_red_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_red_attack_right_00",
+            "hero_red_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_red_move_right_00",
+            "hero_red_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_red_attack_right_00",
+            "hero_red_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_red_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_red_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_red_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_red_idle_up_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "HERO-AMBER",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_amber_idle_down_00"] },
-        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_amber_idle_up_00"] },
-        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_amber_idle_right_00"] },
-        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_amber_idle_left_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_amber_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_amber_idle_up_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_amber_idle_right_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "left",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_amber_idle_left_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_amber_move_right_00",
+            "hero_amber_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "hero_amber_attack_right_00",
+            "hero_amber_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_amber_move_right_00",
+            "hero_amber_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_amber_attack_right_00",
+            "hero_amber_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_amber_move_right_00",
+            "hero_amber_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_amber_attack_right_00",
+            "hero_amber_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_amber_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_amber_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_amber_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_amber_idle_up_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "HERO-VIOLET",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["hero_violet_idle_down_00"] },
-        { "action": "idle", "facing": "up", "fps": 6, "loop": true, "frames": ["hero_violet_idle_up_00"] },
-        { "action": "idle", "facing": "right", "fps": 6, "loop": true, "frames": ["hero_violet_idle_right_00"] },
-        { "action": "idle", "facing": "left", "fps": 6, "loop": true, "frames": ["hero_violet_idle_left_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_violet_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_violet_idle_up_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_violet_idle_right_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "idle",
+          "facing": "left",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "hero_violet_idle_left_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_violet_move_right_00",
+            "hero_violet_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "hero_violet_attack_right_00",
+            "hero_violet_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_violet_move_right_00",
+            "hero_violet_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_violet_attack_right_00",
+            "hero_violet_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_violet_move_right_00",
+            "hero_violet_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "hero_violet_attack_right_00",
+            "hero_violet_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "defeat",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "respawn",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "hero_violet_idle_up_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_violet_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_violet_idle_right_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "hero_violet_idle_up_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "SQUAD-001",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_001_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "squad_001_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_001_move_right_00",
+            "squad_001_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "squad_001_attack_right_00",
+            "squad_001_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_001_move_right_00",
+            "squad_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_001_attack_right_00",
+            "squad_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_001_move_right_00",
+            "squad_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_001_attack_right_00",
+            "squad_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_001_idle_down_00"
+          ]
+        }
       ]
     },
     {
       "assetId": "SQUAD-002",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_002_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "squad_002_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_002_move_right_00",
+            "squad_002_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "squad_002_attack_right_00",
+            "squad_002_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_002_move_right_00",
+            "squad_002_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_002_attack_right_00",
+            "squad_002_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_002_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_002_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_002_move_right_00",
+            "squad_002_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_002_attack_right_00",
+            "squad_002_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_002_idle_down_00"
+          ]
+        }
       ]
     },
     {
       "assetId": "SQUAD-003",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_003_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "squad_003_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "squad_003_move_right_00",
+            "squad_003_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "squad_003_attack_right_00",
+            "squad_003_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_003_move_right_00",
+            "squad_003_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_003_attack_right_00",
+            "squad_003_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_003_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_003_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_003_move_right_00",
+            "squad_003_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_003_attack_right_00",
+            "squad_003_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_003_idle_down_00"
+          ]
+        }
       ]
     },
     {
       "assetId": "SQUAD-004",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["squad_004_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "squad_004_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "squad_004_move_right_00",
+            "squad_004_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "squad_004_attack_right_00",
+            "squad_004_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_004_move_right_00",
+            "squad_004_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_004_attack_right_00",
+            "squad_004_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_004_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "squad_004_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_004_move_right_00",
+            "squad_004_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "squad_004_attack_right_00",
+            "squad_004_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "skill",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "skill",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreatCharge",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "provenance": "procedural",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "squad_004_idle_down_00"
+          ]
+        }
       ]
     },
     {
       "assetId": "MON-MELEE-001",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_melee_001_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_move_right_00",
+            "mon_melee_001_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_attack_right_00",
+            "mon_melee_001_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_move_right_00",
+            "mon_melee_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_attack_right_00",
+            "mon_melee_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_move_right_00",
+            "mon_melee_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_attack_right_00",
+            "mon_melee_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "MON-MELEE-002",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_melee_002_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_move_right_00",
+            "mon_melee_002_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_attack_right_00",
+            "mon_melee_002_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_move_right_00",
+            "mon_melee_002_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_attack_right_00",
+            "mon_melee_002_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_move_right_00",
+            "mon_melee_002_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_attack_right_00",
+            "mon_melee_002_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_002_idle_down_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "MON-MELEE-003",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_melee_003_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_move_right_00",
+            "mon_melee_003_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 5,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_attack_right_00",
+            "mon_melee_003_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_move_right_00",
+            "mon_melee_003_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_attack_right_00",
+            "mon_melee_003_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_move_right_00",
+            "mon_melee_003_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_attack_right_00",
+            "mon_melee_003_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_melee_003_idle_down_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "MON-RANGED-001",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_ranged_001_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 7,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_move_right_00",
+            "mon_ranged_001_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_attack_right_00",
+            "mon_ranged_001_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_move_right_00",
+            "mon_ranged_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_attack_right_00",
+            "mon_ranged_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_move_right_00",
+            "mon_ranged_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_attack_right_00",
+            "mon_ranged_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_ranged_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "MON-SIEGE-001",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_siege_001_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_move_right_00",
+            "mon_siege_001_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_attack_right_00",
+            "mon_siege_001_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_move_right_00",
+            "mon_siege_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_attack_right_00",
+            "mon_siege_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_move_right_00",
+            "mon_siege_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_attack_right_00",
+            "mon_siege_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_siege_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "MON-ELITE-001",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_elite_001_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 7,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_move_right_00",
+            "mon_elite_001_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_attack_right_00",
+            "mon_elite_001_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_move_right_00",
+            "mon_elite_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_attack_right_00",
+            "mon_elite_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_move_right_00",
+            "mon_elite_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_attack_right_00",
+            "mon_elite_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_elite_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        }
       ]
     },
     {
       "assetId": "MON-BOSS-001",
-      "anchor": { "x": 0.5, "y": 0 },
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
       "animations": [
-        { "action": "idle", "facing": "down", "fps": 6, "loop": true, "frames": ["mon_boss_001_idle_down_00"] }
+        {
+          "action": "idle",
+          "facing": "down",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "move",
+          "facing": "right",
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_move_right_00",
+            "mon_boss_001_move_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "attack",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_attack_right_00",
+            "mon_boss_001_attack_right_01"
+          ],
+          "provenance": "authored"
+        },
+        {
+          "action": "quake",
+          "facing": "right",
+          "fps": 4,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_attack_right_00",
+            "mon_boss_001_attack_right_01"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "move",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_move_right_00",
+            "mon_boss_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_attack_right_00",
+            "mon_boss_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "right",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "idle",
+          "facing": "up",
+          "fps": 4,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "move",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_move_right_00",
+            "mon_boss_001_move_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "attack",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_attack_right_00",
+            "mon_boss_001_attack_right_01"
+          ],
+          "provenance": "directionAlias"
+        },
+        {
+          "action": "hurt",
+          "facing": "down",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "right",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "hurt",
+          "facing": "up",
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "down",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "right",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "dissolve",
+          "facing": "up",
+          "fps": 6,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "down",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "right",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "retreat",
+          "facing": "up",
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            "mon_boss_001_idle_down_00"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "quake",
+          "facing": "down",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_attack_right_00",
+            "mon_boss_001_attack_right_01"
+          ],
+          "provenance": "procedural"
+        },
+        {
+          "action": "quake",
+          "facing": "up",
+          "fps": 7,
+          "loop": false,
+          "frames": [
+            "mon_boss_001_attack_right_00",
+            "mon_boss_001_attack_right_01"
+          ],
+          "provenance": "procedural"
+        }
       ]
     }
   ]

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  validateActorAnimationCoverage,
   validateRuntimeArtManifest,
+  type ActorAnimationCoverageRequirement,
   type RuntimeArtManifest,
   type SpriteAnimationDefinition,
 } from '../../assets/scripts/presentation/art/ArtManifest';
@@ -11,6 +13,7 @@ import productionManifest from '../../assets/art/runtime/manifests/art-manifest.
 const moveDown: SpriteAnimationDefinition = {
   action: 'move',
   facing: 'down',
+  provenance: 'authored',
   fps: 10,
   loop: true,
   frames: ['hero_blue_move_down_00', 'hero_blue_move_down_01'],
@@ -67,6 +70,8 @@ describe('runtime art manifest', () => {
       'invalid fps: MON-MELEE-001/idle/left',
       'empty frames: MON-MELEE-001/idle/left',
       'invalid fps: MON-MELEE-001/hurt/right',
+      'invalid provenance: MON-MELEE-001/idle/left',
+      'invalid provenance: MON-MELEE-001/hurt/right',
     ]));
   });
 
@@ -82,6 +87,7 @@ describe('runtime art manifest', () => {
     const idleDown: SpriteAnimationDefinition = {
       action: 'idle',
       facing: 'down',
+      provenance: 'authored',
       fps: 6,
       loop: true,
       frames: ['idle_down'],
@@ -104,6 +110,69 @@ describe('runtime art manifest', () => {
     expect(catalog.getAnimationWithFallback('HERO-BLUE', 'attack', 'right')).toEqual(idleRight);
     expect(catalog.getAnimationWithFallback('HERO-BLUE', 'move', 'up')).toEqual(idleDown);
     expect(catalog.getAnimationWithFallback('MISSING', 'move', 'up')).toBeNull();
+    expect(catalog.resolveAnimation('HERO-BLUE', 'idle', 'right')).toEqual({
+      animation: idleRight,
+      fallback: false,
+      mirrored: false,
+      provenance: 'authored',
+    });
+    expect(catalog.resolveAnimation('HERO-BLUE', 'attack', 'right')).toEqual({
+      animation: idleRight,
+      fallback: true,
+      mirrored: false,
+      provenance: 'authored',
+    });
+    expect(catalog.resolveAnimation('MISSING', 'move', 'up')).toBeNull();
+  });
+
+  it('mirrors an authored right-facing action for the left side before idle fallback', () => {
+    const idleDown: SpriteAnimationDefinition = {
+      action: 'idle', facing: 'down', provenance: 'authored', fps: 6, loop: true, frames: ['idle_down'],
+    };
+    const moveRight: SpriteAnimationDefinition = {
+      action: 'move', facing: 'right', provenance: 'authored', fps: 8, loop: true, frames: ['move_right_00', 'move_right_01'],
+    };
+    const catalog = RuntimeArtCatalog.from({
+      version: 1,
+      sprites: [],
+      actors: [{
+        assetId: 'HERO-BLUE',
+        anchor: { x: 0.5, y: 0 },
+        animations: [idleDown, moveRight],
+      }],
+    });
+
+    expect(catalog.resolveAnimation('HERO-BLUE', 'move', 'left')).toEqual({
+      animation: moveRight,
+      fallback: false,
+      mirrored: true,
+      provenance: 'authored',
+    });
+  });
+
+  it('keeps an authored finite-frame action when the requested vertical facing is missing', () => {
+    const idleDown: SpriteAnimationDefinition = {
+      action: 'idle', facing: 'down', provenance: 'authored', fps: 6, loop: true, frames: ['idle_down'],
+    };
+    const moveRight: SpriteAnimationDefinition = {
+      action: 'move', facing: 'right', provenance: 'authored', fps: 8, loop: true, frames: ['move_right_00', 'move_right_01'],
+    };
+    const catalog = RuntimeArtCatalog.from({
+      version: 1,
+      sprites: [],
+      actors: [{
+        assetId: 'MON-MELEE-001',
+        anchor: { x: 0.5, y: 0 },
+        animations: [idleDown, moveRight],
+      }],
+    });
+
+    expect(catalog.resolveAnimation('MON-MELEE-001', 'move', 'down')).toEqual({
+      animation: moveRight,
+      fallback: true,
+      mirrored: false,
+      provenance: 'authored',
+    });
   });
 
   it('indexes actor definitions and loaded frames without depending on Cocos types', () => {
@@ -165,6 +234,69 @@ describe('runtime art manifest', () => {
       'SQUAD-002',
       'SQUAD-003',
       'SQUAD-004',
+    ]);
+  });
+
+  it('locks declared hybrid animation contracts for every production actor', () => {
+    const manifest = productionManifest as RuntimeArtManifest;
+    const requirements: readonly ActorAnimationCoverageRequirement[] = manifest.actors.map((actor) => {
+      const proceduralActions = actor.assetId.startsWith('HERO-')
+        ? ['hurt', 'defeat', 'respawn', 'skill', 'retreatCharge', 'retreat'] as const
+        : actor.assetId.startsWith('MON-')
+          ? ['hurt', 'dissolve', 'retreat'] as const
+          : ['hurt', 'skill', 'retreatCharge', 'retreat'] as const;
+      return {
+        assetId: actor.assetId,
+        actions: [
+          { action: 'idle', facings: ['down', 'right', 'up'], minimumFrames: 1 },
+          { action: 'move', facings: ['down', 'right', 'up'], minimumFrames: 2 },
+          { action: 'attack', facings: ['down', 'right', 'up'], minimumFrames: 2 },
+          ...proceduralActions.map((action) => ({
+            action,
+            facings: ['down', 'right', 'up'] as const,
+            minimumFrames: 1,
+          })),
+        ],
+      };
+    });
+
+    expect(validateActorAnimationCoverage(manifest, requirements)).toEqual([]);
+    expect(validateActorAnimationCoverage(manifest, [{
+      assetId: 'MON-BOSS-001',
+      actions: [{ action: 'quake', facings: ['down', 'right', 'up'], minimumFrames: 2 }],
+    }])).toEqual([]);
+
+    const hero = manifest.actors.find((actor) => actor.assetId === 'HERO-BLUE');
+    expect(hero?.animations.find((animation) => animation.action === 'move' && animation.facing === 'right')?.provenance).toBe('authored');
+    expect(hero?.animations.find((animation) => animation.action === 'move' && animation.facing === 'down')?.provenance).toBe('directionAlias');
+    expect(hero?.animations.find((animation) => animation.action === 'skill' && animation.facing === 'down')?.provenance).toBe('procedural');
+  });
+
+  it('reports missing directions, actions, and insufficient key frames for release actors', () => {
+    const requirements: readonly ActorAnimationCoverageRequirement[] = [{
+      assetId: 'HERO-BLUE',
+      actions: [
+        { action: 'idle', facings: ['down'], minimumFrames: 2 },
+        { action: 'attack', facings: ['down', 'right'], minimumFrames: 3 },
+      ],
+    }];
+
+    const manifest: RuntimeArtManifest = {
+      ...validManifest(),
+      actors: [{
+        ...validManifest().actors[0],
+        animations: [{
+          ...moveDown,
+          action: 'attack',
+          frames: ['attack_down_00', 'attack_down_01'],
+        }],
+      }],
+    };
+
+    expect(validateActorAnimationCoverage(manifest, requirements)).toEqual([
+      'HERO-BLUE: insufficient frames for attack/down: expected >=3, received 2',
+      'HERO-BLUE: missing animation attack/right',
+      'HERO-BLUE: missing animation idle/down',
     ]);
   });
 });

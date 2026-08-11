@@ -2,6 +2,7 @@ export interface AccessibilitySettings {
   readonly showInteractionText: boolean;
   readonly reducedMotion: boolean;
   readonly audioMuted: boolean;
+  readonly musicMuted: boolean;
   readonly hapticsEnabled: boolean;
   readonly lowQuality: boolean;
 }
@@ -22,6 +23,7 @@ export function createAccessibilitySettings(
     showInteractionText: overrides.showInteractionText ?? false,
     reducedMotion: overrides.reducedMotion ?? false,
     audioMuted: overrides.audioMuted ?? false,
+    musicMuted: overrides.musicMuted ?? false,
     hapticsEnabled: overrides.hapticsEnabled ?? true,
     lowQuality: overrides.lowQuality ?? false,
   };
@@ -36,6 +38,7 @@ export function loadAccessibilitySettings(storage: Pick<SettingsStorage, 'getIte
       showInteractionText: booleanOrUndefined(parsed.showInteractionText),
       reducedMotion: booleanOrUndefined(parsed.reducedMotion),
       audioMuted: booleanOrUndefined(parsed.audioMuted),
+      musicMuted: booleanOrUndefined(parsed.musicMuted),
       hapticsEnabled: booleanOrUndefined(parsed.hapticsEnabled),
       lowQuality: booleanOrUndefined(parsed.lowQuality),
     });

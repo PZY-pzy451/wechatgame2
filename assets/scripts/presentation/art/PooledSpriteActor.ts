@@ -18,6 +18,8 @@ export interface PooledSpriteActorState {
   readonly tint?: Color;
 }
 
+export type ActorSpriteConfigureResult = 'missing' | 'authored' | 'hybrid' | 'fallback';
+
 export class PooledSpriteActor {
   public readonly node: Node;
   private readonly sprite: Sprite;
@@ -39,12 +41,12 @@ export class PooledSpriteActor {
     catalog: RuntimeArtCatalog<SpriteFrame>,
     now: number,
     reducedMotion = false,
-  ): boolean {
+  ): ActorSpriteConfigureResult {
     const actor = catalog.getActor(assetId);
-    const animation = catalog.getAnimationWithFallback(assetId, state.actionState, state.facing);
-    if (actor === null || animation === null) return this.hide();
+    const resolution = catalog.resolveAnimation(assetId, state.actionState, state.facing);
+    if (actor === null || resolution === null) return this.hide();
 
-    const frame = catalog.getFrame(resolveFrame(animation, state.actionStartedAt, now));
+    const frame = catalog.getFrame(resolveFrame(resolution.animation, state.actionStartedAt, now));
     if (frame === null) return this.hide();
 
     this.sprite.spriteFrame = frame;
@@ -59,17 +61,20 @@ export class PooledSpriteActor {
       reducedMotion,
     );
     this.node.setPosition(state.position.x + motion.offsetX, state.position.y + motion.offsetY);
-    const horizontalScale = state.flipX === true ? -state.scale : state.scale;
+    const flipX = (state.flipX === true) !== resolution.mirrored;
+    const horizontalScale = flipX ? -state.scale : state.scale;
     this.node.setScale(horizontalScale * motion.scaleX, state.scale * motion.scaleY, 1);
     this.node.setRotationFromEuler(0, 0, motion.rotationDegrees);
     this.opacity.opacity = Math.round(255 * motion.opacity);
     this.node.active = true;
-    return true;
+    if (resolution.fallback) return 'fallback';
+    if (resolution.mirrored || resolution.provenance !== 'authored') return 'hybrid';
+    return 'authored';
   }
 
-  public hide(): false {
+  public hide(): 'missing' {
     this.node.active = false;
     this.sprite.spriteFrame = null;
-    return false;
+    return 'missing';
   }
 }

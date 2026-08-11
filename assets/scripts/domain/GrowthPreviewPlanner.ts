@@ -15,6 +15,23 @@ export type GrowthOpportunityCost =
   | 'immediate-combat'
   | 'mobility';
 
+export type GrowthPreviewSceneKind = 'duel' | 'giant' | 'formation' | 'caravan' | 'stronghold';
+
+export type GrowthDecisionGlyph =
+  | { readonly role: 'effective'; readonly value: GrowthEffectiveTarget; readonly shape: 'solid' }
+  | { readonly role: 'sacrifice'; readonly value: GrowthOpportunityCost; readonly shape: 'notched' };
+
+export interface GrowthPreviewScene {
+  readonly heroScalePercent: number;
+  readonly weaponTier: number;
+  readonly unitCount: number;
+  readonly cartTier: number;
+  readonly cargoCount: number;
+  readonly coreTier: number;
+  readonly boundaryRadius: number;
+  readonly bannerCount: number;
+}
+
 export interface GrowthPreviewPlan {
   readonly route: GrowthRoute;
   readonly metric: GrowthPreviewMetric;
@@ -22,6 +39,11 @@ export interface GrowthPreviewPlan {
   readonly afterValue: number;
   readonly effectiveAgainst: GrowthEffectiveTarget;
   readonly opportunityCost: GrowthOpportunityCost;
+  readonly sacrifice: GrowthOpportunityCost;
+  readonly decisionGlyphs: readonly [GrowthDecisionGlyph, GrowthDecisionGlyph];
+  readonly sceneKind: GrowthPreviewSceneKind;
+  readonly beforeScene: GrowthPreviewScene;
+  readonly afterScene: GrowthPreviewScene;
 }
 
 export const GROWTH_SELECTION_ACCEPTANCE_SECONDS = 0.22;
@@ -41,6 +63,13 @@ export function planGrowthPreview(
   state: GrowthState,
   threatLevel: number,
 ): GrowthPreviewPlan {
+  const beforeScene = growthPreviewScene(state, {});
+  const afterScene = growthPreviewScene(state, choice.visualDelta);
+  const scene = {
+    sceneKind: sceneKindFor(choice.route),
+    beforeScene,
+    afterScene,
+  } as const;
   switch (choice.route) {
     case 'equipment':
       return {
@@ -48,8 +77,8 @@ export function planGrowthPreview(
         metric: 'weapon-tier',
         beforeValue: state.weaponTier,
         afterValue: choice.visualDelta.weaponTier ?? state.weaponTier,
-        effectiveAgainst: threatLevel >= 7 ? 'boss' : 'elite',
-        opportunityCost: 'defense',
+        ...decisionFields(threatLevel >= 7 ? 'boss' : 'elite', 'defense'),
+        ...scene,
       };
     case 'body':
       return {
@@ -57,8 +86,8 @@ export function planGrowthPreview(
         metric: 'hero-scale-percent',
         beforeValue: Math.round(state.heroScale * 100),
         afterValue: Math.round((choice.visualDelta.heroScale ?? state.heroScale) * 100),
-        effectiveAgainst: 'boss',
-        opportunityCost: 'range',
+        ...decisionFields('boss', 'range'),
+        ...scene,
       };
     case 'army':
       return {
@@ -66,8 +95,8 @@ export function planGrowthPreview(
         metric: 'squad-count',
         beforeValue: state.armyCap,
         afterValue: choice.visualDelta.squadVisualCount ?? state.armyCap,
-        effectiveAgainst: 'swarm',
-        opportunityCost: 'hero',
+        ...decisionFields('swarm', 'hero'),
+        ...scene,
       };
     case 'economy':
       return {
@@ -75,8 +104,8 @@ export function planGrowthPreview(
         metric: 'cart-tier',
         beforeValue: state.resourceCartTier,
         afterValue: choice.visualDelta.resourceCartTier ?? state.resourceCartTier,
-        effectiveAgainst: 'resource',
-        opportunityCost: 'immediate-combat',
+        ...decisionFields('resource', 'immediate-combat'),
+        ...scene,
       };
     case 'territory':
       return {
@@ -84,8 +113,54 @@ export function planGrowthPreview(
         metric: 'territory-radius',
         beforeValue: Math.round(state.territoryRadius),
         afterValue: Math.round(choice.visualDelta.territoryRadius ?? state.territoryRadius),
-        effectiveAgainst: 'siege',
-        opportunityCost: 'mobility',
+        ...decisionFields('siege', 'mobility'),
+        ...scene,
       };
+  }
+}
+
+function decisionFields(
+  effectiveAgainst: GrowthEffectiveTarget,
+  sacrifice: GrowthOpportunityCost,
+): Pick<
+  GrowthPreviewPlan,
+  'effectiveAgainst' | 'opportunityCost' | 'sacrifice' | 'decisionGlyphs'
+> {
+  return {
+    effectiveAgainst,
+    opportunityCost: sacrifice,
+    sacrifice,
+    decisionGlyphs: [
+      { role: 'effective', value: effectiveAgainst, shape: 'solid' },
+      { role: 'sacrifice', value: sacrifice, shape: 'notched' },
+    ],
+  };
+}
+
+function growthPreviewScene(
+  state: GrowthState,
+  visualDelta: GrowthChoice['visualDelta'] | Record<string, never>,
+): GrowthPreviewScene {
+  const cartTier = visualDelta.resourceCartTier ?? state.resourceCartTier;
+  const coreTier = visualDelta.baseTier ?? state.baseTier;
+  return {
+    heroScalePercent: Math.round((visualDelta.heroScale ?? state.heroScale) * 100),
+    weaponTier: visualDelta.weaponTier ?? state.weaponTier,
+    unitCount: visualDelta.squadVisualCount ?? state.armyCap,
+    cartTier,
+    cargoCount: cartTier <= 0 ? 0 : cartTier * 2,
+    coreTier,
+    boundaryRadius: Math.round(visualDelta.territoryRadius ?? state.territoryRadius),
+    bannerCount: coreTier >= 3 ? 3 : coreTier >= 2 ? 1 : 0,
+  };
+}
+
+function sceneKindFor(route: GrowthRoute): GrowthPreviewSceneKind {
+  switch (route) {
+    case 'equipment': return 'duel';
+    case 'body': return 'giant';
+    case 'army': return 'formation';
+    case 'economy': return 'caravan';
+    case 'territory': return 'stronghold';
   }
 }

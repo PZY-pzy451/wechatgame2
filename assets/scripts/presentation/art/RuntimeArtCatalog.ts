@@ -2,6 +2,7 @@ import type { ActorAction, Facing } from '../../domain/PresentationState';
 import {
   validateRuntimeArtManifest,
   type ActorVisualDefinition,
+  type AnimationProvenance,
   type RuntimeArtManifest,
   type SpriteAnimationDefinition,
   type StaticSpriteDefinition,
@@ -9,6 +10,13 @@ import {
 
 export interface RuntimeNamedFrame {
   readonly name: string;
+}
+
+export interface AnimationResolution {
+  readonly animation: SpriteAnimationDefinition;
+  readonly fallback: boolean;
+  readonly mirrored: boolean;
+  readonly provenance: AnimationProvenance;
 }
 
 export class RuntimeArtCatalog<TFrame extends RuntimeNamedFrame = RuntimeNamedFrame> {
@@ -71,9 +79,61 @@ export class RuntimeArtCatalog<TFrame extends RuntimeNamedFrame = RuntimeNamedFr
     action: ActorAction,
     facing: Facing,
   ): SpriteAnimationDefinition | null {
-    return this.getAnimation(assetId, action, facing)
-      ?? this.getAnimation(assetId, 'idle', facing)
-      ?? this.getAnimation(assetId, 'idle', 'down');
+    return this.resolveAnimation(assetId, action, facing)?.animation ?? null;
+  }
+
+  public resolveAnimation(
+    assetId: string,
+    action: ActorAction,
+    facing: Facing,
+  ): AnimationResolution | null {
+    const exact = this.getAnimation(assetId, action, facing);
+    if (exact !== null) return {
+      animation: exact,
+      fallback: false,
+      mirrored: false,
+      provenance: exact.provenance,
+    };
+    if (facing === 'left' || facing === 'right') {
+      const opposite = facing === 'left' ? 'right' : 'left';
+      const mirrored = this.getAnimation(assetId, action, opposite);
+      if (mirrored !== null) return {
+        animation: mirrored,
+        fallback: false,
+        mirrored: true,
+        provenance: mirrored.provenance,
+      };
+    }
+    const actionFacingOrder: readonly Facing[] = facing === 'up'
+      ? ['right', 'left', 'down']
+      : facing === 'down'
+        ? ['right', 'left', 'up']
+        : ['down', 'up'];
+    for (const alternateFacing of actionFacingOrder) {
+      const alternateAction = this.getAnimation(assetId, action, alternateFacing);
+      if (alternateAction !== null) {
+        return {
+          animation: alternateAction,
+          fallback: true,
+          mirrored: false,
+          provenance: alternateAction.provenance,
+        };
+      }
+    }
+    const idleFacing = this.getAnimation(assetId, 'idle', facing);
+    if (idleFacing !== null) return {
+      animation: idleFacing,
+      fallback: true,
+      mirrored: false,
+      provenance: idleFacing.provenance,
+    };
+    const idleDown = this.getAnimation(assetId, 'idle', 'down');
+    return idleDown === null ? null : {
+      animation: idleDown,
+      fallback: true,
+      mirrored: false,
+      provenance: idleDown.provenance,
+    };
   }
 
   public getFrame(frameName: string): TFrame | null {

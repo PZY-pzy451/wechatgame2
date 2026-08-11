@@ -135,71 +135,116 @@
     "id": "BGM-ASSAULT-001",
     "package": "J",
     "prompt": "energetic chibi fantasy defense battle, strong drums, short brass-like stabs, plucked string rhythm, no vocal",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_music.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/music/bgm-assault.wav"
+    ],
+    "notes": [
+      "Original deterministic 22050 Hz mono phase music generated and integrated on 2026-08-10; adaptive controller crossfades into this cue during assault pressure."
+    ]
   },
   {
     "id": "BGM-DEFEAT-001",
     "package": "J",
     "prompt": "brief somber but encouraging defeat cue, single returning hope motif",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_music.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/music/bgm-defeat.wav"
+    ],
+    "notes": [
+      "Original deterministic 22050 Hz mono non-looping defeat cue generated and integrated on 2026-08-10."
+    ]
   },
   {
     "id": "BGM-FINAL-001",
     "package": "J",
     "prompt": "colossal boundary collapse battle, deep drums, dark bowed texture, gold heroic motif, no borrowed ritual melody",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_music.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/music/bgm-final.wav"
+    ],
+    "notes": [
+      "Original deterministic 22050 Hz mono final-phase music generated and integrated on 2026-08-10; urgent crossfade communicates boundary-collapse stakes."
+    ]
   },
   {
     "id": "BGM-GATHER-001",
     "package": "J",
     "prompt": "light frontier preparation music, plucked strings, wooden percussion, subtle wind, curious forward motion, no vocal, loopable",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_music.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/music/bgm-gather.wav",
+      "assets/resources/audio/ambience/amb-boundary-hum.wav",
+      "assets/resources/audio/ambience/amb-frontier-wind.wav",
+      "assets/resources/audio/ambience/amb-monster-distant.wav"
+    ],
+    "notes": [
+      "Original deterministic 22050 Hz mono gathering loop and three layered ambience beds generated and integrated on 2026-08-10."
+    ]
   },
   {
     "id": "BGM-GROWTH-001",
     "package": "J",
     "prompt": "brief suspended choice music, warm bells and soft strings, thoughtful but urgent",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_music.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/music/bgm-growth.wav"
+    ],
+    "notes": [
+      "Original deterministic 22050 Hz mono growth-choice cue generated and integrated on 2026-08-10."
+    ]
   },
   {
     "id": "BGM-VICTORY-001",
     "package": "J",
     "prompt": "warm victorious boundary fanfare, gold bell accent, concise cadence",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_music.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/music/bgm-victory.wav"
+    ],
+    "notes": [
+      "Original deterministic 22050 Hz mono non-looping victory cue generated and integrated on 2026-08-10."
+    ]
   },
   {
     "id": "BGM-WARNING-001",
     "package": "J",
     "prompt": "short escalating boundary alarm, low drum pulse and strained strings, clean countdown ending",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_music.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/music/bgm-warning.wav"
+    ],
+    "notes": [
+      "Original deterministic 22050 Hz mono warning cue generated and integrated on 2026-08-10; urgent crossfade reinforces countdown pressure."
+    ]
   },
   {
     "id": "BLD-BARRACKS-001",
@@ -212,51 +257,27 @@
       "art_source/approved/BLD-BARRACKS-001/BLD-BARRACKS-001_approved_v001_progression-board.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_barracks_001.png",
       "assets/art/runtime/buildings/bld_barracks_001_frame_000.png",
       "assets/art/runtime/buildings/bld_barracks_001_frame_001.png",
-      "assets/art/runtime/buildings/bld_barracks_001_frame_002.png",
-      "assets/art/runtime/buildings/bld_barracks_001_frame_003.png",
-      "assets/art/runtime/buildings/bld_barracks_001_frame_004.png",
-      "assets/art/runtime/buildings/bld_barracks_001_frame_005.png"
+      "assets/art/runtime/buildings/bld_barracks_001_frame_002.png"
     ],
     "notes": [
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_barracks_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_barracks_001_frame_000.png": {
-        "width": 444,
-        "height": 324,
+        "width": 320,
+        "height": 234,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_barracks_001_frame_001.png": {
-        "width": 528,
-        "height": 436,
+        "width": 320,
+        "height": 264,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_barracks_001_frame_002.png": {
-        "width": 465,
-        "height": 504,
-        "alphaCorners": true
-      },
-      "assets/art/runtime/buildings/bld_barracks_001_frame_003.png": {
-        "width": 444,
-        "height": 513,
-        "alphaCorners": true
-      },
-      "assets/art/runtime/buildings/bld_barracks_001_frame_004.png": {
-        "width": 528,
-        "height": 515,
-        "alphaCorners": true
-      },
-      "assets/art/runtime/buildings/bld_barracks_001_frame_005.png": {
-        "width": 408,
-        "height": 518,
+        "width": 295,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -279,8 +300,8 @@
     ],
     "runtimeContracts": {
       "assets/art/runtime/buildings/bld_build_001.png": {
-        "width": 1536,
-        "height": 1024,
+        "width": 320,
+        "height": 213,
         "alphaCorners": true
       }
     }
@@ -296,7 +317,6 @@
       "art_source/approved/BLD-CORE-001/BLD-CORE-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_core_001.png",
       "assets/art/runtime/buildings/bld_core_001_frame_000.png",
       "assets/art/runtime/buildings/bld_core_001_frame_001.png",
       "assets/art/runtime/buildings/bld_core_001_frame_002.png"
@@ -305,24 +325,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_core_001.png": {
-        "width": 1774,
-        "height": 887,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_core_001_frame_000.png": {
-        "width": 582,
-        "height": 418,
+        "width": 320,
+        "height": 230,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_core_001_frame_001.png": {
-        "width": 608,
-        "height": 614,
+        "width": 317,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_core_001_frame_002.png": {
-        "width": 587,
-        "height": 705,
+        "width": 266,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -338,7 +353,6 @@
       "art_source/approved/BLD-DAMAGE-001/BLD-DAMAGE-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_damage_001.png",
       "assets/art/runtime/buildings/bld_damage_001_frame_000.png",
       "assets/art/runtime/buildings/bld_damage_001_frame_001.png",
       "assets/art/runtime/buildings/bld_damage_001_frame_002.png",
@@ -350,29 +364,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_damage_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_damage_001_frame_000.png": {
-        "width": 411,
-        "height": 369,
+        "width": 320,
+        "height": 287,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_damage_001_frame_001.png": {
-        "width": 427,
-        "height": 367,
+        "width": 320,
+        "height": 275,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_damage_001_frame_002.png": {
-        "width": 416,
-        "height": 407,
+        "width": 320,
+        "height": 313,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_damage_001_frame_003.png": {
-        "width": 326,
-        "height": 359,
+        "width": 291,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_damage_001_frame_004.png": {
@@ -381,8 +390,8 @@
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_damage_001_frame_005.png": {
-        "width": 391,
-        "height": 414,
+        "width": 302,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -398,7 +407,6 @@
       "art_source/approved/BLD-FUND-001/BLD-FUND-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_fund_001.png",
       "assets/art/runtime/buildings/bld_fund_001_frame_000.png",
       "assets/art/runtime/buildings/bld_fund_001_frame_001.png",
       "assets/art/runtime/buildings/bld_fund_001_frame_002.png"
@@ -407,24 +415,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_fund_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_fund_001_frame_000.png": {
-        "width": 523,
-        "height": 431,
+        "width": 320,
+        "height": 264,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_fund_001_frame_001.png": {
-        "width": 528,
-        "height": 476,
+        "width": 320,
+        "height": 288,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_fund_001_frame_002.png": {
-        "width": 513,
-        "height": 546,
+        "width": 301,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -440,7 +443,6 @@
       "art_source/approved/BLD-MARKER-001/BLD-MARKER-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_marker_001.png",
       "assets/art/runtime/buildings/bld_marker_001_frame_000.png",
       "assets/art/runtime/buildings/bld_marker_001_frame_001.png",
       "assets/art/runtime/buildings/bld_marker_001_frame_002.png"
@@ -449,24 +451,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_marker_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_marker_001_frame_000.png": {
-        "width": 468,
-        "height": 363,
+        "width": 320,
+        "height": 248,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_marker_001_frame_001.png": {
-        "width": 528,
-        "height": 792,
+        "width": 213,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_marker_001_frame_002.png": {
-        "width": 510,
-        "height": 852,
+        "width": 192,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -483,7 +480,6 @@
       "art_source/approved/BLD-RUIN-001/BLD-RUIN-001_approved_v002.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_ruin_001.png",
       "assets/art/runtime/buildings/bld_ruin_001_frame_000.png",
       "assets/art/runtime/buildings/bld_ruin_001_frame_001.png",
       "assets/art/runtime/buildings/bld_ruin_001_frame_002.png"
@@ -492,24 +488,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_ruin_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_ruin_001_frame_000.png": {
-        "width": 488,
-        "height": 269,
+        "width": 320,
+        "height": 176,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_ruin_001_frame_001.png": {
-        "width": 528,
-        "height": 299,
+        "width": 320,
+        "height": 181,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_ruin_001_frame_002.png": {
-        "width": 462,
-        "height": 331,
+        "width": 320,
+        "height": 229,
         "alphaCorners": true
       }
     }
@@ -525,7 +516,6 @@
       "art_source/approved/BLD-SITE-001/BLD-SITE-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_site_001.png",
       "assets/art/runtime/buildings/bld_site_001_frame_000.png",
       "assets/art/runtime/buildings/bld_site_001_frame_001.png",
       "assets/art/runtime/buildings/bld_site_001_frame_002.png"
@@ -534,24 +524,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_site_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_site_001_frame_000.png": {
-        "width": 406,
-        "height": 373,
+        "width": 320,
+        "height": 294,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_site_001_frame_001.png": {
-        "width": 522,
-        "height": 377,
+        "width": 320,
+        "height": 231,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_site_001_frame_002.png": {
-        "width": 467,
-        "height": 380,
+        "width": 320,
+        "height": 260,
         "alphaCorners": true
       }
     }
@@ -567,7 +552,6 @@
       "art_source/approved/BLD-TOWER-001/BLD-TOWER-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/buildings/bld_tower_001.png",
       "assets/art/runtime/buildings/bld_tower_001_frame_000.png",
       "assets/art/runtime/buildings/bld_tower_001_frame_001.png",
       "assets/art/runtime/buildings/bld_tower_001_frame_002.png"
@@ -576,24 +560,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/buildings/bld_tower_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/buildings/bld_tower_001_frame_000.png": {
-        "width": 478,
-        "height": 542,
+        "width": 282,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_tower_001_frame_001.png": {
-        "width": 528,
-        "height": 710,
+        "width": 238,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/buildings/bld_tower_001_frame_002.png": {
-        "width": 512,
-        "height": 939,
+        "width": 174,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -616,8 +595,8 @@
     ],
     "runtimeContracts": {
       "assets/art/runtime/buildings/bld_upgrade_001.png": {
-        "width": 1536,
-        "height": 1024,
+        "width": 320,
+        "height": 213,
         "alphaCorners": true
       }
     }
@@ -633,7 +612,6 @@
       "art_source/approved/ENV-BASEPAD-001/ENV-BASEPAD-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_basepad_001.png",
       "assets/art/runtime/environment/env_basepad_001_frame_000.png",
       "assets/art/runtime/environment/env_basepad_001_frame_001.png",
       "assets/art/runtime/environment/env_basepad_001_frame_002.png",
@@ -643,29 +621,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_basepad_001.png": {
-        "width": 1254,
-        "height": 1254,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_basepad_001_frame_000.png": {
-        "width": 596,
-        "height": 555,
+        "width": 320,
+        "height": 298,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_basepad_001_frame_001.png": {
-        "width": 595,
-        "height": 556,
+        "width": 320,
+        "height": 299,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_basepad_001_frame_002.png": {
-        "width": 595,
-        "height": 555,
+        "width": 320,
+        "height": 298,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_basepad_001_frame_003.png": {
-        "width": 594,
-        "height": 555,
+        "width": 320,
+        "height": 299,
         "alphaCorners": true
       }
     }
@@ -688,8 +661,8 @@
     ],
     "runtimeContracts": {
       "assets/art/runtime/environment/env_boundary_gate_001.png": {
-        "width": 1254,
-        "height": 1254,
+        "width": 320,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -705,7 +678,6 @@
       "art_source/approved/ENV-CENTER-001/ENV-CENTER-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_center_001.png",
       "assets/art/runtime/environment/env_center_001_frame_000.png",
       "assets/art/runtime/environment/env_center_001_frame_001.png",
       "assets/art/runtime/environment/env_center_001_frame_002.png",
@@ -715,29 +687,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_center_001.png": {
-        "width": 1254,
-        "height": 1254,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_center_001_frame_000.png": {
-        "width": 585,
-        "height": 574,
+        "width": 320,
+        "height": 314,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_center_001_frame_001.png": {
-        "width": 585,
-        "height": 573,
+        "width": 320,
+        "height": 313,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_center_001_frame_002.png": {
-        "width": 586,
-        "height": 574,
+        "width": 320,
+        "height": 313,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_center_001_frame_003.png": {
-        "width": 585,
-        "height": 574,
+        "width": 320,
+        "height": 314,
         "alphaCorners": true
       }
     }
@@ -753,7 +720,6 @@
       "art_source/approved/ENV-CENTER-OVERLAY-001/ENV-CENTER-OVERLAY-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_center_overlay_001.png",
       "assets/art/runtime/environment/env_center_overlay_001_frame_000.png",
       "assets/art/runtime/environment/env_center_overlay_001_frame_001.png",
       "assets/art/runtime/environment/env_center_overlay_001_frame_002.png",
@@ -763,29 +729,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_center_overlay_001.png": {
-        "width": 1254,
-        "height": 1254,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_center_overlay_001_frame_000.png": {
-        "width": 558,
-        "height": 527,
+        "width": 320,
+        "height": 302,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_center_overlay_001_frame_001.png": {
-        "width": 551,
-        "height": 530,
+        "width": 320,
+        "height": 308,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_center_overlay_001_frame_002.png": {
-        "width": 563,
-        "height": 519,
+        "width": 320,
+        "height": 295,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_center_overlay_001_frame_003.png": {
-        "width": 542,
-        "height": 518,
+        "width": 320,
+        "height": 306,
         "alphaCorners": true
       }
     }
@@ -801,7 +762,6 @@
       "art_source/approved/ENV-DECAL-001/ENV-DECAL-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_decal_001.png",
       "assets/art/runtime/environment/env_decal_001_frame_000.png",
       "assets/art/runtime/environment/env_decal_001_frame_001.png",
       "assets/art/runtime/environment/env_decal_001_frame_002.png",
@@ -813,24 +773,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_decal_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_decal_001_frame_000.png": {
         "width": 260,
         "height": 224,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_decal_001_frame_001.png": {
-        "width": 336,
-        "height": 198,
+        "width": 320,
+        "height": 189,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_decal_001_frame_002.png": {
-        "width": 322,
-        "height": 187,
+        "width": 320,
+        "height": 186,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_decal_001_frame_003.png": {
@@ -839,8 +794,8 @@
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_decal_001_frame_004.png": {
-        "width": 328,
-        "height": 194,
+        "width": 320,
+        "height": 189,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_decal_001_frame_005.png": {
@@ -861,7 +816,6 @@
       "art_source/approved/ENV-EDGE-001/ENV-EDGE-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_edge_001.png",
       "assets/art/runtime/environment/env_edge_001_frame_000.png",
       "assets/art/runtime/environment/env_edge_001_frame_001.png",
       "assets/art/runtime/environment/env_edge_001_frame_002.png",
@@ -873,24 +827,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_edge_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_edge_001_frame_000.png": {
-        "width": 449,
-        "height": 187,
+        "width": 320,
+        "height": 133,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_edge_001_frame_001.png": {
-        "width": 464,
-        "height": 304,
+        "width": 320,
+        "height": 210,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_edge_001_frame_002.png": {
-        "width": 447,
-        "height": 322,
+        "width": 320,
+        "height": 231,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_edge_001_frame_003.png": {
@@ -899,13 +848,13 @@
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_edge_001_frame_004.png": {
-        "width": 455,
-        "height": 203,
+        "width": 320,
+        "height": 143,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_edge_001_frame_005.png": {
-        "width": 452,
-        "height": 203,
+        "width": 320,
+        "height": 144,
         "alphaCorners": true
       }
     }
@@ -928,8 +877,8 @@
     ],
     "runtimeContracts": {
       "assets/art/runtime/environment/env_ground_001.png": {
-        "width": 1672,
-        "height": 941,
+        "width": 1280,
+        "height": 720,
         "alphaCorners": false
       }
     }
@@ -952,8 +901,8 @@
     ],
     "runtimeContracts": {
       "assets/art/runtime/environment/env_respawn_001.png": {
-        "width": 1254,
-        "height": 1254,
+        "width": 320,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -969,7 +918,6 @@
       "art_source/approved/ENV-ROAD-001/ENV-ROAD-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_road_001.png",
       "assets/art/runtime/environment/env_road_001_frame_000.png",
       "assets/art/runtime/environment/env_road_001_frame_001.png",
       "assets/art/runtime/environment/env_road_001_frame_002.png",
@@ -984,19 +932,14 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_road_001.png": {
-        "width": 1254,
-        "height": 1254,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_road_001_frame_000.png": {
-        "width": 351,
-        "height": 200,
+        "width": 320,
+        "height": 182,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_road_001_frame_001.png": {
-        "width": 196,
-        "height": 345,
+        "width": 182,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_road_001_frame_002.png": {
@@ -1010,8 +953,8 @@
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_road_001_frame_004.png": {
-        "width": 369,
-        "height": 297,
+        "width": 320,
+        "height": 258,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_road_001_frame_005.png": {
@@ -1020,18 +963,18 @@
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_road_001_frame_006.png": {
-        "width": 348,
-        "height": 334,
+        "width": 320,
+        "height": 307,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_road_001_frame_007.png": {
-        "width": 341,
-        "height": 325,
+        "width": 320,
+        "height": 305,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_road_001_frame_008.png": {
-        "width": 233,
-        "height": 331,
+        "width": 225,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -1047,7 +990,6 @@
       "art_source/approved/ENV-ROCK-001/ENV-ROCK-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_rock_001.png",
       "assets/art/runtime/environment/env_rock_001_frame_000.png",
       "assets/art/runtime/environment/env_rock_001_frame_001.png",
       "assets/art/runtime/environment/env_rock_001_frame_002.png",
@@ -1059,24 +1001,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_rock_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_rock_001_frame_000.png": {
         "width": 264,
         "height": 249,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_rock_001_frame_001.png": {
-        "width": 481,
-        "height": 274,
+        "width": 320,
+        "height": 182,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_rock_001_frame_002.png": {
-        "width": 404,
-        "height": 234,
+        "width": 320,
+        "height": 185,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_rock_001_frame_003.png": {
@@ -1085,13 +1022,13 @@
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_rock_001_frame_004.png": {
-        "width": 513,
-        "height": 251,
+        "width": 320,
+        "height": 157,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_rock_001_frame_005.png": {
-        "width": 427,
-        "height": 286,
+        "width": 320,
+        "height": 214,
         "alphaCorners": true
       }
     }
@@ -1108,7 +1045,6 @@
       "art_source/approved/ENV-SHADOW-001/ENV-SHADOW-001_approved_v002.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_shadow_001.png",
       "assets/art/runtime/environment/env_shadow_001_frame_000.png",
       "assets/art/runtime/environment/env_shadow_001_frame_001.png",
       "assets/art/runtime/environment/env_shadow_001_frame_002.png",
@@ -1119,29 +1055,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_shadow_001.png": {
-        "width": 1774,
-        "height": 887,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_shadow_001_frame_000.png": {
         "width": 280,
         "height": 55,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_shadow_001_frame_001.png": {
-        "width": 371,
-        "height": 79,
+        "width": 320,
+        "height": 68,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_shadow_001_frame_002.png": {
-        "width": 370,
-        "height": 109,
+        "width": 320,
+        "height": 94,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_shadow_001_frame_003.png": {
-        "width": 371,
-        "height": 132,
+        "width": 320,
+        "height": 114,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_shadow_001_frame_004.png": {
@@ -1162,7 +1093,6 @@
       "art_source/approved/ENV-TERRITORY-001/ENV-TERRITORY-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_territory_001.png",
       "assets/art/runtime/environment/env_territory_001_frame_000.png",
       "assets/art/runtime/environment/env_territory_001_frame_001.png",
       "assets/art/runtime/environment/env_territory_001_frame_002.png"
@@ -1171,24 +1101,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_territory_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_territory_001_frame_000.png": {
-        "width": 502,
-        "height": 356,
+        "width": 320,
+        "height": 227,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_territory_001_frame_001.png": {
-        "width": 528,
-        "height": 401,
+        "width": 320,
+        "height": 243,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_territory_001_frame_002.png": {
-        "width": 487,
-        "height": 523,
+        "width": 298,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -1204,7 +1129,6 @@
       "art_source/approved/ENV-VEG-001/ENV-VEG-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/environment/env_veg_001.png",
       "assets/art/runtime/environment/env_veg_001_frame_000.png",
       "assets/art/runtime/environment/env_veg_001_frame_001.png",
       "assets/art/runtime/environment/env_veg_001_frame_002.png",
@@ -1218,14 +1142,9 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/environment/env_veg_001.png": {
-        "width": 1402,
-        "height": 1122,
-        "alphaCorners": true
-      },
       "assets/art/runtime/environment/env_veg_001_frame_000.png": {
-        "width": 343,
-        "height": 307,
+        "width": 320,
+        "height": 286,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_veg_001_frame_001.png": {
@@ -1234,8 +1153,8 @@
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_veg_001_frame_002.png": {
-        "width": 291,
-        "height": 332,
+        "width": 280,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_veg_001_frame_003.png": {
@@ -1254,13 +1173,13 @@
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_veg_001_frame_006.png": {
-        "width": 248,
-        "height": 334,
+        "width": 238,
+        "height": 320,
         "alphaCorners": true
       },
       "assets/art/runtime/environment/env_veg_001_frame_007.png": {
-        "width": 257,
-        "height": 350,
+        "width": 235,
+        "height": 320,
         "alphaCorners": true
       }
     }
@@ -1372,22 +1291,64 @@
     "status": "integrated",
     "rightsStatus": "original-generated",
     "sourceFiles": [
-      "art_source/approved/AD-001/AD-001_approved_v001.png"
+      "art_source/approved/AD-001/AD-001_approved_v001.png",
+      "art_source/generated/HERO-AMBER/source/HERO-AMBER_source_v002_action-board.png",
+      "art_source/approved/HERO-AMBER/HERO-AMBER_approved_v002_action-board.png"
     ],
     "runtimeFiles": [
       "assets/art/runtime/heroes/hero_amber_idle_down_00.png",
       "assets/art/runtime/heroes/hero_amber_idle_up_00.png",
       "assets/art/runtime/heroes/hero_amber_idle_right_00.png",
-      "assets/art/runtime/heroes/hero_amber_idle_left_00.png"
+      "assets/art/runtime/heroes/hero_amber_idle_left_00.png",
+      "assets/art/runtime/heroes/hero_amber_move_right_00.png",
+      "assets/art/runtime/heroes/hero_amber_move_right_01.png",
+      "assets/art/runtime/heroes/hero_amber_attack_right_00.png",
+      "assets/art/runtime/heroes/hero_amber_attack_right_01.png"
     ],
     "notes": [
-      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+      "Idle facings came from approved AD-001; heavy walk and crystal-gauntlet punch poses were identity-locked, chroma-keyed and alpha-validated on 2026-08-10."
     ],
     "runtimeContracts": {
-      "assets/art/runtime/heroes/hero_amber_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_amber_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_amber_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_amber_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/heroes/hero_amber_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_amber_idle_up_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_amber_idle_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_amber_idle_left_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_amber_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_amber_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_amber_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_amber_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1397,22 +1358,65 @@
     "status": "integrated",
     "rightsStatus": "original-generated",
     "sourceFiles": [
-      "art_source/approved/AD-001/AD-001_approved_v001.png"
+      "art_source/approved/AD-001/AD-001_approved_v001.png",
+      "art_source/generated/HERO-BLUE/source/HERO-BLUE_source_v002_action-board.png",
+      "art_source/approved/HERO-BLUE/HERO-BLUE_approved_v002_action-board.png"
     ],
     "runtimeFiles": [
       "assets/art/runtime/heroes/hero_blue_idle_down_00.png",
       "assets/art/runtime/heroes/hero_blue_idle_up_00.png",
       "assets/art/runtime/heroes/hero_blue_idle_right_00.png",
-      "assets/art/runtime/heroes/hero_blue_idle_left_00.png"
+      "assets/art/runtime/heroes/hero_blue_idle_left_00.png",
+      "assets/art/runtime/heroes/hero_blue_move_right_00.png",
+      "assets/art/runtime/heroes/hero_blue_move_right_01.png",
+      "assets/art/runtime/heroes/hero_blue_attack_right_00.png",
+      "assets/art/runtime/heroes/hero_blue_attack_right_01.png"
     ],
     "notes": [
-      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+      "Idle facings were deterministically extracted from approved AD-001.",
+      "A new identity-locked action board was generated, chroma-keyed, alpha-validated and integrated on 2026-08-10; two locomotion and two attack key poses provide authored anticipation/contact change, with the left-facing sequence mirrored at runtime."
     ],
     "runtimeContracts": {
-      "assets/art/runtime/heroes/hero_blue_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_blue_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_blue_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_blue_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/heroes/hero_blue_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_blue_idle_up_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_blue_idle_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_blue_idle_left_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_blue_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_blue_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_blue_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_blue_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1422,22 +1426,65 @@
     "status": "integrated",
     "rightsStatus": "original-generated",
     "sourceFiles": [
-      "art_source/approved/AD-001/AD-001_approved_v001.png"
+      "art_source/approved/AD-001/AD-001_approved_v001.png",
+      "art_source/generated/HERO-RED/source/HERO-RED_source_v002_action-board.png",
+      "art_source/approved/HERO-RED/HERO-RED_approved_v002_action-board.png"
     ],
     "runtimeFiles": [
       "assets/art/runtime/heroes/hero_red_idle_down_00.png",
       "assets/art/runtime/heroes/hero_red_idle_up_00.png",
       "assets/art/runtime/heroes/hero_red_idle_right_00.png",
-      "assets/art/runtime/heroes/hero_red_idle_left_00.png"
+      "assets/art/runtime/heroes/hero_red_idle_left_00.png",
+      "assets/art/runtime/heroes/hero_red_move_right_00.png",
+      "assets/art/runtime/heroes/hero_red_move_right_01.png",
+      "assets/art/runtime/heroes/hero_red_attack_right_00.png",
+      "assets/art/runtime/heroes/hero_red_attack_right_01.png"
     ],
     "notes": [
-      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+      "Idle facings were deterministically extracted from approved AD-001.",
+      "Identity-locked move and hooked-blade attack key poses were generated, chroma-keyed and alpha-validated on 2026-08-10; left-facing actions use runtime mirroring."
     ],
     "runtimeContracts": {
-      "assets/art/runtime/heroes/hero_red_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_red_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_red_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_red_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/heroes/hero_red_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_red_idle_up_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_red_idle_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_red_idle_left_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_red_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_red_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_red_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_red_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1447,22 +1494,64 @@
     "status": "integrated",
     "rightsStatus": "original-generated",
     "sourceFiles": [
-      "art_source/approved/AD-001/AD-001_approved_v001.png"
+      "art_source/approved/AD-001/AD-001_approved_v001.png",
+      "art_source/generated/HERO-VIOLET/source/HERO-VIOLET_source_v002_action-board.png",
+      "art_source/approved/HERO-VIOLET/HERO-VIOLET_approved_v002_action-board.png"
     ],
     "runtimeFiles": [
       "assets/art/runtime/heroes/hero_violet_idle_down_00.png",
       "assets/art/runtime/heroes/hero_violet_idle_up_00.png",
       "assets/art/runtime/heroes/hero_violet_idle_right_00.png",
-      "assets/art/runtime/heroes/hero_violet_idle_left_00.png"
+      "assets/art/runtime/heroes/hero_violet_idle_left_00.png",
+      "assets/art/runtime/heroes/hero_violet_move_right_00.png",
+      "assets/art/runtime/heroes/hero_violet_move_right_01.png",
+      "assets/art/runtime/heroes/hero_violet_attack_right_00.png",
+      "assets/art/runtime/heroes/hero_violet_attack_right_01.png"
     ],
     "notes": [
-      "Deterministically extracted from approved AD-001 after the built-in ImageGen request failed at the network boundary; runtime action motion supplies anticipation, contact, recovery and locomotion without claiming new generated source art."
+      "Idle facings came from approved AD-001; agile walk and dual-crescent anticipation/impact poses were identity-locked, chroma-keyed and alpha-validated on 2026-08-10."
     ],
     "runtimeContracts": {
-      "assets/art/runtime/heroes/hero_violet_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_violet_idle_up_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_violet_idle_right_00.png": { "width": 256, "height": 256, "alphaCorners": true },
-      "assets/art/runtime/heroes/hero_violet_idle_left_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/heroes/hero_violet_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_violet_idle_up_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_violet_idle_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_violet_idle_left_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_violet_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_violet_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_violet_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/heroes/hero_violet_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1479,21 +1568,33 @@
     "id": "ICON-GROWTH-001",
     "package": "I",
     "prompt": "divine polearm, powerful torso, formation flag, spirit cart, expanding boundary stele",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "ICON-MAP-001",
     "package": "I",
     "prompt": "形状区别 + 四阵营覆盖，不只用色点",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "ICON-PHASE-001",
@@ -1509,11 +1610,19 @@
     "id": "ICON-RESOURCE-001",
     "package": "I",
     "prompt": "green spirit timber bundle, purple beast-soul crystal, rugged carry pouch",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/UiKit.ts",
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/UiKit.ts",
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "ICON-SETTINGS-001",
@@ -1539,81 +1648,127 @@
     "id": "MKT-GROWTH-001",
     "package": "K",
     "prompt": "five-column progression showcase for weapon body army economy territory, early middle late, no copied layout",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-GROWTH-001/source/MKT-GROWTH-001_source_v001.png",
+      "art_source/approved/MKT-GROWTH-001/MKT-GROWTH-001_approved_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Original generated marketing master approved against AD-001/004/006 on 2026-08-10."
+    ]
   },
   {
     "id": "MKT-ICON-001",
     "package": "K",
     "prompt": "single blue-gold boundary diamond core protected by a stylized mountain gate, dark navy background, no text",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-ICON-001/source/MKT-ICON-001_source_v001.png",
+      "art_source/approved/MKT-ICON-001/MKT-ICON-001_approved_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Original generated marketing master approved against AD-001/004/006 on 2026-08-10."
+    ]
   },
   {
     "id": "MKT-KEYART-001",
     "package": "K",
     "prompt": "four original guardians, early camp transforming into luminous late city, monster wave and boss, gold versus purple",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-KEYART-001/source/MKT-KEYART-001_source_v001.png",
+      "art_source/approved/MKT-KEYART-001/MKT-KEYART-001_approved_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Original generated marketing master approved against AD-001/004/006 on 2026-08-10."
+    ]
   },
   {
     "id": "MKT-LOADING-001",
     "package": "K",
     "prompt": "blue-gold chibi guardian and small army defending a growing city from purple beast tide, central golden core, empty logo space",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-LOADING-001/source/MKT-LOADING-001_source_v001.png",
+      "art_source/approved/MKT-LOADING-001/MKT-LOADING-001_approved_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Original generated marketing master approved against AD-001/004/006 on 2026-08-10."
+    ]
   },
   {
     "id": "MKT-LOGO-001",
     "package": "K",
     "prompt": "文字由授权字体和人工字形完成；模型只生成无字界门徽章",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-LOGO-001/source/MKT-LOGO-001_source_v001.png",
+      "art_source/generated/MKT-LOGO-001/source/MKT-LOGO-001_source_v002_chroma.png",
+      "art_source/approved/MKT-LOGO-001/MKT-LOGO-001_approved_v002.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Original generated marketing master approved against AD-001/004/006 on 2026-08-10."
+    ]
   },
   {
     "id": "MKT-QRFRAME-001",
     "package": "K",
     "prompt": "simple blue-gold boundary gate frame with clear empty square center, no text, no fake code",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-QRFRAME-001/source/MKT-QRFRAME-001_source_v001_chroma.png",
+      "art_source/approved/MKT-QRFRAME-001/MKT-QRFRAME-001_approved_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Original generated marketing master approved against AD-001/004/006 on 2026-08-10."
+    ]
   },
   {
     "id": "MKT-SCREEN-001",
     "package": "K",
     "prompt": "搜集、妖潮、成长、Boss、胜负真实画面，不伪造玩法",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-SCREEN-001/source/MKT-SCREEN-001_gather_v001.png",
+      "art_source/generated/MKT-SCREEN-001/source/MKT-SCREEN-001_assault_v001.png",
+      "art_source/generated/MKT-SCREEN-001/source/MKT-SCREEN-001_result_v001.png",
+      "art_source/approved/MKT-SCREEN-001/MKT-SCREEN-001_gather_approved_v001.png",
+      "art_source/approved/MKT-SCREEN-001/MKT-SCREEN-001_assault_approved_v001.png",
+      "art_source/approved/MKT-SCREEN-001/MKT-SCREEN-001_result_approved_v001.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Uses only real Cocos web-build captures; no unimplemented mechanics are depicted."
+    ]
   },
   {
     "id": "MKT-SHARE-001",
     "package": "K",
     "prompt": "compact clash at central core, four faction colors, colossal purple boss, clean hierarchy, no UI",
-    "status": "planned",
+    "status": "approved",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
+    "sourceFiles": [
+      "art_source/generated/MKT-SHARE-001/source/MKT-SHARE-001_source_v001.png",
+      "art_source/generated/MKT-SHARE-001/source/MKT-SHARE-001_source_v002.png",
+      "art_source/approved/MKT-SHARE-001/MKT-SHARE-001_approved_v002.png"
+    ],
     "runtimeFiles": [],
-    "notes": []
+    "notes": [
+      "Original generated marketing master approved against AD-001/004/006 on 2026-08-10."
+    ]
   },
   {
     "id": "MON-BOSS-001",
@@ -1621,11 +1776,47 @@
     "prompt": "colossal original boundary-devouring beast, serpentine mountain body with four limbs, jade-black scales, purple void mane, broken gold boundary rings caught on horns, enormous readable head and claws",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/monsters/mon_boss_001_idle_down_00.png"],
-    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion and scale preserve the colossal boss read."],
+    "sourceFiles": [
+      "art_source/approved/AD-006/AD-006_approved_v001.png",
+      "art_source/generated/MON-BOSS-001/source/MON-BOSS-001_source_v002_action-board.png",
+      "art_source/approved/MON-BOSS-001/MON-BOSS-001_approved_v002_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/monsters/mon_boss_001_idle_down_00.png",
+      "assets/art/runtime/monsters/mon_boss_001_move_right_00.png",
+      "assets/art/runtime/monsters/mon_boss_001_move_right_01.png",
+      "assets/art/runtime/monsters/mon_boss_001_attack_right_00.png",
+      "assets/art/runtime/monsters/mon_boss_001_attack_right_01.png"
+    ],
+    "notes": [
+      "Idle art came from approved AD-006; heavy march, quake anticipation and fist-impact poses were identity-locked, chroma-keyed and alpha-validated on 2026-08-10. The impact pair serves both normal slam and every-third-attack quake."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/monsters/mon_boss_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/monsters/mon_boss_001_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_boss_001_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_boss_001_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_boss_001_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_boss_001_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1684,11 +1875,47 @@
     "prompt": "large armored mountain beast, layered black stone plates, bright purple cracks, oversized front horns",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/monsters/mon_elite_001_idle_down_00.png"],
-    "notes": ["Deterministically extracted from the approved AD-006 monster standard; lateral AI and runtime motion separate this armored elite from melee fodder."],
+    "sourceFiles": [
+      "art_source/approved/AD-006/AD-006_approved_v001.png",
+      "art_source/generated/MON-ELITE-001/source/MON-ELITE-001_source_v002_action-board.png",
+      "art_source/approved/MON-ELITE-001/MON-ELITE-001_approved_v002_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/monsters/mon_elite_001_idle_down_00.png",
+      "assets/art/runtime/monsters/mon_elite_001_move_right_00.png",
+      "assets/art/runtime/monsters/mon_elite_001_move_right_01.png",
+      "assets/art/runtime/monsters/mon_elite_001_attack_right_00.png",
+      "assets/art/runtime/monsters/mon_elite_001_attack_right_01.png"
+    ],
+    "notes": [
+      "Elite identity was preserved while adding knuckle-walk, charge and fist-impact key poses; the board was chroma-keyed and alpha-validated on 2026-08-10."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/monsters/mon_elite_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/monsters/mon_elite_001_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_elite_001_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_elite_001_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_elite_001_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_elite_001_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1707,11 +1934,47 @@
     "prompt": "small squat horn-backed badger beast, purple-black fur mass, red face mark, low charging silhouette",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/monsters/mon_melee_001_idle_down_00.png"],
-    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion supplies non-linear locomotion and attacks."],
+    "sourceFiles": [
+      "art_source/approved/AD-006/AD-006_approved_v001.png",
+      "art_source/generated/MON-MELEE-001/source/MON-MELEE-001_source_v002_action-board.png",
+      "art_source/approved/MON-MELEE-001/MON-MELEE-001_approved_v002_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/monsters/mon_melee_001_idle_down_00.png",
+      "assets/art/runtime/monsters/mon_melee_001_move_right_00.png",
+      "assets/art/runtime/monsters/mon_melee_001_move_right_01.png",
+      "assets/art/runtime/monsters/mon_melee_001_attack_right_00.png",
+      "assets/art/runtime/monsters/mon_melee_001_attack_right_01.png"
+    ],
+    "notes": [
+      "Idle art came from approved AD-006; identity-locked prowl and lunge key poses were generated, chroma-keyed and alpha-validated on 2026-08-10."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/monsters/mon_melee_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/monsters/mon_melee_001_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_001_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_001_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_001_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_001_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1720,11 +1983,47 @@
     "prompt": "small broad-mouthed lizard beast, dark violet scales, two asymmetrical horns, quick low silhouette",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/monsters/mon_melee_002_idle_down_00.png"],
-    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion supplies non-linear locomotion and attacks."],
+    "sourceFiles": [
+      "art_source/approved/AD-006/AD-006_approved_v001.png",
+      "art_source/generated/MON-MELEE-002/source/MON-MELEE-002_source_v002_action-board.png",
+      "art_source/approved/MON-MELEE-002/MON-MELEE-002_approved_v002_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/monsters/mon_melee_002_idle_down_00.png",
+      "assets/art/runtime/monsters/mon_melee_002_move_right_00.png",
+      "assets/art/runtime/monsters/mon_melee_002_move_right_01.png",
+      "assets/art/runtime/monsters/mon_melee_002_attack_right_00.png",
+      "assets/art/runtime/monsters/mon_melee_002_attack_right_01.png"
+    ],
+    "notes": [
+      "Idle art came from approved AD-006; armored scuttle and tusk-charge key poses were generated, chroma-keyed and alpha-validated on 2026-08-10."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/monsters/mon_melee_002_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/monsters/mon_melee_002_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_002_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_002_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_002_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_002_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1733,11 +2032,47 @@
     "prompt": "small spiked-tail hound beast, purple charcoal body, angular red mane, pack hunter silhouette",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/monsters/mon_melee_003_idle_down_00.png"],
-    "notes": ["Deterministically extracted from the approved AD-006 monster standard; runtime motion supplies non-linear locomotion and attacks."],
+    "sourceFiles": [
+      "art_source/approved/AD-006/AD-006_approved_v001.png",
+      "art_source/generated/MON-MELEE-003/source/MON-MELEE-003_source_v002_action-board.png",
+      "art_source/approved/MON-MELEE-003/MON-MELEE-003_approved_v002_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/monsters/mon_melee_003_idle_down_00.png",
+      "assets/art/runtime/monsters/mon_melee_003_move_right_00.png",
+      "assets/art/runtime/monsters/mon_melee_003_move_right_01.png",
+      "assets/art/runtime/monsters/mon_melee_003_attack_right_00.png",
+      "assets/art/runtime/monsters/mon_melee_003_attack_right_01.png"
+    ],
+    "notes": [
+      "Idle art came from approved AD-006; shell-heavy crawl and skull-bite key poses were generated, chroma-keyed and alpha-validated on 2026-08-10."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/monsters/mon_melee_003_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/monsters/mon_melee_003_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_003_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_003_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_003_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_melee_003_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1756,11 +2091,47 @@
     "prompt": "lean ranged spirit beast with inflated purple soul sac and raised horn nozzle, clearly fires a glowing orb",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/monsters/mon_ranged_001_idle_down_00.png"],
-    "notes": ["Deterministically extracted from the approved AD-006 monster standard; ranged AI now visibly retreats when crowded."],
+    "sourceFiles": [
+      "art_source/approved/AD-006/AD-006_approved_v001.png",
+      "art_source/generated/MON-RANGED-001/source/MON-RANGED-001_source_v002_action-board.png",
+      "art_source/approved/MON-RANGED-001/MON-RANGED-001_approved_v002_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/monsters/mon_ranged_001_idle_down_00.png",
+      "assets/art/runtime/monsters/mon_ranged_001_move_right_00.png",
+      "assets/art/runtime/monsters/mon_ranged_001_move_right_01.png",
+      "assets/art/runtime/monsters/mon_ranged_001_attack_right_00.png",
+      "assets/art/runtime/monsters/mon_ranged_001_attack_right_01.png"
+    ],
+    "notes": [
+      "Idle art came from approved AD-006; spectral drift, charge and projectile-release poses were generated against a magenta key so the green soul flame remains intact, then alpha-validated on 2026-08-10."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/monsters/mon_ranged_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/monsters/mon_ranged_001_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_ranged_001_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_ranged_001_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_ranged_001_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_ranged_001_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1769,11 +2140,47 @@
     "prompt": "massive quadruped siege beast carrying a cracked dark boundary slab, broad battering head, dark red armor plates",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-006/AD-006_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/monsters/mon_siege_001_idle_down_00.png"],
-    "notes": ["Deterministically extracted from the approved AD-006 monster standard; siege targeting and heavy motion emphasize building threat."],
+    "sourceFiles": [
+      "art_source/approved/AD-006/AD-006_approved_v001.png",
+      "art_source/generated/MON-SIEGE-001/source/MON-SIEGE-001_source_v002_action-board.png",
+      "art_source/approved/MON-SIEGE-001/MON-SIEGE-001_approved_v002_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/monsters/mon_siege_001_idle_down_00.png",
+      "assets/art/runtime/monsters/mon_siege_001_move_right_00.png",
+      "assets/art/runtime/monsters/mon_siege_001_move_right_01.png",
+      "assets/art/runtime/monsters/mon_siege_001_attack_right_00.png",
+      "assets/art/runtime/monsters/mon_siege_001_attack_right_01.png"
+    ],
+    "notes": [
+      "Idle art came from approved AD-006; slab-sway march and building-impact key poses were generated, chroma-keyed and alpha-validated on 2026-08-10."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/monsters/mon_siege_001_idle_down_00.png": { "width": 256, "height": 256, "alphaCorners": true }
+      "assets/art/runtime/monsters/mon_siege_001_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_siege_001_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_siege_001_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_siege_001_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/monsters/mon_siege_001_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -1804,8 +2211,8 @@
     ],
     "runtimeContracts": {
       "assets/art/runtime/resources/res_cart_001.png": {
-        "width": 1402,
-        "height": 1122,
+        "width": 192,
+        "height": 154,
         "alphaCorners": true
       }
     }
@@ -1828,8 +2235,8 @@
     ],
     "runtimeContracts": {
       "assets/art/runtime/resources/res_cart_002.png": {
-        "width": 1387,
-        "height": 1134,
+        "width": 192,
+        "height": 157,
         "alphaCorners": true
       }
     }
@@ -1845,7 +2252,6 @@
       "art_source/approved/RES-CART-CARGO-001/RES-CART-CARGO-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/resources/res_cart_cargo_001.png",
       "assets/art/runtime/resources/res_cart_cargo_001_frame_000.png",
       "assets/art/runtime/resources/res_cart_cargo_001_frame_001.png",
       "assets/art/runtime/resources/res_cart_cargo_001_frame_002.png",
@@ -1855,29 +2261,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/resources/res_cart_cargo_001.png": {
-        "width": 1254,
-        "height": 1254,
-        "alphaCorners": true
-      },
       "assets/art/runtime/resources/res_cart_cargo_001_frame_000.png": {
-        "width": 556,
-        "height": 497,
+        "width": 192,
+        "height": 172,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_cart_cargo_001_frame_001.png": {
-        "width": 555,
-        "height": 497,
+        "width": 192,
+        "height": 172,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_cart_cargo_001_frame_002.png": {
-        "width": 556,
-        "height": 498,
+        "width": 192,
+        "height": 172,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_cart_cargo_001_frame_003.png": {
-        "width": 555,
-        "height": 542,
+        "width": 192,
+        "height": 188,
         "alphaCorners": true
       }
     }
@@ -1893,7 +2294,6 @@
       "art_source/approved/RES-DROP-001/RES-DROP-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/resources/res_drop_001.png",
       "assets/art/runtime/resources/res_drop_001_frame_000.png",
       "assets/art/runtime/resources/res_drop_001_frame_001.png",
       "assets/art/runtime/resources/res_drop_001_frame_002.png"
@@ -1902,24 +2302,19 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/resources/res_drop_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/resources/res_drop_001_frame_000.png": {
-        "width": 477,
-        "height": 433,
+        "width": 192,
+        "height": 174,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_drop_001_frame_001.png": {
-        "width": 528,
-        "height": 386,
+        "width": 192,
+        "height": 140,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_drop_001_frame_002.png": {
-        "width": 477,
-        "height": 423,
+        "width": 192,
+        "height": 170,
         "alphaCorners": true
       }
     }
@@ -1935,7 +2330,6 @@
       "art_source/approved/RES-MATERIAL-001/RES-MATERIAL-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/resources/res_material_001.png",
       "assets/art/runtime/resources/res_material_001_frame_000.png",
       "assets/art/runtime/resources/res_material_001_frame_001.png",
       "assets/art/runtime/resources/res_material_001_frame_002.png",
@@ -1945,29 +2339,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/resources/res_material_001.png": {
-        "width": 1254,
-        "height": 1254,
-        "alphaCorners": true
-      },
       "assets/art/runtime/resources/res_material_001_frame_000.png": {
-        "width": 585,
-        "height": 512,
+        "width": 192,
+        "height": 168,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_material_001_frame_001.png": {
-        "width": 518,
-        "height": 378,
+        "width": 192,
+        "height": 140,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_material_001_frame_002.png": {
-        "width": 465,
-        "height": 307,
+        "width": 192,
+        "height": 127,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_material_001_frame_003.png": {
-        "width": 490,
-        "height": 299,
+        "width": 192,
+        "height": 117,
         "alphaCorners": true
       }
     }
@@ -1983,7 +2372,6 @@
       "art_source/approved/RES-SOUL-001/RES-SOUL-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/resources/res_soul_001.png",
       "assets/art/runtime/resources/res_soul_001_frame_000.png",
       "assets/art/runtime/resources/res_soul_001_frame_001.png",
       "assets/art/runtime/resources/res_soul_001_frame_002.png",
@@ -1993,29 +2381,24 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/resources/res_soul_001.png": {
-        "width": 1254,
-        "height": 1254,
-        "alphaCorners": true
-      },
       "assets/art/runtime/resources/res_soul_001_frame_000.png": {
-        "width": 550,
-        "height": 609,
+        "width": 173,
+        "height": 192,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_soul_001_frame_001.png": {
-        "width": 547,
-        "height": 514,
+        "width": 192,
+        "height": 180,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_soul_001_frame_002.png": {
-        "width": 531,
-        "height": 437,
+        "width": 192,
+        "height": 158,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_soul_001_frame_003.png": {
-        "width": 531,
-        "height": 398,
+        "width": 192,
+        "height": 144,
         "alphaCorners": true
       }
     }
@@ -2031,7 +2414,6 @@
       "art_source/approved/RES-TOKEN-001/RES-TOKEN-001_approved_v001.png"
     ],
     "runtimeFiles": [
-      "assets/art/runtime/resources/res_token_001.png",
       "assets/art/runtime/resources/res_token_001_frame_000.png",
       "assets/art/runtime/resources/res_token_001_frame_001.png"
     ],
@@ -2039,19 +2421,14 @@
       "Production source approved and runtime PNG integrated on 2026-08-09"
     ],
     "runtimeContracts": {
-      "assets/art/runtime/resources/res_token_001.png": {
-        "width": 1536,
-        "height": 1024,
-        "alphaCorners": true
-      },
       "assets/art/runtime/resources/res_token_001_frame_000.png": {
-        "width": 476,
-        "height": 495,
+        "width": 185,
+        "height": 192,
         "alphaCorners": true
       },
       "assets/art/runtime/resources/res_token_001_frame_001.png": {
-        "width": 453,
-        "height": 632,
+        "width": 138,
+        "height": 192,
         "alphaCorners": true
       }
     }
@@ -2062,11 +2439,47 @@
     "prompt": "small chibi frontier militia, short spear, cloth cap, simple tunic, eager readable stance",
     "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": ["art_source/approved/AD-002/AD-002_approved_v001.png"],
-    "runtimeFiles": ["assets/art/runtime/squads/squad_001_idle_down_00.png"],
-    "notes": ["Deterministically extracted from approved AD-002; formation count and runtime motion communicate the weak opening militia tier."],
+    "sourceFiles": [
+      "art_source/approved/AD-002/AD-002_approved_v001.png",
+      "art_source/generated/SQUAD-001/source/SQUAD-001_source_v003_action-board.png",
+      "art_source/approved/SQUAD-001/SQUAD-001_approved_v003_action-board.png"
+    ],
+    "runtimeFiles": [
+      "assets/art/runtime/squads/squad_001_idle_down_00.png",
+      "assets/art/runtime/squads/squad_001_move_right_00.png",
+      "assets/art/runtime/squads/squad_001_move_right_01.png",
+      "assets/art/runtime/squads/squad_001_attack_right_00.png",
+      "assets/art/runtime/squads/squad_001_attack_right_01.png"
+    ],
+    "notes": [
+      "Weak-opening recruit now has identity-locked march, guard, anticipation and sword-impact key poses; the action board was chroma-keyed and alpha-validated on 2026-08-10."
+    ],
     "runtimeContracts": {
-      "assets/art/runtime/squads/squad_001_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+      "assets/art/runtime/squads/squad_001_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_001_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_001_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_001_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_001_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -2077,15 +2490,48 @@
     "rightsStatus": "original-generated",
     "sourceFiles": [
       "art_source/approved/AD-002/AD-002_approved_v001.png",
-      "art_source/generated/SQUAD-002/source/SQUAD-002_source_v002.png"
+      "art_source/generated/SQUAD-002/source/SQUAD-002_source_v002.png",
+      "art_source/generated/SQUAD-002/source/SQUAD-002_source_v003_action-board.png",
+      "art_source/approved/SQUAD-002/SQUAD-002_approved_v003_action-board.png"
     ],
-    "runtimeFiles": ["assets/art/runtime/squads/squad_002_idle_down_00.png"],
+    "runtimeFiles": [
+      "assets/art/runtime/squads/squad_002_idle_down_00.png",
+      "assets/art/runtime/squads/squad_002_move_right_00.png",
+      "assets/art/runtime/squads/squad_002_move_right_01.png",
+      "assets/art/runtime/squads/squad_002_attack_right_00.png",
+      "assets/art/runtime/squads/squad_002_attack_right_01.png"
+    ],
     "notes": [
       "Dedicated compact-crossbow soldier generated against the approved AD-002 scale/style anchor and integrated after alpha-contract and silhouette QA on 2026-08-10.",
-      "Previous tower-contaminated extraction preserved at art_source/rejected/SQUAD-002/SQUAD-002_extracted_v001.png."
+      "Previous tower-contaminated extraction preserved at art_source/rejected/SQUAD-002/SQUAD-002_extracted_v001.png.",
+      "March, crossbow aim and release key poses were identity-locked, chroma-keyed and alpha-validated on 2026-08-10."
     ],
     "runtimeContracts": {
-      "assets/art/runtime/squads/squad_002_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+      "assets/art/runtime/squads/squad_002_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_002_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_002_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_002_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_002_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -2096,15 +2542,48 @@
     "rightsStatus": "original-generated",
     "sourceFiles": [
       "art_source/approved/AD-002/AD-002_approved_v001.png",
-      "art_source/generated/SQUAD-003/source/SQUAD-003_source_v002.png"
+      "art_source/generated/SQUAD-003/source/SQUAD-003_source_v002.png",
+      "art_source/generated/SQUAD-003/source/SQUAD-003_source_v003_action-board.png",
+      "art_source/approved/SQUAD-003/SQUAD-003_approved_v003_action-board.png"
     ],
-    "runtimeFiles": ["assets/art/runtime/squads/squad_003_idle_down_00.png"],
+    "runtimeFiles": [
+      "assets/art/runtime/squads/squad_003_idle_down_00.png",
+      "assets/art/runtime/squads/squad_003_move_right_00.png",
+      "assets/art/runtime/squads/squad_003_move_right_01.png",
+      "assets/art/runtime/squads/squad_003_attack_right_00.png",
+      "assets/art/runtime/squads/squad_003_attack_right_01.png"
+    ],
     "notes": [
       "Dedicated broad-shield guard generated against the approved AD-002 scale/style anchor and integrated after alpha-contract and silhouette QA on 2026-08-10.",
-      "Previous hero-like extraction preserved at art_source/rejected/SQUAD-003/SQUAD-003_extracted_v001.png."
+      "Previous hero-like extraction preserved at art_source/rejected/SQUAD-003/SQUAD-003_extracted_v001.png.",
+      "Heavy march, shield-brace and shield-bash key poses were identity-locked, chroma-keyed and alpha-validated on 2026-08-10."
     ],
     "runtimeContracts": {
-      "assets/art/runtime/squads/squad_003_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+      "assets/art/runtime/squads/squad_003_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_003_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_003_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_003_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_003_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
@@ -2115,56 +2594,126 @@
     "rightsStatus": "original-generated",
     "sourceFiles": [
       "art_source/approved/AD-002/AD-002_approved_v001.png",
-      "art_source/generated/SQUAD-004/source/SQUAD-004_source_v002.png"
+      "art_source/generated/SQUAD-004/source/SQUAD-004_source_v002.png",
+      "art_source/generated/SQUAD-004/source/SQUAD-004_source_v003_action-board.png",
+      "art_source/approved/SQUAD-004/SQUAD-004_approved_v003_action-board.png"
     ],
-    "runtimeFiles": ["assets/art/runtime/squads/squad_004_idle_down_00.png"],
+    "runtimeFiles": [
+      "assets/art/runtime/squads/squad_004_idle_down_00.png",
+      "assets/art/runtime/squads/squad_004_move_right_00.png",
+      "assets/art/runtime/squads/squad_004_move_right_01.png",
+      "assets/art/runtime/squads/squad_004_attack_right_00.png",
+      "assets/art/runtime/squads/squad_004_attack_right_01.png"
+    ],
     "notes": [
       "Dedicated tall-banner elite generated against the approved AD-002 scale/style anchor and integrated after alpha-contract and silhouette QA on 2026-08-10.",
-      "Previous duplicate extraction preserved at art_source/rejected/SQUAD-004/SQUAD-004_extracted_v001.png."
+      "Previous duplicate extraction preserved at art_source/rejected/SQUAD-004/SQUAD-004_extracted_v001.png.",
+      "Banner-sway march, command anticipation and forward slash key poses were identity-locked, chroma-keyed and alpha-validated on 2026-08-10."
     ],
     "runtimeContracts": {
-      "assets/art/runtime/squads/squad_004_idle_down_00.png": { "width": 192, "height": 192, "alphaCorners": true }
+      "assets/art/runtime/squads/squad_004_idle_down_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_004_move_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_004_move_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_004_attack_right_00.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      },
+      "assets/art/runtime/squads/squad_004_attack_right_01.png": {
+        "width": 192,
+        "height": 192,
+        "alphaCorners": true
+      }
     }
   },
   {
     "id": "UI",
     "package": "J",
     "prompt": "按钮、卡片出现/选择、禁用、提示、结算、重开；短、干、无赌场式亮片声",
-    "status": "planned",
+    "status": "integrated",
     "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "sourceFiles": [
+      "tools/audio/generate_sfx.py"
+    ],
+    "runtimeFiles": [
+      "assets/resources/audio/sfx/build-complete.wav",
+      "assets/resources/audio/sfx/center-claimed.wav",
+      "assets/resources/audio/sfx/collect.wav",
+      "assets/resources/audio/sfx/core-destroyed.wav",
+      "assets/resources/audio/sfx/defeat.wav",
+      "assets/resources/audio/sfx/deposit.wav",
+      "assets/resources/audio/sfx/drop.wav",
+      "assets/resources/audio/sfx/growth.wav",
+      "assets/resources/audio/sfx/loss.wav",
+      "assets/resources/audio/sfx/retreat.wav",
+      "assets/resources/audio/sfx/skill.wav",
+      "assets/resources/audio/sfx/victory.wav",
+      "assets/resources/audio/sfx/warning.wav",
+      "assets/resources/audio/sfx/wave.wav"
+    ],
+    "notes": [
+      "Fourteen original deterministic feedback sounds are integrated under eight pooled voices with event priority, throttling, separate mute control, and matching haptic intents."
+    ]
   },
   {
     "id": "UI-BACKPACK-001",
     "package": "I",
     "prompt": "compact capacity bar frame with pouch silhouette, no numbers",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-BUTTON-001",
     "package": "I",
     "prompt": "blue-gold rounded action button, chunky outline, empty center for engine text",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/UiKit.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/UiKit.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-COREBAR-001",
     "package": "I",
     "prompt": "core health frames, blue-gold ally, red enemy and segmented multi-enemy version",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-GROWTH-ARROW-001",
@@ -2230,11 +2779,17 @@
     "id": "UI-JOYSTICK-001",
     "package": "I",
     "prompt": "translucent joystick kit, dark-green base, gold active ring",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-LOADING-001",
@@ -2250,101 +2805,161 @@
     "id": "UI-MINIMAP-001",
     "package": "I",
     "prompt": "dark teal minimap frame, rounded corners, four cardinal notches",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-PANEL-001",
     "package": "I",
     "prompt": "dark navy rounded HUD panel, thick outline, subtle inner highlight, nine-slice-ready",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/UiKit.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/UiKit.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-PANEL-002",
     "package": "I",
     "prompt": "warm parchment-cream card with chunky dark border and gold selected state, no text",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-PANEL-003",
     "package": "I",
     "prompt": "dark red threat panel with horned corner silhouette, no text",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-RECAP-001",
     "package": "I",
     "prompt": "dark navy recap panel with five route slots and one hero slot, no text",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-RESULT-DEFEAT-001",
     "package": "I",
     "prompt": "broken boundary seal and distant surviving rival city, empty title center",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-RESULT-VICTORY-001",
     "package": "I",
     "prompt": "warm gold boundary seal, intact final city silhouette, empty title center",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-RETURN-001",
     "package": "I",
     "prompt": "boundary gate return icon and compact button frame",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/ResultPanel.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-SKILL-001",
     "package": "I",
     "prompt": "active skill frame with sweeping polearm icon, cooldown-mask friendly",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-TOAST-001",
     "package": "I",
     "prompt": "compact toast frames, neutral dark, red danger, gold completion",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "UI-WAVEBADGE-001",
@@ -2360,21 +2975,33 @@
     "id": "VFX-BUILD-001",
     "package": "H",
     "prompt": "warm gold progress lines and small dust puffs around a construction site",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/resource/BuildFundingPresenter.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/resource/BuildFundingPresenter.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-BUILD-COMPLETE-001",
     "package": "H",
     "prompt": "warm-gold outline reveal and two restrained star sparks",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-CENTER-CLAIM-001",
@@ -2390,11 +3017,17 @@
     "id": "VFX-COLLECT-001",
     "package": "H",
     "prompt": "green circular gathering ring, leaves and material sparks moving toward center",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-CORE-DESTROY-001",
@@ -2440,11 +3073,19 @@
     "id": "VFX-DEFEAT-001",
     "package": "H",
     "prompt": "resource pouch burst followed by dimmed crest and retreating light",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/art/ActorMotion.ts",
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/art/ActorMotion.ts",
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-DEFEAT-RESULT-001",
@@ -2460,11 +3101,17 @@
     "id": "VFX-DEPOSIT-001",
     "package": "H",
     "prompt": "curved green and purple resource trails flying from hero to core",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/resource/ResourceTokenPresenter.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-FINAL-COLLAPSE-001",
@@ -2500,21 +3147,33 @@
     "id": "VFX-HIT-HERO-001",
     "package": "H",
     "prompt": "short red-orange impact star with one recoil line, non-gory",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/art/ActorMotion.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/art/ActorMotion.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-INTERACT-RING-001",
     "package": "H",
     "prompt": "clean circular proximity ring with one rotating notch",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/BattleView.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/BattleView.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-MELEE-001",
@@ -2540,21 +3199,35 @@
     "id": "VFX-PROGRESS-RING-001",
     "package": "H",
     "prompt": "中性白金可遮罩圆环，不生成文字",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/resource/ResourceNodePresenter.ts",
+      "assets/scripts/presentation/BattleView.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/resource/ResourceNodePresenter.ts",
+      "assets/scripts/presentation/BattleView.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-RESPAWN-001",
     "package": "H",
     "prompt": "boundary light gathers upward on revival platform",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/art/ActorMotion.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/art/ActorMotion.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-SQUAD-001",
@@ -2600,11 +3273,19 @@
     "id": "VFX-WARNING-001",
     "package": "H",
     "prompt": "red-black pulsing border with directional horn notches, no full-white flash",
-    "status": "planned",
-    "rightsStatus": "original-generated",
-    "sourceFiles": [],
-    "runtimeFiles": [],
-    "notes": []
+    "status": "integrated",
+    "rightsStatus": "internal",
+    "sourceFiles": [
+      "assets/scripts/presentation/BattleView.ts",
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "runtimeFiles": [
+      "assets/scripts/presentation/BattleView.ts",
+      "assets/scripts/ui/BattleHud.ts"
+    ],
+    "notes": [
+      "Code-native Cocos Graphics/Label implementation integrated and verified in the web build on 2026-08-10; no baked runtime text."
+    ]
   },
   {
     "id": "VFX-WAVE-SPAWN-001",

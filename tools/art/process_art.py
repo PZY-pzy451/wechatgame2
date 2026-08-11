@@ -42,6 +42,91 @@ def normalize_transparent_sprite(
     canvas.save(output_path, format="PNG", optimize=False)
 
 
+def resize_transparent_frame(
+    source_path: Path,
+    output_path: Path,
+    *,
+    width: int,
+    height: int,
+    padding: int = 0,
+) -> None:
+    """Resize a full transparent frame without trimming shared sheet coordinates."""
+    if width <= 0 or height <= 0 or padding < 0 or padding * 2 >= min(width, height):
+        raise ValueError("frame dimensions and padding must leave a positive content area")
+    with Image.open(source_path) as opened:
+        source = opened.convert("RGBA")
+    if source.getchannel("A").getbbox() is None:
+        raise ValueError("frame has no non-transparent pixels")
+    target_width = width - padding * 2
+    target_height = height - padding * 2
+    scaled = source.resize((target_width, target_height), Image.Resampling.LANCZOS)
+    resized = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    resized.alpha_composite(scaled, (padding, padding))
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    resized.save(output_path, format="PNG", optimize=False)
+
+
+def isolate_dominant_alpha_subject(
+    source_path: Path,
+    output_path: Path,
+) -> None:
+    """Remove disconnected alpha islands while preserving the dominant subject's canvas."""
+    with Image.open(source_path) as opened:
+        source = opened.convert("RGBA")
+
+    width, height = source.size
+    alpha = source.getchannel("A")
+    if alpha.getbbox() is None:
+        raise ValueError("sprite has no non-transparent pixels")
+
+    visited = [False] * (width * height)
+    components: list[list[int]] = []
+    for start in range(width * height):
+        if visited[start]:
+            continue
+        x = start % width
+        y = start // width
+        if alpha.getpixel((x, y)) == 0:
+            visited[start] = True
+            continue
+        queue = deque([start])
+        visited[start] = True
+        pixels: list[int] = []
+        while queue:
+            index = queue.popleft()
+            pixels.append(index)
+            pixel_x = index % width
+            pixel_y = index // width
+            for offset_y in (-1, 0, 1):
+                for offset_x in (-1, 0, 1):
+                    if offset_x == 0 and offset_y == 0:
+                        continue
+                    next_x = pixel_x + offset_x
+                    next_y = pixel_y + offset_y
+                    if not (0 <= next_x < width and 0 <= next_y < height):
+                        continue
+                    next_index = next_y * width + next_x
+                    if visited[next_index]:
+                        continue
+                    if alpha.getpixel((next_x, next_y)) == 0:
+                        visited[next_index] = True
+                        continue
+                    visited[next_index] = True
+                    queue.append(next_index)
+        components.append(pixels)
+
+    dominant = max(components, key=len)
+    isolated = Image.new("RGBA", source.size, (0, 0, 0, 0))
+    source_pixels = source.load()
+    isolated_pixels = isolated.load()
+    for index in dominant:
+        x = index % width
+        y = index // width
+        isolated_pixels[x, y] = source_pixels[x, y]
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    isolated.save(output_path, format="PNG", optimize=False)
+
+
 def extract_subject_from_anchor(
     source_path: Path,
     output_path: Path,
@@ -410,6 +495,23 @@ def build_parser() -> argparse.ArgumentParser:
     normalize.add_argument("--output", type=Path, required=True)
     normalize.add_argument("--canvas-size", type=int, default=192)
     normalize.add_argument("--padding", type=int, default=14)
+
+    resize = commands.add_parser(
+        "resize-frame",
+        help="resize a transparent frame while preserving its full-cell coordinates",
+    )
+    resize.add_argument("--input", type=Path, required=True)
+    resize.add_argument("--output", type=Path, required=True)
+    resize.add_argument("--width", type=int, required=True)
+    resize.add_argument("--height", type=int, required=True)
+    resize.add_argument("--padding", type=int, default=0)
+
+    isolate = commands.add_parser(
+        "isolate-alpha",
+        help="remove disconnected alpha islands while preserving the dominant subject canvas",
+    )
+    isolate.add_argument("--input", type=Path, required=True)
+    isolate.add_argument("--output", type=Path, required=True)
     return parser
 
 
@@ -448,6 +550,26 @@ def main() -> None:
             padding=args.padding,
         )
         errors = validate_alpha_corners(args.output, (args.canvas_size, args.canvas_size))
+        if errors:
+            raise ValueError(f"alpha validation failed for {args.output}: {'; '.join(errors)}")
+        print(f"PASS: {args.output}")
+        return
+    if args.command == "resize-frame":
+        resize_transparent_frame(
+            args.input,
+            args.output,
+            width=args.width,
+            height=args.height,
+            padding=args.padding,
+        )
+        errors = validate_alpha_corners(args.output, (args.width, args.height))
+        if errors:
+            raise ValueError(f"alpha validation failed for {args.output}: {'; '.join(errors)}")
+        print(f"PASS: {args.output}")
+        return
+    if args.command == "isolate-alpha":
+        isolate_dominant_alpha_subject(args.input, args.output)
+        errors = validate_alpha_corners(args.output)
         if errors:
             raise ValueError(f"alpha validation failed for {args.output}: {'; '.join(errors)}")
         print(f"PASS: {args.output}")

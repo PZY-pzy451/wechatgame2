@@ -3,6 +3,7 @@ import type { MatchRules } from '../domain/MatchRules';
 export interface MatchTimings {
   readonly warningSeconds: number;
   readonly growthChoiceSeconds: number;
+  readonly firstGrowthChoiceSeconds?: number;
   readonly assaultSecondsByThreat: Readonly<Record<number, number>>;
 }
 
@@ -33,8 +34,9 @@ export class WaveDirector {
     return this.timings.warningSeconds;
   }
 
-  public get growthChoiceSeconds(): number {
-    return this.timings.growthChoiceSeconds;
+  public getGrowthChoiceSeconds(waveNumber: number): number {
+    return waveNumber === 1
+      ? this.timings.firstGrowthChoiceSeconds ?? this.timings.growthChoiceSeconds
+      : this.timings.growthChoiceSeconds;
   }
 }
-

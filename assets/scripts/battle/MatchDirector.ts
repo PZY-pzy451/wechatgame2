@@ -86,7 +86,10 @@ export class MatchDirector {
         this.setPhase(MatchPhase.Assault, this.waveDirector.getAssaultSeconds(this.snapshot.waveNumber));
         return;
       case MatchPhase.Assault:
-        this.setPhase(MatchPhase.GrowthChoice, this.waveDirector.growthChoiceSeconds);
+        this.setPhase(
+          MatchPhase.GrowthChoice,
+          this.waveDirector.getGrowthChoiceSeconds(this.snapshot.waveNumber),
+        );
         return;
       case MatchPhase.GrowthChoice:
         if (this.snapshot.waveNumber >= this.rules.waveCount) {

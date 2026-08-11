@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyGrowthChoice,
   createGrowthState,
+  ensureGrowthRouteOffered,
   rollUpgradeChoices,
   type GrowthChoice,
 } from '../../assets/scripts/domain/GrowthRules';
@@ -35,6 +36,17 @@ describe('rollUpgradeChoices', () => {
     for (const seed of [1, 9, 77, 20260809]) {
       expect(rollUpgradeChoices(seed, committed).map((choice) => choice.route)).toContain('equipment');
     }
+  });
+
+  it('injects a diagnostic fixed route without dropping the unfinished main route', () => {
+    const committed = applyGrowthChoice(createGrowthState(), choiceFor('equipment'));
+    const natural = rollUpgradeChoices(1, committed);
+    const forced = ensureGrowthRouteOffered(committed, natural, 'territory');
+
+    expect(forced).toHaveLength(3);
+    expect(forced.map(({ route }) => route)).toContain('equipment');
+    expect(forced.map(({ route }) => route)).toContain('territory');
+    expect(new Set(forced.map(({ route }) => route)).size).toBe(3);
   });
 });
 

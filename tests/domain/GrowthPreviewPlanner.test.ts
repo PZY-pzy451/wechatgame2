@@ -55,14 +55,36 @@ describe('planGrowthPreview', () => {
   ] as const)(
     'describes the visible consequence and tradeoff for %s',
     (route, metric, beforeValue, afterValue, effectiveAgainst, opportunityCost) => {
-      expect(planGrowthPreview(CHOICES[route], createGrowthState(), 2)).toEqual({
+      expect(planGrowthPreview(CHOICES[route], createGrowthState(), 2)).toMatchObject({
         route,
         metric,
         beforeValue,
         afterValue,
         effectiveAgainst,
         opportunityCost,
+        sacrifice: opportunityCost,
+        decisionGlyphs: [
+          { role: 'effective', value: effectiveAgainst, shape: 'solid' },
+          { role: 'sacrifice', value: opportunityCost, shape: 'notched' },
+        ],
       });
+    },
+  );
+
+  it.each([
+    ['equipment', 'duel', { weaponTier: 1 }, { weaponTier: 2 }],
+    ['body', 'giant', { heroScalePercent: 100 }, { heroScalePercent: 115 }],
+    ['army', 'formation', { unitCount: 2 }, { unitCount: 6 }],
+    ['economy', 'caravan', { cartTier: 0, cargoCount: 0 }, { cartTier: 1, cargoCount: 2 }],
+    ['territory', 'stronghold', { boundaryRadius: 180 }, { boundaryRadius: 210 }],
+  ] as const)(
+    'provides a concrete before/after battlefield scene for %s',
+    (route, sceneKind, before, after) => {
+      const preview = planGrowthPreview(CHOICES[route], createGrowthState(), 2);
+
+      expect(preview.sceneKind).toBe(sceneKind);
+      expect(preview.beforeScene).toMatchObject(before);
+      expect(preview.afterScene).toMatchObject(after);
     },
   );
 

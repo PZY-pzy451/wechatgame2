@@ -10,6 +10,7 @@ import {
   FeedbackEventBridge,
   selectFeedbackVoice,
 } from '../../domain/FeedbackEventBridge';
+import { canDispatchHaptic } from '../../domain/HapticGate';
 import type {
   FeedbackCue,
   FeedbackCueId,
@@ -33,8 +34,10 @@ const EXPECTED_DURATION: Readonly<Record<FeedbackCueId, number>> = {
   growth: 0.64,
   defeat: 0.62,
   drop: 0.26,
+  'core-damaged': 0.42,
   'core-destroyed': 0.72,
   'center-claimed': 0.48,
+  'final-pressure': 0.68,
   victory: 0.78,
   loss: 0.78,
 };
@@ -55,6 +58,8 @@ export class FeedbackController {
   private lastHapticAt = Number.NEGATIVE_INFINITY;
   private destroyed = false;
   private audioLoadError: string | null = null;
+  private suspended = false;
+  private hapticsUnlocked = false;
 
   public constructor(parent: Node, settings: AccessibilitySettings) {
     this.settings = createAccessibilitySettings(settings);
@@ -77,6 +82,7 @@ export class FeedbackController {
   }
 
   public consume(snapshot: LocalMatchSnapshot): void {
+    if (this.suspended) return;
     const cues = this.bridge.consume(snapshot.events);
     for (const cue of cues) {
       this.playHaptic(cue, snapshot.elapsedSeconds);
@@ -113,6 +119,20 @@ export class FeedbackController {
     }
   }
 
+  public unlockHaptics(): void {
+    this.hapticsUnlocked = true;
+  }
+
+  public setSuspended(suspended: boolean): void {
+    this.suspended = suspended;
+    if (!suspended) return;
+    for (const voice of this.voices) {
+      voice.source.stop();
+      voice.availableAt = 0;
+      voice.priority = 0;
+    }
+  }
+
   public destroy(): void {
     this.destroyed = true;
     for (const voice of this.voices) {
@@ -125,7 +145,7 @@ export class FeedbackController {
   }
 
   private loadClips(): void {
-    resources.loadDir('audio', AudioClip, (error, clips) => {
+    resources.loadDir('audio/sfx', AudioClip, (error, clips) => {
       if (this.destroyed) return;
       if (error) {
         this.audioLoadError = String(error);
@@ -153,7 +173,10 @@ export class FeedbackController {
   }
 
   private playHaptic(cue: FeedbackCue, now: number): void {
-    if (!this.settings.hapticsEnabled || cue.haptic === null) return;
+    if (
+      cue.haptic === null
+      || !canDispatchHaptic(this.settings.hapticsEnabled, this.hapticsUnlocked, this.suspended)
+    ) return;
     if (cue.haptic !== 'heavy' && now - this.lastHapticAt < 0.12) return;
     this.lastHapticAt = now;
     vibrate(cue.haptic);

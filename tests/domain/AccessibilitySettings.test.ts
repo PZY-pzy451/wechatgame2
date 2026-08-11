@@ -13,6 +13,7 @@ describe('accessibility settings', () => {
       showInteractionText: false,
       reducedMotion: false,
       audioMuted: false,
+      musicMuted: false,
       hapticsEnabled: true,
       lowQuality: false,
     });
@@ -23,6 +24,7 @@ describe('accessibility settings', () => {
       showInteractionText: false,
       reducedMotion: true,
       audioMuted: false,
+      musicMuted: false,
       hapticsEnabled: true,
       lowQuality: false,
     });
@@ -30,6 +32,7 @@ describe('accessibility settings', () => {
       showInteractionText: true,
       reducedMotion: false,
       audioMuted: false,
+      musicMuted: false,
       hapticsEnabled: true,
       lowQuality: false,
     });
@@ -43,6 +46,7 @@ describe('accessibility settings', () => {
     };
     const selected = createAccessibilitySettings({
       audioMuted: true,
+      musicMuted: true,
       hapticsEnabled: false,
       lowQuality: true,
     });
@@ -61,5 +65,6 @@ describe('accessibility settings', () => {
     expect(after.reducedMotion).toBe(true);
     expect(before.reducedMotion).toBe(false);
     expect(after.audioMuted).toBe(false);
+    expect(after.musicMuted).toBe(false);
   });
 });

@@ -8,7 +8,7 @@ describe('settings panel layout', () => {
     const buttonBottom = SETTINGS_PANEL_LAYOUT.closeY - SETTINGS_PANEL_LAYOUT.closeHeight / 2;
     const buttonTop = SETTINGS_PANEL_LAYOUT.closeY + SETTINGS_PANEL_LAYOUT.closeHeight / 2;
     const lastRowBottom = SETTINGS_PANEL_LAYOUT.firstRowY
-      - SETTINGS_PANEL_LAYOUT.rowGap * 4
+      - SETTINGS_PANEL_LAYOUT.rowGap * (SETTINGS_PANEL_LAYOUT.rowCount - 1)
       - SETTINGS_PANEL_LAYOUT.rowHeight / 2;
 
     expect(buttonBottom).toBeGreaterThanOrEqual(panelBottom + 6);

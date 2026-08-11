@@ -1,19 +1,26 @@
 import { Color, Graphics, Label, Node } from 'cc';
 
 import { MatchPhase } from '../battle/MatchPhase';
+import { planAbilityButtons } from '../domain/AbilityPresentationPlanner';
 import { BATTLE_HUD_LAYOUT } from '../domain/BattleHudLayout';
+import { planCombatCausality } from '../domain/CombatCausalityPlanner';
 import {
   growthSelectionAcceptanceProgress,
   planGrowthPreview,
   type GrowthEffectiveTarget,
   type GrowthOpportunityCost,
   type GrowthPreviewPlan,
+  type GrowthPreviewScene,
 } from '../domain/GrowthPreviewPlanner';
 import type { GrowthChoice, GrowthRoute, GrowthState } from '../domain/GrowthRules';
 import {
   deriveRiskPresentation,
   type RiskPresentation,
 } from '../domain/RiskPresentationPlanner';
+import {
+  planStrategicSignals,
+  type StrategicSignalKind,
+} from '../domain/StrategicSignalPlanner';
 import type { LocalMatchSnapshot, TeamId, WorldPoint } from '../simulation/LocalMatchSimulation';
 import {
   addText,
@@ -80,6 +87,7 @@ export class BattleHud {
   private readonly minimapGraphics: Graphics;
   private growthOverlay: Node | null = null;
   private growthAcceptanceGraphics: Graphics | null = null;
+  private growthCountdownLabel: Label | null = null;
   private growthSelection: {
     readonly route: GrowthRoute;
     readonly cardX: number;
@@ -225,6 +233,7 @@ export class BattleHud {
       snapshot.pendingGrowthChoices.blue,
       blue.growth,
       snapshot.nextThreatLevel ?? snapshot.match.threatLevel,
+      snapshot.growthDecisions.blue,
     );
   }
 
@@ -438,6 +447,12 @@ export class BattleHud {
       g.rect(-632, -352, 1264, 704);
       g.stroke();
     }
+    if (snapshot.match.phase === MatchPhase.FinalCollapse && snapshot.match.remainingSeconds <= 0) {
+      g.lineWidth = 7;
+      g.strokeColor = new Color(179, 92, 236, 210);
+      g.rect(-630, -350, 1260, 700);
+      g.stroke();
+    }
   }
 
   private drawMinimap(snapshot: LocalMatchSnapshot): void {
@@ -476,6 +491,62 @@ export class BattleHud {
       g.circle(monster.position.x * 0.11, monster.position.y * 0.11, monster.archetype === 'boss' ? 5 : 2.5);
       g.fill();
     }
+    for (const signal of planStrategicSignals(snapshot, 'blue')) {
+      const player = snapshot.players[signal.teamId];
+      const anchor = signal.anchor === 'core' ? player.homePosition : player.position;
+      this.drawStrategicSignalGlyph(
+        g,
+        signal.kind,
+        anchor.x * 0.11 + 12,
+        anchor.y * 0.11 + 8,
+      );
+    }
+  }
+
+  private drawStrategicSignalGlyph(
+    g: Graphics,
+    kind: StrategicSignalKind,
+    x: number,
+    y: number,
+  ): void {
+    g.lineWidth = 2;
+    if (kind === 'cracked-core') {
+      g.strokeColor = UI_COLORS.red;
+      g.moveTo(x, y + 6);
+      g.lineTo(x + 6, y);
+      g.lineTo(x, y - 6);
+      g.lineTo(x - 6, y);
+      g.close();
+      g.stroke();
+      g.moveTo(x + 1, y + 5);
+      g.lineTo(x - 2, y + 1);
+      g.lineTo(x + 2, y - 1);
+      g.lineTo(x - 1, y - 5);
+      g.stroke();
+      return;
+    }
+    if (kind === 'under-siege') {
+      g.fillColor = UI_COLORS.purple;
+      g.moveTo(x - 6, y);
+      g.lineTo(x + 5, y + 6);
+      g.lineTo(x + 5, y - 6);
+      g.close();
+      g.fill();
+      return;
+    }
+    g.strokeColor = UI_COLORS.gold;
+    g.moveTo(x - 5, y + 3);
+    g.lineTo(x - 3, y + 6);
+    g.lineTo(x + 3, y + 6);
+    g.lineTo(x + 5, y + 3);
+    g.lineTo(x + 5, y - 5);
+    g.lineTo(x - 5, y - 5);
+    g.close();
+    g.stroke();
+    g.moveTo(x - 2, y + 6);
+    g.lineTo(x, y + 3);
+    g.lineTo(x + 2, y + 6);
+    g.stroke();
   }
 
   private drawBotIntentGlyph(
@@ -531,6 +602,7 @@ export class BattleHud {
     choices: readonly GrowthChoice[],
     growth: GrowthState,
     threatLevel: number,
+    decision: LocalMatchSnapshot['growthDecisions']['blue'],
   ): void {
     if (this.growthSelection !== null) {
       const acceptanceProgress = growthSelectionAcceptanceProgress(
@@ -560,8 +632,13 @@ export class BattleHud {
         preview.beforeValue,
         preview.afterValue,
         preview.effectiveAgainst,
+        preview.sacrifice,
       ].join(':'))
-      .join('|');
+      .join('|') + `|auto:${decision.autoChoiceVisible ? decision.autoRoute : 'hidden'}`;
+    if (this.growthCountdownLabel !== null) {
+      this.growthCountdownLabel.string = growthCountdownText(decision);
+      this.growthCountdownLabel.color = decision.autoChoiceVisible ? UI_COLORS.orange : UI_COLORS.muted;
+    }
     if (signature === this.growthSignature) return;
     this.clearGrowthOverlay();
     if (choices.length === 0) return;
@@ -574,7 +651,18 @@ export class BattleHud {
     backdrop.rect(-640, -360, 1280, 720);
     backdrop.fill();
     addText(overlay, 'GrowthTitle', '选择一条天命成长', 0, 236, 620, 58, 34, UI_COLORS.gold);
-    addText(overlay, 'GrowthHint', '三选一 · 选择必须改变战场与轮廓', 0, 194, 620, 34, 18, UI_COLORS.muted, 1);
+    this.growthCountdownLabel = addText(
+      overlay,
+      'GrowthCountdown',
+      growthCountdownText(decision),
+      0,
+      194,
+      620,
+      34,
+      18,
+      decision.autoChoiceVisible ? UI_COLORS.orange : UI_COLORS.muted,
+      1,
+    );
 
     choices.forEach((choice, index) => {
       const route = ROUTE_TEXT[choice.route];
@@ -592,6 +680,23 @@ export class BattleHud {
         choice.route === 'body' ? new Color(82, 58, 112, 255) : new Color(30, 65, 80, 255),
       );
       const icon = card.getComponent(Graphics) as Graphics;
+      if (decision.autoChoiceVisible && decision.autoRoute === choice.route) {
+        icon.strokeColor = UI_COLORS.gold;
+        icon.lineWidth = 6;
+        icon.roundRect(-121, -154, 242, 308, 18);
+        icon.stroke();
+        addText(
+          card,
+          `GrowthAuto:${choice.route}`,
+          '▽ 天命将落',
+          0,
+          101,
+          180,
+          24,
+          15,
+          UI_COLORS.orange,
+        );
+      }
       drawRouteIcon(icon, choice.route, choice.nextLevel);
       drawGrowthPreview(icon, preview);
       addText(
@@ -615,6 +720,28 @@ export class BattleHud {
         28,
         18,
         UI_COLORS.gold,
+      );
+      addText(
+        card,
+        `GrowthEffective:${choice.route}`,
+        `克·${effectiveTargetShortText(preview.effectiveAgainst)}`,
+        -62,
+        -142,
+        104,
+        20,
+        14,
+        UI_COLORS.green,
+      );
+      addText(
+        card,
+        `GrowthSacrifice:${choice.route}`,
+        `舍·${sacrificeShortText(preview.sacrifice)}`,
+        62,
+        -142,
+        104,
+        20,
+        14,
+        new Color(225, 184, 245, 255),
       );
     });
     const acceptance = new Node('GrowthSelectionAcceptance');
@@ -645,12 +772,16 @@ export class BattleHud {
     this.growthOverlay?.destroy();
     this.growthOverlay = null;
     this.growthAcceptanceGraphics = null;
+    this.growthCountdownLabel = null;
     this.growthSelection = null;
     this.growthSignature = '';
   }
 
   private contextText(snapshot: LocalMatchSnapshot): string {
     if (snapshot.match.phase === MatchPhase.FinalCollapse) {
+      if (snapshot.match.remainingSeconds <= 0) {
+        return '归墟加压：核心伤害 ×2，立即决胜';
+      }
       return snapshot.centerObjectiveOwnerId === 'blue'
         ? '已占领山海界心：对建筑伤害 +25%'
         : '最终归墟：夺取中央界心，摧毁敌方核心';
@@ -659,6 +790,12 @@ export class BattleHud {
     if (snapshot.match.phase === MatchPhase.Assault) return '守界战：英雄、军团与箭塔正在自动迎敌';
     if (!this.accessibility.showInteractionText) return '';
     const player = snapshot.players.blue;
+    if (player.recoveryObjective !== null) {
+      return recoveryObjectiveText(player.recoveryObjective.kind);
+    }
+    if (player.buildCommitmentRemaining > 0) {
+      return `建设锁定：${buildingTypeText(player.buildPriority)} ${Math.ceil(player.buildCommitmentRemaining)}s · 其余延后`;
+    }
     const nearHome = Math.hypot(player.position.x - player.homePosition.x, player.position.y - player.homePosition.y) <= 108;
     const nearResource = snapshot.resources.some(
       (resource) => resource.remaining > 0 && Math.hypot(player.position.x - resource.position.x, player.position.y - resource.position.y) <= 50,
@@ -669,6 +806,13 @@ export class BattleHud {
   }
 
   private eventText(snapshot: LocalMatchSnapshot): string {
+    const causality = planCombatCausality(
+      snapshot.events,
+      'blue',
+      snapshot.elapsedSeconds,
+      snapshot.players,
+    );
+    if (causality !== null) return causality.text;
     for (let index = snapshot.events.length - 1; index >= 0; index -= 1) {
       const event = snapshot.events[index];
       if (snapshot.elapsedSeconds - event.atSeconds > 4) break;
@@ -775,18 +919,14 @@ export class BattleHud {
 
   private updateAbilityButtons(snapshot: LocalMatchSnapshot): void {
     const player = snapshot.players.blue;
-    this.skillButtonLabel.string = player.growth.mainRoute === null
-      ? '印\n锁'
-      : player.activeSkillCooldown > 0
-        ? `印\n${Math.ceil(player.activeSkillCooldown)}`
-        : '印\n✓';
-    this.retreatButtonLabel.string = player.retreatState === 'charging'
-      ? '撤\n蓄'
-      : player.retreatState === 'traveling'
-        ? '撤\n疾'
-        : player.retreatCooldown > 0
-          ? `撤\n${Math.ceil(player.retreatCooldown)}`
-          : '撤\n✓';
+    const plan = planAbilityButtons({
+      mainRoute: player.growth.mainRoute,
+      activeSkillCooldown: player.activeSkillCooldown,
+      retreatState: player.retreatState,
+      retreatCooldown: player.retreatCooldown,
+    });
+    this.skillButtonLabel.string = plan.skill.label;
+    this.retreatButtonLabel.string = plan.retreat.label;
   }
 
   private resourcePulseScale(now: number, pulseUntil: number): number {
@@ -822,6 +962,30 @@ export class BattleHud {
     g.roundRect(x, y, Math.max(0, width * ratio), 10, 5);
     g.fill();
   }
+}
+
+function buildingTypeText(buildingType: LocalMatchSnapshot['players']['blue']['buildPriority']): string {
+  if (buildingType === 'tower') return '箭塔';
+  if (buildingType === 'barracks') return '兵营';
+  return '界碑';
+}
+
+function recoveryObjectiveText(
+  kind: NonNullable<LocalMatchSnapshot['players']['blue']['recoveryObjective']>['kind'],
+): string {
+  if (kind === 'reclaim-drop') return '复苏目标：沿青色指引取回掉落';
+  if (kind === 'repair-line') return '复苏目标：沿青色指引重接防线';
+  return '复苏目标：沿青色指引恢复采集';
+}
+
+function growthCountdownText(
+  decision: LocalMatchSnapshot['growthDecisions']['blue'],
+): string {
+  const seconds = Math.max(0, Math.ceil(decision.autoChoiceInSeconds));
+  if (!decision.autoChoiceVisible || decision.autoRoute === null) {
+    return `剩余 ${seconds}s · 点击卡片确认`;
+  }
+  return `剩余 ${seconds}s · 将自动落在「${ROUTE_TEXT[decision.autoRoute].title}」`;
 }
 
 function teamColor(teamId: TeamId): Color {
@@ -933,10 +1097,30 @@ function growthMetricText(preview: GrowthPreviewPlan): string {
   return `${label}  ${before} → ${after}`;
 }
 
+function effectiveTargetShortText(target: GrowthEffectiveTarget): string {
+  switch (target) {
+    case 'elite': return '精英';
+    case 'boss': return '首领';
+    case 'swarm': return '群怪';
+    case 'resource': return '采集';
+    case 'siege': return '攻城';
+  }
+}
+
+function sacrificeShortText(cost: GrowthOpportunityCost): string {
+  switch (cost) {
+    case 'defense': return '防御';
+    case 'range': return '远程';
+    case 'hero': return '本体';
+    case 'immediate-combat': return '战力';
+    case 'mobility': return '机动';
+  }
+}
+
 function drawGrowthPreview(g: Graphics, preview: GrowthPreviewPlan): void {
   const y = 20;
-  drawGrowthSilhouette(g, preview, -52, y, preview.beforeValue, false);
-  drawGrowthSilhouette(g, preview, 52, y, preview.afterValue, true);
+  drawGrowthFutureScene(g, preview.sceneKind, preview.beforeScene, -52, y, false);
+  drawGrowthFutureScene(g, preview.sceneKind, preview.afterScene, 52, y, true);
 
   g.strokeColor = UI_COLORS.gold;
   g.fillColor = UI_COLORS.gold;
@@ -984,68 +1168,154 @@ function drawGrowthSelectionAcceptance(
   g.stroke();
 }
 
-function drawGrowthSilhouette(
+function drawGrowthFutureScene(
   g: Graphics,
-  preview: GrowthPreviewPlan,
+  sceneKind: GrowthPreviewPlan['sceneKind'],
+  scene: GrowthPreviewScene,
   x: number,
   y: number,
-  value: number,
   after: boolean,
 ): void {
-  g.strokeColor = after ? UI_COLORS.gold : new Color(159, 181, 186, 225);
-  g.fillColor = after ? new Color(245, 197, 79, 190) : new Color(101, 126, 132, 190);
+  const outline = after ? UI_COLORS.gold : new Color(150, 174, 181, 225);
+  const primary = after ? UI_COLORS.blue : new Color(83, 111, 124, 220);
+  const accent = after ? UI_COLORS.gold : new Color(178, 188, 181, 205);
+  g.strokeColor = outline;
+  g.fillColor = new Color(23, 42, 48, after ? 205 : 160);
   g.lineWidth = after ? 4 : 3;
-  if (preview.metric === 'weapon-tier') {
-    const length = 20 + value * 4;
-    g.moveTo(x - length * 0.45, y - length * 0.45);
-    g.lineTo(x + length * 0.45, y + length * 0.45);
+  g.ellipse(x, y - 21, 76, 17);
+  g.fill();
+
+  if (sceneKind === 'duel') {
+    const heroX = x - 12;
+    g.fillColor = primary;
+    g.circle(heroX, y + 11, 6);
+    g.roundRect(heroX - 8, y - 10, 16, 18, 5);
+    g.fill();
+    const length = 20 + scene.weaponTier * 7;
+    g.strokeColor = accent;
+    g.lineWidth = 3 + scene.weaponTier;
+    g.moveTo(heroX + 4, y + 1);
+    g.lineTo(heroX + length, y + 13 + scene.weaponTier * 2);
     g.stroke();
-    g.moveTo(x + length * 0.28, y + length * 0.56);
-    g.lineTo(x + length * 0.58, y + length * 0.26);
-    g.lineTo(x + length * 0.45, y + length * 0.45);
+    g.moveTo(heroX + length, y + 13 + scene.weaponTier * 2);
+    g.lineTo(heroX + length - 8, y + 17 + scene.weaponTier * 2);
+    g.lineTo(heroX + length - 4, y + 7 + scene.weaponTier * 2);
+    g.close();
+    g.fill();
+    g.fillColor = new Color(125, 60, 145, 210);
+    g.moveTo(x + 27, y + 8);
+    g.lineTo(x + 36, y - 3);
+    g.lineTo(x + 27, y - 14);
+    g.lineTo(x + 18, y - 3);
     g.close();
     g.fill();
     return;
   }
-  if (preview.metric === 'hero-scale-percent') {
-    const radius = 13 * Math.max(0.8, value / 100);
-    g.circle(x, y + radius * 0.55, radius * 0.45);
+
+  if (sceneKind === 'giant') {
+    const scale = Math.max(0.8, scene.heroScalePercent / 100);
+    const radius = 12 * scale;
+    g.fillColor = primary;
+    g.circle(x, y + radius * 0.72, radius * 0.46);
     g.fill();
-    g.ellipse(x, y - radius * 0.35, radius * 1.35, radius * 1.05);
+    g.roundRect(x - radius * 0.75, y - radius * 0.85, radius * 1.5, radius * 1.45, 7);
     g.fill();
+    g.strokeColor = accent;
+    g.lineWidth = after ? 5 : 3;
+    g.moveTo(x - radius * 0.8, y + radius * 0.8);
+    g.lineTo(x - radius * 1.25, y + radius * 1.35);
+    g.moveTo(x + radius * 0.8, y + radius * 0.8);
+    g.lineTo(x + radius * 1.25, y + radius * 1.35);
+    g.stroke();
     return;
   }
-  if (preview.metric === 'squad-count') {
-    const dots = Math.max(1, Math.min(8, Math.ceil(value / 2)));
-    for (let index = 0; index < dots; index += 1) {
-      const column = index % 4;
+
+  if (sceneKind === 'formation') {
+    const shown = Math.max(1, Math.min(8, Math.ceil(scene.unitCount / 2)));
+    for (let index = 0; index < shown; index += 1) {
       const row = Math.floor(index / 4);
-      g.circle(x + (column - 1.5) * 10, y + (0.5 - row) * 13, 4.5);
-      g.fill();
-    }
-    return;
-  }
-  if (preview.metric === 'cart-tier') {
-    const width = 24 + value * 7;
-    g.roundRect(x - width / 2, y - 7, width, 18, 4);
-    g.fill();
-    g.circle(x - width * 0.28, y - 12, 5);
-    g.circle(x + width * 0.28, y - 12, 5);
-    g.fill();
-    if (value > 0) {
-      g.moveTo(x, y + 20);
-      g.lineTo(x + 10, y + 7);
-      g.lineTo(x - 10, y + 7);
+      const columns = Math.min(4, shown - row * 4);
+      const column = index % 4;
+      const unitX = x + (column - (columns - 1) / 2) * 15;
+      const unitY = y + 10 - row * 20;
+      g.fillColor = primary;
+      g.circle(unitX, unitY + 5, 4.5);
+      g.moveTo(unitX - 6, unitY);
+      g.lineTo(unitX, unitY - 10);
+      g.lineTo(unitX + 6, unitY);
       g.close();
       g.fill();
+      g.strokeColor = accent;
+      g.lineWidth = 2;
+      g.moveTo(unitX + 3, unitY - 1);
+      g.lineTo(unitX + 9, unitY + 5);
+      g.stroke();
+    }
+    if (scene.unitCount >= 12) {
+      g.strokeColor = outline;
+      g.moveTo(x, y + 18);
+      g.lineTo(x, y + 39);
+      g.stroke();
+      g.fillColor = primary;
+      g.rect(x, y + 27, 17, 10);
+      g.fill();
     }
     return;
   }
-  const radius = 14 + Math.max(0, value - 180) * 0.08;
-  g.circle(x, y, radius);
+
+  if (sceneKind === 'caravan') {
+    const width = 28 + scene.cartTier * 9;
+    g.fillColor = primary;
+    g.roundRect(x - width / 2, y - 9, width, 19, 4);
+    g.fill();
+    g.fillColor = new Color(38, 44, 46, 255);
+    g.circle(x - width * 0.3, y - 13, 6);
+    g.circle(x + width * 0.3, y - 13, 6);
+    g.fill();
+    g.fillColor = accent;
+    for (let index = 0; index < scene.cargoCount; index += 1) {
+      const cargoX = x + (index % 2 - 0.5) * 12;
+      const cargoY = y + 12 + Math.floor(index / 2) * 10;
+      g.rect(cargoX - 5, cargoY - 5, 10, 10);
+      g.fill();
+    }
+    g.strokeColor = new Color(77, 174, 105, 230);
+    g.lineWidth = 3;
+    g.moveTo(x - 29, y - 4);
+    g.lineTo(x - 36, y + 11);
+    g.lineTo(x - 42, y - 1);
+    g.stroke();
+    return;
+  }
+
+  const radius = 25 + Math.max(0, scene.boundaryRadius - 180) * 0.06;
+  g.strokeColor = outline;
+  g.lineWidth = after ? 4 : 3;
+  g.ellipse(x, y - 3, radius * 2, radius * 0.9);
   g.stroke();
-  g.rect(x - 8, y - 9, 16, 18);
+  const towerHeight = 15 + scene.coreTier * 7;
+  const towerWidth = 22 + scene.coreTier * 7;
+  g.fillColor = primary;
+  g.rect(x - towerWidth / 2, y - 16, towerWidth, towerHeight);
   g.fill();
+  g.fillColor = accent;
+  g.moveTo(x - towerWidth / 2 - 4, y - 16 + towerHeight);
+  g.lineTo(x, y - 16 + towerHeight + 12);
+  g.lineTo(x + towerWidth / 2 + 4, y - 16 + towerHeight);
+  g.close();
+  g.fill();
+  for (let index = 0; index < scene.bannerCount; index += 1) {
+    const bannerX = x + (index - (scene.bannerCount - 1) / 2) * 14;
+    const top = y + towerHeight + 3;
+    g.strokeColor = outline;
+    g.lineWidth = 2;
+    g.moveTo(bannerX, y + towerHeight - 10);
+    g.lineTo(bannerX, top + 10);
+    g.stroke();
+    g.fillColor = primary;
+    g.rect(bannerX, top + 2, 9, 6);
+    g.fill();
+  }
 }
 
 function drawEffectiveTargetIcon(

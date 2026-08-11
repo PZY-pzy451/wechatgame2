@@ -25,6 +25,18 @@ export function squadAssetId(visualMemberCount: number): string {
   return 'SQUAD-004';
 }
 
+export function squadMemberAssetId(visualMemberCount: number, slotIndex: number): string {
+  if (visualMemberCount <= 3) return 'SQUAD-001';
+  if (visualMemberCount <= 8) return slotIndex % 3 === 0 ? 'SQUAD-002' : 'SQUAD-001';
+  if (visualMemberCount <= 15) {
+    if (slotIndex === 0 || slotIndex % 5 === 0) return 'SQUAD-003';
+    return slotIndex % 3 === 0 ? 'SQUAD-002' : 'SQUAD-001';
+  }
+  if (slotIndex === 0) return 'SQUAD-004';
+  if (slotIndex % 5 === 0) return 'SQUAD-003';
+  return slotIndex % 3 === 0 ? 'SQUAD-002' : 'SQUAD-001';
+}
+
 export function squadSpriteDimensions(visualMemberCount: number): Readonly<{
   width: number;
   height: number;
@@ -33,6 +45,19 @@ export function squadSpriteDimensions(visualMemberCount: number): Readonly<{
   if (visualMemberCount <= 8) return { width: 32, height: 40 };
   if (visualMemberCount <= 15) return { width: 36, height: 44 };
   return { width: 38, height: 52 };
+}
+
+export function squadTintChannels(teamId: TeamId): Readonly<{
+  r: number;
+  g: number;
+  b: number;
+}> {
+  switch (teamId) {
+    case 'blue': return { r: 174, g: 224, b: 255 };
+    case 'red': return { r: 255, g: 190, b: 178 };
+    case 'amber': return { r: 255, g: 226, b: 166 };
+    case 'violet': return { r: 228, g: 190, b: 255 };
+  }
 }
 
 export function monsterAssetId(monster: {

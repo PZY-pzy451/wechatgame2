@@ -60,6 +60,58 @@ describe('LocalMatchSimulation', () => {
     expect(snapshot.incomingWave).toBeNull();
   });
 
+  it('applies a compact pace profile to every director phase without changing standard defaults', () => {
+    const standard = new LocalMatchSimulation({ botTeams: ['red'] }).getSnapshot();
+    const compact = new LocalMatchSimulation({
+      botTeams: ['red'],
+      paceProfile: 'compact',
+    }).getSnapshot();
+
+    expect(standard.match.remainingSeconds).toBe(50);
+    expect(compact.match.remainingSeconds).toBe(36);
+  });
+
+  it('rotates physical spawn slots without changing team identity or fixed build ownership', () => {
+    const baseline = new LocalMatchSimulation({ playerCount: 2 }).getSnapshot();
+    const rotated = new LocalMatchSimulation({ playerCount: 2, spawnRotation: 1 }).getSnapshot();
+
+    expect(rotated.players.blue.id).toBe('blue');
+    expect(rotated.players.blue.spawnSlot).toBe('red');
+    expect(rotated.players.red.spawnSlot).toBe('blue');
+    expect(rotated.players.blue.homePosition).toEqual(baseline.players.red.homePosition);
+    expect(rotated.players.red.homePosition).toEqual(baseline.players.blue.homePosition);
+    expect(rotated.buildings.filter((site) => site.teamId === 'blue').map((site) => site.position))
+      .toEqual(baseline.buildings.filter((site) => site.teamId === 'red').map((site) => site.position));
+  });
+
+  it('exposes diagnostic bot-personality overrides without changing team identity', () => {
+    const snapshot = new LocalMatchSimulation({
+      playerCount: 2,
+      botTeams: ['blue', 'red'],
+      botPersonalities: { blue: 'raider', red: 'economy' },
+    }).getSnapshot();
+
+    expect(snapshot.players.blue).toMatchObject({ id: 'blue', botPersonality: 'raider' });
+    expect(snapshot.players.red).toMatchObject({ id: 'red', botPersonality: 'economy' });
+  });
+
+  it('supports a code-only fixed growth route for causal mirror experiments', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.02,
+      forcedGrowthRoutes: { blue: 'territory', red: 'body' },
+    });
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 1000 && snapshot.players.blue.growth.mainRoute === null; index += 1) {
+      simulation.update(0.02);
+      snapshot = simulation.getSnapshot();
+    }
+
+    expect(snapshot.players.blue.growth.mainRoute).toBe('territory');
+    expect(snapshot.players.red.growth.mainRoute).toBe('body');
+    expect(snapshot.playtestTelemetry.growthDecisions.blue.botChoices).toBe(1);
+  });
+
   it('exposes bounded playtest telemetry from the simulation event stream', () => {
     const simulation = new LocalMatchSimulation({ botTeams: ['blue', 'red'] });
     const initial = simulation.getSnapshot();
@@ -141,6 +193,40 @@ describe('LocalMatchSimulation', () => {
     expect(funded?.targetId).toEqual(expect.any(String));
   });
 
+  it('lets bot personality choose growth instead of accepting the first offered card', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.02,
+      seed: 11,
+    });
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 3000; index += 1) {
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+      if (snapshot.players.blue.mainRoute !== null && snapshot.players.red.mainRoute !== null) break;
+    }
+
+    expect(snapshot.players.blue.mainRoute).toBe('economy');
+    expect(snapshot.players.red.mainRoute).toBe('equipment');
+  });
+
+  it('lets bots use the same active-skill and retreat rules exposed to human players', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 1,
+      seed: 11,
+    });
+    const snapshot = runFor(simulation, 240, 0.1);
+    const activeBots = snapshot.playtestTelemetry.activeTeamIds;
+
+    expect(activeBots.some(
+      (teamId) => snapshot.playtestTelemetry.milestones[teamId].firstSkillSeconds !== null,
+    )).toBe(true);
+    expect(activeBots.some(
+      (teamId) => snapshot.playtestTelemetry.milestones[teamId].firstRetreatSeconds !== null,
+    )).toBe(true);
+  });
+
   it('keeps a valid bot gather target committed for short readable movement', () => {
     const simulation = new LocalMatchSimulation({ botTeams: ['red'], seed: 9 });
     let snapshot = simulation.getSnapshot();
@@ -200,6 +286,8 @@ describe('LocalMatchSimulation', () => {
     simulation.setMoveInput('blue', { x: 0, y: 0 });
 
     expect(snapshot.players.blue.buildPriority).toBe('barracks');
+    expect(snapshot.players.blue.buildCommitmentRemaining).toBeGreaterThan(9);
+    expect(snapshot.players.blue.delayedBuildTypes).toContain('tower');
     const changes = snapshot.events.filter((event) => event.code === 'BUILD_PRIORITY_CHANGED');
     expect(changes).toHaveLength(1);
     expect(changes[0]).toMatchObject({ teamId: 'blue', targetId: 'blue-barracks' });
@@ -211,6 +299,13 @@ describe('LocalMatchSimulation', () => {
     expect(fundingAfterChange[0]?.targetId).toBe('blue-barracks');
     expect(snapshot.buildings.find((building) => building.id === 'blue-barracks')?.materialFundedRatio)
       .toBeGreaterThan(0);
+
+    simulation.update(10.1);
+    expect(simulation.getSnapshot().players.blue).toMatchObject({
+      buildPriority: 'tower',
+      buildCommitmentRemaining: 0,
+      delayedBuildTypes: [],
+    });
   });
 
   it('offers three routes and applies a visible body choice', () => {
@@ -230,7 +325,43 @@ describe('LocalMatchSimulation', () => {
     if (body === undefined) throw new Error('test seed should expose the body route');
     simulation.chooseGrowth('blue', body.route);
 
-    expect(simulation.getSnapshot().players.blue.growth.heroScale).toBeGreaterThan(1);
+    const afterChoice = simulation.getSnapshot();
+    expect(afterChoice.players.blue.growth.heroScale).toBeGreaterThan(1);
+    expect(afterChoice.playtestTelemetry.growthDecisions.blue).toMatchObject({
+      choices: 1,
+      playerChoices: 1,
+      botChoices: 0,
+      timeouts: 0,
+    });
+  });
+
+  it('shows and applies the visible middle-card timeout instead of silently choosing first', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['red'],
+      phaseDurationScale: 0.02,
+    });
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 1000 && snapshot.match.phase !== MatchPhase.GrowthChoice; index += 1) {
+      simulation.update(0.01);
+      snapshot = simulation.getSnapshot();
+    }
+
+    expect(snapshot.pendingGrowthChoices.blue).toHaveLength(3);
+    expect(snapshot.growthDecisions.blue.autoCardSlot).toBe(1);
+    const timeoutRoute = snapshot.pendingGrowthChoices.blue[1].route;
+    simulation.update(Math.max(0.01, snapshot.match.remainingSeconds - 0.015));
+    snapshot = simulation.getSnapshot();
+    expect(snapshot.growthDecisions.blue.autoChoiceVisible).toBe(true);
+    expect(snapshot.growthDecisions.blue.autoRoute).toBe(timeoutRoute);
+
+    simulation.update(0.03);
+    snapshot = simulation.getSnapshot();
+    expect(snapshot.players.blue.growth.mainRoute).toBe(timeoutRoute);
+    expect(snapshot.playtestTelemetry.growthDecisions.blue).toMatchObject({
+      choices: 1,
+      timeouts: 1,
+      cardSlotCounts: [0, 1, 0],
+    });
   });
 
   it('exposes the next wave threat while presenting growth choices', () => {
@@ -546,6 +677,24 @@ describe('LocalMatchSimulation', () => {
     expect(activeAgain.respawnRemaining).toBe(0);
     expect(activeAgain.actionState).toBe('idle');
     expect(activeAgain.position).toEqual(activeAgain.homePosition);
+    expect(activeAgain.recoveryObjective).not.toBeNull();
+    expect(simulation.getSnapshot().playtestTelemetry.totals[defeatedId].recoveryObjectivesAssigned)
+      .toBe(1);
+
+    const objective = activeAgain.recoveryObjective;
+    if (objective === null) throw new Error('respawn must expose a controllable world objective');
+    for (let index = 0; index < 80; index += 1) {
+      const player = simulation.getSnapshot().players[defeatedId];
+      simulation.setMoveInput(defeatedId, {
+        x: objective.position.x - player.position.x,
+        y: objective.position.y - player.position.y,
+      });
+      simulation.update(0.05);
+      if (simulation.getSnapshot().players[defeatedId].recoveryObjective === null) break;
+    }
+    expect(simulation.getSnapshot().players[defeatedId].recoveryObjective).toBeNull();
+    expect(simulation.getSnapshot().playtestTelemetry.totals[defeatedId].recoveryObjectivesReached)
+      .toBe(1);
   });
 
   it('drops carried resources into the battlefield so the victor can auto-collect them', () => {
@@ -642,7 +791,7 @@ describe('LocalMatchSimulation', () => {
   it('stages surviving tide monsters in retreat before reclaiming them after an assault', () => {
     const simulation = new LocalMatchSimulation({
       botTeams: [],
-      phaseDurationScale: 1,
+      phaseDurationScale: 0.75,
       seed: 20260809,
     });
 
@@ -714,6 +863,31 @@ describe('LocalMatchSimulation', () => {
     expect(survivingCores[0].id).toBe(snapshot.winnerId);
   });
 
+  it('emits only the 75/50/25 core-damage crossings instead of per-hit event spam', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.01,
+      seed: 20260809,
+    });
+    const crossings = new Map<string, number[]>();
+    let lastSerial = 0;
+    for (let index = 0; index < 2000 && simulation.getSnapshot().winnerId === null; index += 1) {
+      simulation.update(0.05);
+      const snapshot = simulation.getSnapshot();
+      for (const event of snapshot.events.filter((candidate) => candidate.serial > lastSerial)) {
+        if (event.code !== 'CORE_DAMAGED' || event.targetId === undefined || event.value === undefined) continue;
+        crossings.set(event.targetId, [...(crossings.get(event.targetId) ?? []), event.value]);
+      }
+      lastSerial = snapshot.events.at(-1)?.serial ?? lastSerial;
+    }
+
+    expect([...crossings.values()].some((values) => values.join(',') === '75,50,25')).toBe(true);
+    for (const values of crossings.values()) {
+      expect(values).toEqual([...new Set(values)]);
+      expect(values.every((value) => value === 75 || value === 50 || value === 25)).toBe(true);
+    }
+  });
+
   it('enters the final objective with every undestroyed core registered', () => {
     const simulation = new LocalMatchSimulation({
       botTeams: ['blue', 'red'],
@@ -728,6 +902,27 @@ describe('LocalMatchSimulation', () => {
 
     expect(snapshot.match.phase).toBe(MatchPhase.FinalCollapse);
     expect(snapshot.survivingCoreIds).toEqual(['blue', 'red']);
+  });
+
+  it('announces sudden-death pressure exactly when the final countdown expires', () => {
+    const simulation = new LocalMatchSimulation({
+      botTeams: ['blue', 'red'],
+      phaseDurationScale: 0.01,
+      seed: 20260809,
+    });
+    let snapshot = simulation.getSnapshot();
+    for (let index = 0; index < 5_000 && snapshot.match.phase !== MatchPhase.FinalCollapse; index += 1) {
+      simulation.update(0.05);
+      snapshot = simulation.getSnapshot();
+    }
+    expect(snapshot.match.phase).toBe(MatchPhase.FinalCollapse);
+
+    simulation.update(snapshot.match.remainingSeconds + 0.1);
+    const afterPressure = simulation.getSnapshot();
+    expect(afterPressure.events.filter((event) => event.code === 'FINAL_PRESSURE')).toHaveLength(1);
+    simulation.update(1);
+    expect(simulation.getSnapshot().events.filter((event) => event.code === 'FINAL_PRESSURE'))
+      .toHaveLength(1);
   });
 
   it('creates a four-side match with four fixed bases and twelve build sites', () => {
@@ -767,6 +962,19 @@ describe('LocalMatchSimulation', () => {
 
     expect(trailing).not.toBeNull();
     expect(trailing?.catchupGatherMultiplier).toBe(1.15);
+    if (trailing === null) throw new Error('expected deterministic catch-up contender');
+    const catchupTelemetry = simulation.getSnapshot().playtestTelemetry.catchup[trailing.id];
+    expect(catchupTelemetry.activations).toBeGreaterThan(0);
+    expect(catchupTelemetry.activeSeconds).toBeGreaterThan(0);
+    expect(catchupTelemetry.everActivated).toBe(true);
+
+    let bonusObserved = catchupTelemetry.bonusMaterialCollected > 0;
+    for (let index = 0; index < 4000 && !bonusObserved; index += 1) {
+      simulation.update(0.05);
+      bonusObserved = Object.values(simulation.getSnapshot().playtestTelemetry.catchup)
+        .some((entry) => entry.bonusMaterialCollected > 0);
+    }
+    expect(bonusObserved).toBe(true);
   });
 
   it('keeps economy bots defending while a qualifying raider pressures a weak core', () => {
@@ -774,7 +982,7 @@ describe('LocalMatchSimulation', () => {
       playerCount: 4,
       botTeams: ['blue', 'red', 'amber', 'violet'],
       phaseDurationScale: 1,
-      seed: 31,
+      seed: 19,
     });
     let economyDefenseObserved = false;
     let raidObserved = false;

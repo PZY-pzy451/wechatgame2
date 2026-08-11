@@ -1,7 +1,7 @@
 import type { BuildPhase } from './BuildRules';
 import type { FtueCue } from './FtueCuePlanner';
 
-export type BuildBeaconState = 'hidden' | 'secondary' | 'primary' | 'accepted';
+export type BuildBeaconState = 'hidden' | 'secondary' | 'delayed' | 'primary' | 'accepted';
 export type ConstructionVisualStage = 'foundation' | 'scaffold' | 'structure' | 'complete';
 
 export interface BuildFeedbackEvent {
@@ -15,6 +15,7 @@ export interface BuildFeedbackInput {
   readonly buildingId: string;
   readonly isOwned: boolean;
   readonly isPreferred: boolean;
+  readonly isDelayed?: boolean;
   readonly phase: BuildPhase;
   readonly level: number;
   readonly progressRatio: number;
@@ -46,7 +47,11 @@ export function planBuildFeedback(input: BuildFeedbackInput): BuildFeedbackPlan 
     : input.isPreferred;
   const acceptedProgress = primary ? findAcceptedProgress(input) : 0;
   return {
-    beacon: acceptedProgress > 0 ? 'accepted' : primary ? 'primary' : 'secondary',
+    beacon: acceptedProgress > 0
+      ? 'accepted'
+      : primary
+        ? 'primary'
+        : input.isDelayed ? 'delayed' : 'secondary',
     acceptedProgress,
     constructionStage,
   };

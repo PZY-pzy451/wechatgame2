@@ -18,11 +18,13 @@ except ModuleNotFoundError:
 
 
 RUNTIME_NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]*$")
+MEDIA_EXTENSIONS = {".png", ".wav", ".mp3", ".ogg", ".m4a"}
 
 
 def validate_runtime_art(ledger_path: Path, runtime_root: Path) -> list[str]:
     entries: list[dict[str, Any]] = json.loads(ledger_path.read_text(encoding="utf-8"))
     root = runtime_root.resolve()
+    project_root = ledger_path.resolve().parent.parent
     errors: list[str] = []
 
     for entry in entries:
@@ -37,18 +39,23 @@ def validate_runtime_art(ledger_path: Path, runtime_root: Path) -> list[str]:
 
         for raw_path in runtime_files:
             path = Path(raw_path)
+            resolved = (project_root / path).resolve()
             try:
-                resolved = path.resolve()
-                resolved.relative_to(root)
+                resolved.relative_to(project_root)
             except ValueError:
-                errors.append(f"{asset_id}: runtime file escapes runtime root: {raw_path}")
+                errors.append(f"{asset_id}: runtime file escapes project root: {raw_path}")
                 continue
-            if not RUNTIME_NAME.fullmatch(path.name):
+            if path.suffix.lower() in MEDIA_EXTENSIONS and not RUNTIME_NAME.fullmatch(path.name):
                 errors.append(f"{asset_id}: invalid runtime filename: {path.name}")
             if not resolved.is_file():
                 errors.append(f"{asset_id}: runtime file does not exist: {raw_path}")
                 continue
             if resolved.suffix.lower() != ".png":
+                continue
+            try:
+                resolved.relative_to(root)
+            except ValueError:
+                errors.append(f"{asset_id}: PNG runtime file escapes art runtime root: {raw_path}")
                 continue
 
             contract = contracts.get(raw_path)

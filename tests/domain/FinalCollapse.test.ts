@@ -5,6 +5,7 @@ import {
   claimCenterObjective,
   createFinalCollapse,
   getBuildingDamageMultiplier,
+  getFinalPressureMultiplier,
   resolveFinalWinner,
 } from '../../assets/scripts/battle/FinalCollapse';
 
@@ -27,6 +28,11 @@ describe('FinalCollapse', () => {
 
     expect(getBuildingDamageMultiplier(state, 'blue')).toBe(1.25);
     expect(getBuildingDamageMultiplier(state, 'red')).toBe(1);
+  });
+
+  it('turns an expired final countdown into visible sudden-death core pressure', () => {
+    expect(getFinalPressureMultiplier(12)).toBe(1);
+    expect(getFinalPressureMultiplier(0)).toBe(2);
   });
 
   it('ends only when exactly one core remains', () => {

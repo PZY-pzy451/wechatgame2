@@ -5,13 +5,31 @@
   "outputName": "wechatgame-4p",
   "md5Cache": false,
   "startScene": "9ace6f2f-adf3-45a1-9bd0-fe553abcc368",
-  "mainBundleCompressionType": "merge_dep",
+  "mainBundleCompressionType": "subpackage",
   "mainBundleIsRemote": false,
+  "bundleConfigs": [
+    {
+      "root": "db://assets/art",
+      "name": "art",
+      "priority": 6,
+      "compressionType": "subpackage",
+      "isRemote": false,
+      "output": true
+    },
+    {
+      "root": "db://assets/resources",
+      "name": "resources",
+      "priority": 8,
+      "compressionType": "subpackage",
+      "isRemote": false,
+      "output": true
+    }
+  ],
   "packages": {
     "wechatgame": {
       "appid": "touristappid",
       "orientation": "landscape",
-      "separateEngine": false,
+      "separateEngine": true,
       "highPerformanceMode": false
     }
   }

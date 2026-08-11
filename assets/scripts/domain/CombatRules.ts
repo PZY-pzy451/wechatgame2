@@ -90,7 +90,7 @@ export function applyDamage(target: CombatEntity, requestedDamage: number): Dama
 
 export function resolvePlayerDefeat(player: PlayerCombatState): RespawnResult {
   const resources = dropOnDefeat(player.carried);
-  const respawnDelaySeconds = Math.min(8, 4 + player.consecutiveDefeats);
+  const respawnDelaySeconds = 4;
   return {
     eliminated: false,
     respawnDelaySeconds,
@@ -110,4 +110,3 @@ export function resolvePlayerDefeat(player: PlayerCombatState): RespawnResult {
 export function isWithinRange(left: Vec2, right: Vec2, range: number): boolean {
   return distanceSquared(left, right) <= range * range;
 }
-

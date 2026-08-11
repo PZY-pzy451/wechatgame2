@@ -40,6 +40,7 @@ describe('BuildFeedbackPlanner', () => {
   it('shows the preferred unfinished site outside FTUE', () => {
     expect(planBuildFeedback(BASE).beacon).toBe('primary');
     expect(planBuildFeedback({ ...BASE, isPreferred: false }).beacon).toBe('secondary');
+    expect(planBuildFeedback({ ...BASE, isPreferred: false, isDelayed: true }).beacon).toBe('delayed');
   });
 
   it('holds accepted feedback for exactly 0.42 seconds after a matching event', () => {

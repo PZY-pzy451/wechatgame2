@@ -1,6 +1,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+
+import { postprocessWechatSubpackages } from './wechat-subpackage-postprocess-core.mjs';
+import {
+  measureWechatPackage,
+  validateWechatPackageBudget,
+  validateWechatPackageLayout,
+} from './wechat-package-budget-core.mjs';
 
 const target = process.argv[2];
 if (target !== 'web' && target !== 'wechat' && target !== 'wechat4') {
@@ -40,6 +47,11 @@ const entry = join(
 );
 if (!existsSync(entry)) throw new Error(`Cocos build did not create ${entry}`);
 
+if (target === 'wechat' || target === 'wechat4') {
+  const result = postprocessWechatSubpackages(dirname(entry), ['art', 'resources']);
+  console.log(`PASS: moved WeChat subpackages ${result.moved.join(', ')}`);
+}
+
 if (target === 'web') {
   const html = readFileSync(entry, 'utf8');
   if (!html.includes('rel="icon"')) {
@@ -54,6 +66,22 @@ if (target === 'wechat4') {
   if (!gameEntry.includes('__SHANHAI_PLAYER_COUNT__')) {
     writeFileSync(modeEntry, `globalThis.__SHANHAI_PLAYER_COUNT__ = 4;\n${gameEntry}`, 'utf8');
   }
+}
+
+if (target === 'wechat' || target === 'wechat4') {
+  const buildRoot = dirname(entry);
+  const measurement = measureWechatPackage(buildRoot);
+  const errors = [
+    ...validateWechatPackageBudget(measurement),
+    ...validateWechatPackageLayout(buildRoot, ['art', 'resources']),
+  ];
+  if (errors.length > 0) {
+    throw new Error(`WeChat release gate failed:\n${errors.map((error) => `- ${error}`).join('\n')}`);
+  }
+  const toMiB = (bytes) => (bytes / (1024 * 1024)).toFixed(2);
+  console.log(
+    `PASS: WeChat release gate main=${toMiB(measurement.mainBytes)} MiB total=${toMiB(measurement.totalBytes)} MiB`,
+  );
 }
 
 console.log(`PASS: Cocos Creator ${target} build created ${entry}`);

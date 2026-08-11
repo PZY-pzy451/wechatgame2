@@ -21,6 +21,28 @@ const createDirector = (): MatchDirector =>
   });
 
 describe('MatchDirector', () => {
+  it('supports a longer first growth decision without changing later clocks', () => {
+    const director = new MatchDirector(rules, {
+      warningSeconds: 8,
+      growthChoiceSeconds: 6,
+      firstGrowthChoiceSeconds: 12,
+      assaultSecondsByThreat: { 1: 4, 7: 9 },
+    });
+
+    director.advance(10 + 8 + 4);
+    expect(director.getSnapshot()).toMatchObject({
+      phase: MatchPhase.GrowthChoice,
+      waveNumber: 1,
+      remainingSeconds: 12,
+    });
+    director.advance(12 + 10 + 8 + 9);
+    expect(director.getSnapshot()).toMatchObject({
+      phase: MatchPhase.GrowthChoice,
+      waveNumber: 2,
+      remainingSeconds: 6,
+    });
+  });
+
   it('starts with the first gather countdown as the only phase clock', () => {
     expect(createDirector().getSnapshot()).toEqual({
       phase: MatchPhase.Gather,

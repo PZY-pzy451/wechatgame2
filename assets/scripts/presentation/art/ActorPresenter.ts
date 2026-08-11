@@ -9,22 +9,25 @@ import type {
   WorldPoint,
 } from '../../simulation/LocalMatchSimulation';
 import { CocosNodePool } from '../CocosNodePool';
-import { UI_COLORS } from '../UiKit';
+import { positionActorOutsideHome } from '../../army/SquadFormation';
 import {
   heroAssetId,
   monsterAssetId,
-  squadAssetId,
+  squadMemberAssetId,
   squadSpriteDimensions,
+  squadTintChannels,
 } from './ActorAssetMapping';
 import { PooledSpriteActor } from './PooledSpriteActor';
 import type { RuntimeArtCatalog } from './RuntimeArtCatalog';
+import { resolveActorArtMode } from './ActorArtCoverage';
 
-export type ArtMode = 'graybox' | 'partial' | 'full';
+export type ArtMode = 'graybox' | 'partial' | 'hybrid' | 'full';
 
 export interface SquadPresentationState {
   readonly id: string;
   readonly teamId: TeamId;
   readonly position: WorldPoint;
+  readonly slotIndex: number;
   readonly tier: number;
   readonly visualMemberCount: number;
   readonly facing: Facing;
@@ -36,6 +39,8 @@ export interface ActorPresentationResult {
   readonly heroTeamIds: ReadonlySet<TeamId>;
   readonly monsterIds: ReadonlySet<string>;
   readonly squadIds: ReadonlySet<string>;
+  readonly fallbackAnimationKeys: ReadonlySet<string>;
+  readonly hybridAnimationKeys: ReadonlySet<string>;
   readonly artMode: ArtMode;
 }
 
@@ -53,15 +58,23 @@ export class ActorPresenter {
   private readonly heroTeamIds = new Set<TeamId>();
   private readonly monsterIds = new Set<string>();
   private readonly squadIds = new Set<string>();
+  private readonly fallbackAnimationKeys = new Set<string>();
+  private readonly observedFallbackAnimationKeys = new Set<string>();
+  private readonly hybridAnimationKeys = new Set<string>();
+  private readonly observedHybridAnimationKeys = new Set<string>();
   private readonly result: {
     heroTeamIds: ReadonlySet<TeamId>;
     monsterIds: ReadonlySet<string>;
     squadIds: ReadonlySet<string>;
+    fallbackAnimationKeys: ReadonlySet<string>;
+    hybridAnimationKeys: ReadonlySet<string>;
     artMode: ArtMode;
   } = {
     heroTeamIds: this.heroTeamIds,
     monsterIds: this.monsterIds,
     squadIds: this.squadIds,
+    fallbackAnimationKeys: this.fallbackAnimationKeys,
+    hybridAnimationKeys: this.hybridAnimationKeys,
     artMode: 'graybox',
   };
   private artMode: ArtMode = 'graybox';
@@ -83,6 +96,8 @@ export class ActorPresenter {
     this.heroTeamIds.clear();
     this.monsterIds.clear();
     this.squadIds.clear();
+    this.fallbackAnimationKeys.clear();
+    this.hybridAnimationKeys.clear();
     this.heroData.length = 0;
     for (const teamId of snapshot.teamIds) {
       const player = snapshot.players[teamId];
@@ -90,21 +105,25 @@ export class ActorPresenter {
     }
 
     this.heroPool.sync(this.heroData, (actor, player) => {
-      if (actor.configure({
-        position: player.position,
+      const configureResult = actor.configure({
+        position: positionActorOutsideHome(player.position, player.homePosition, 76),
         facing: player.facing,
         actionState: player.actionState,
         actionStartedAt: player.actionStartedAt,
         width: 58,
         height: 76,
         scale: player.growth.heroScale,
-      }, heroAssetId(player.id), this.catalog, snapshot.elapsedSeconds, this.reducedMotion)) {
+      }, heroAssetId(player.id), this.catalog, snapshot.elapsedSeconds, this.reducedMotion);
+      if (configureResult !== 'missing') {
         this.heroTeamIds.add(player.id);
+        if (configureResult === 'fallback') this.recordFallback(heroAssetId(player.id), player.actionState, player.facing);
+        if (configureResult === 'hybrid') this.recordHybrid(heroAssetId(player.id), player.actionState, player.facing);
       }
     });
 
     this.monsterPool.sync(snapshot.monsters, (actor, monster) => {
-      if (actor.configure({
+      const assetId = monsterAssetId(monster);
+      const configureResult = actor.configure({
         position: monster.position,
         facing: monster.facing,
         actionState: monster.actionState,
@@ -112,14 +131,18 @@ export class ActorPresenter {
         width: monsterWidth(monster),
         height: monsterHeight(monster),
         scale: monster.visualScale,
-      }, monsterAssetId(monster), this.catalog, snapshot.elapsedSeconds, this.reducedMotion)) {
+      }, assetId, this.catalog, snapshot.elapsedSeconds, this.reducedMotion);
+      if (configureResult !== 'missing') {
         this.monsterIds.add(monster.id);
+        if (configureResult === 'fallback') this.recordFallback(assetId, monster.actionState, monster.facing);
+        if (configureResult === 'hybrid') this.recordHybrid(assetId, monster.actionState, monster.facing);
       }
     });
 
     this.squadPool.sync(squads, (actor, member) => {
       const dimensions = squadSpriteDimensions(member.visualMemberCount);
-      if (actor.configure({
+      const assetId = squadMemberAssetId(member.visualMemberCount, member.slotIndex);
+      const configureResult = actor.configure({
         position: member.position,
         facing: member.facing,
         actionState: member.actionState,
@@ -128,22 +151,36 @@ export class ActorPresenter {
         height: dimensions.height,
         scale: 1,
         tint: teamTint(member.teamId),
-      }, squadAssetId(member.visualMemberCount), this.catalog, snapshot.elapsedSeconds, this.reducedMotion)) {
+      }, assetId, this.catalog, snapshot.elapsedSeconds, this.reducedMotion);
+      if (configureResult !== 'missing') {
         this.squadIds.add(member.id);
+        if (configureResult === 'fallback') this.recordFallback(assetId, member.actionState, member.facing);
+        if (configureResult === 'hybrid') this.recordHybrid(assetId, member.actionState, member.facing);
       }
     });
 
     const potentialCount = this.heroData.length + snapshot.monsters.length + squads.length;
     const presentedCount = this.heroTeamIds.size + this.monsterIds.size + this.squadIds.size;
-    this.artMode = presentedCount === 0
-      ? 'graybox'
-      : presentedCount === potentialCount ? 'full' : 'partial';
+    this.artMode = resolveActorArtMode(
+      potentialCount,
+      presentedCount,
+      this.fallbackAnimationKeys.size,
+      this.hybridAnimationKeys.size,
+    );
     this.result.artMode = this.artMode;
     return this.result;
   }
 
   public get mode(): ArtMode {
     return this.artMode;
+  }
+
+  public get animationFallbacks(): ReadonlySet<string> {
+    return this.observedFallbackAnimationKeys;
+  }
+
+  public get animationHybrids(): ReadonlySet<string> {
+    return this.observedHybridAnimationKeys;
   }
 
   public get poolCounts(): SpritePoolCounts {
@@ -178,6 +215,18 @@ export class ActorPresenter {
       (actor) => actor.node.destroy(),
     );
   }
+
+  private recordFallback(assetId: string, action: string, facing: string): void {
+    const key = `${assetId}/${action}/${facing}`;
+    this.fallbackAnimationKeys.add(key);
+    this.observedFallbackAnimationKeys.add(key);
+  }
+
+  private recordHybrid(assetId: string, action: string, facing: string): void {
+    const key = `${assetId}/${action}/${facing}`;
+    this.hybridAnimationKeys.add(key);
+    this.observedHybridAnimationKeys.add(key);
+  }
 }
 
 function monsterWidth(monster: LocalMonsterSnapshot): number {
@@ -201,10 +250,6 @@ function monsterHeight(monster: LocalMonsterSnapshot): number {
 }
 
 function teamTint(teamId: TeamId): Color {
-  switch (teamId) {
-    case 'blue': return UI_COLORS.blue;
-    case 'red': return UI_COLORS.red;
-    case 'amber': return UI_COLORS.amber;
-    case 'violet': return UI_COLORS.violet;
-  }
+  const channels = squadTintChannels(teamId);
+  return new Color(channels.r, channels.g, channels.b, 255);
 }

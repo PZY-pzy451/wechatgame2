@@ -42,9 +42,15 @@ export function createSeedLedger(rows) {
     }));
 }
 
-export function validateArtLedger(entries, requiredIds) {
+export function validateArtLedger(entries, requiredIds, options = {}) {
   const errors = [];
   const counts = new Map();
+  const projectRoot = typeof options.projectRoot === 'string'
+    ? resolve(options.projectRoot)
+    : null;
+  const pathExists = typeof options.pathExists === 'function'
+    ? options.pathExists
+    : null;
 
   for (const entry of entries) {
     counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
@@ -55,6 +61,21 @@ export function validateArtLedger(entries, requiredIds) {
     }
     if (['generated', 'approved', 'integrated'].includes(entry.status) && entry.sourceFiles.length === 0) {
       errors.push(`${entry.status} asset has no source file: ${entry.id}`);
+    }
+    if (projectRoot !== null && pathExists !== null && ['generated', 'approved', 'integrated'].includes(entry.status)) {
+      for (const sourceFile of entry.sourceFiles) {
+        const resolvedSource = resolve(projectRoot, sourceFile);
+        const relativeSource = relative(projectRoot, resolvedSource);
+        if (
+          relativeSource === '..'
+          || relativeSource.startsWith(`..${sep}`)
+          || isAbsolute(relativeSource)
+        ) {
+          errors.push(`${entry.status} asset source file escapes project root: ${entry.id}: ${sourceFile}`);
+        } else if (!pathExists(resolvedSource)) {
+          errors.push(`${entry.status} asset source file does not exist: ${entry.id}: ${sourceFile}`);
+        }
+      }
     }
     if (entry.status === 'integrated' && entry.runtimeFiles.length === 0) {
       errors.push(`integrated asset has no runtime file: ${entry.id}`);
@@ -73,3 +94,4 @@ export function validateArtLedger(entries, requiredIds) {
 
   return errors.sort();
 }
+import { isAbsolute, relative, resolve, sep } from 'node:path';

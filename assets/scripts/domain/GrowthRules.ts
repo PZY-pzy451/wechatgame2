@@ -138,6 +138,21 @@ function createChoice(route: GrowthRoute, state: GrowthState): GrowthChoice {
   };
 }
 
+export function ensureGrowthRouteOffered(
+  state: GrowthState,
+  choices: readonly GrowthChoice[],
+  forcedRoute: GrowthRoute,
+): GrowthChoice[] {
+  const detached = choices.map((choice) => ({ ...choice }));
+  if (state.levels[forcedRoute] >= MAX_LEVEL) return detached;
+  if (detached.some((choice) => choice.route === forcedRoute)) return detached;
+  const forced = createChoice(forcedRoute, state);
+  if (detached.length < 3) return [...detached, forced];
+  let index = detached.length - 1;
+  while (index > 0 && detached[index].route === state.mainRoute) index -= 1;
+  return detached.map((choice, choiceIndex) => choiceIndex === index ? forced : choice);
+}
+
 export function rollUpgradeChoices(seed: number, state: GrowthState): GrowthChoice[] {
   const random = seededRandom(seed);
   const eligible = ROUTES.filter((route) => state.levels[route] < MAX_LEVEL);

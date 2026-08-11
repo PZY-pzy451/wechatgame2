@@ -6,6 +6,7 @@ import {
   coreFrameIndex,
   resourceStaticVisual,
 } from '../../domain/StaticWorldPresentation';
+import { planCorePresentation } from '../../domain/CorePresentationPlanner';
 import { MatchPhase } from '../../battle/MatchPhase';
 import type {
   LocalBuildingSnapshot,
@@ -101,8 +102,13 @@ export class StaticWorldPresenter {
 
     let basepadCount = 0;
     this.basepadPool.sync(this.players, (sprite, player) => {
+      const plan = planCorePresentation(player.growth.baseTier);
       if (sprite.configure(
-        { position: player.homePosition, width: 126, height: 94 },
+        {
+          position: player.homePosition,
+          width: plan.basepadWidth,
+          height: plan.basepadHeight,
+        },
         'ENV-BASEPAD-001',
         basepadFrameIndex(player.id),
         this.catalog,
@@ -110,11 +116,12 @@ export class StaticWorldPresenter {
     });
     this.corePool.sync(this.players, (sprite, player) => {
       const tier = player.growth.baseTier;
+      const plan = planCorePresentation(tier);
       if (sprite.configure(
         {
           position: player.homePosition,
-          width: 92 + 34 * tier,
-          height: 76 + 28 * tier,
+          width: plan.coreWidth,
+          height: plan.coreHeight,
           anchorY: 0.32,
         },
         'BLD-CORE-001',

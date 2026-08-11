@@ -15,8 +15,10 @@
 
 - Web 2 人：`http://127.0.0.1:7456/`
 - Web 4 人：`http://127.0.0.1:7456/?qa=1&players=4`；主持人开始观察前必须确认 QA 输出的 `teamIds` 长度为 4。
+- Web 4 人紧凑实验：`http://127.0.0.1:7456/?qa=1&players=4&pace=compact`；不得把该 URL 当成正式默认入口。
 - 微信 2 人：`build/wechatgame/`
 - 微信 4 人：`build/wechatgame-4p/`，入口已固定注入四人模式。
+- 如需系统聚合快照，设置 `CAPTURE_REPORT_PATH` 后运行现有 Web 截图工具；导出 JSON 只用于对照系统事实，主持人观察记录仍是理解与体验结论的唯一来源。
 
 ## 观察任务
 

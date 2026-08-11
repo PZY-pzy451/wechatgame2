@@ -91,6 +91,13 @@ export function getBuildingDamageMultiplier(
   return state.centerObjectiveOwnerId === attackerId ? 1.25 : 1;
 }
 
+export function getFinalPressureMultiplier(remainingSeconds: number): number {
+  if (!Number.isFinite(remainingSeconds)) {
+    throw new RangeError('remainingSeconds must be finite');
+  }
+  return remainingSeconds <= 0 ? 2 : 1;
+}
+
 export function resolveFinalWinner(state: FinalCollapseState): string | null {
   return state.survivingCoreIds.length === 1 ? state.survivingCoreIds[0] : null;
 }

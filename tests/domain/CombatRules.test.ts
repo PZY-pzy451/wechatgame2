@@ -80,9 +80,9 @@ describe('resolvePlayerDefeat', () => {
     });
   });
 
-  it('increases repeated-defeat delay but caps the MVP delay at eight seconds', () => {
-    expect(resolvePlayerDefeat(player(2)).respawnDelaySeconds).toBe(6);
-    expect(resolvePlayerDefeat(player(20)).respawnDelaySeconds).toBe(8);
+  it('keeps repeated-defeat delay fixed at four seconds for one authoritative MVP rule', () => {
+    expect(resolvePlayerDefeat(player(2)).respawnDelaySeconds).toBe(4);
+    expect(resolvePlayerDefeat(player(20)).respawnDelaySeconds).toBe(4);
   });
 });
 
@@ -105,4 +105,3 @@ describe('integrateMovement', () => {
     expect(next.y).toBeCloseTo(169.706, 3);
   });
 });
-

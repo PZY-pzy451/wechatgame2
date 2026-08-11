@@ -11,8 +11,10 @@ export type FeedbackCueId =
   | 'growth'
   | 'defeat'
   | 'drop'
+  | 'core-damaged'
   | 'core-destroyed'
   | 'center-claimed'
+  | 'final-pressure'
   | 'victory'
   | 'loss';
 
@@ -61,8 +63,10 @@ function feedbackSpecification(
     case 'GROWTH_APPLIED': return isLocal ? cue('growth', 3, 0.72, 'medium') : null;
     case 'PLAYER_DEFEATED': return isLocal ? cue('defeat', 3, 0.8, 'heavy') : null;
     case 'RESOURCE_DROPPED': return cue('drop', 2, 0.5, 'light');
+    case 'CORE_DAMAGED': return isLocal ? cue('core-damaged', 3, 0.78, 'medium') : null;
     case 'CORE_DESTROYED': return cue('core-destroyed', 4, 0.95, 'heavy');
     case 'CENTER_CLAIMED': return cue('center-claimed', 3, 0.72, 'medium');
+    case 'FINAL_PRESSURE': return cue('final-pressure', 4, 0.92, 'heavy');
     case 'MATCH_FINISHED': return event.teamId === localTeamId
       ? cue('victory', 4, 0.92, 'heavy')
       : cue('loss', 4, 0.86, 'heavy');

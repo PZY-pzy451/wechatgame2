@@ -1,8 +1,11 @@
 import type { ActorAction, Facing } from '../../domain/PresentationState';
 
+export type AnimationProvenance = 'authored' | 'directionAlias' | 'procedural';
+
 export interface SpriteAnimationDefinition {
   readonly action: ActorAction;
   readonly facing: Facing;
+  readonly provenance: AnimationProvenance;
   readonly fps: number;
   readonly loop: boolean;
   readonly frames: readonly string[];
@@ -26,6 +29,17 @@ export interface RuntimeArtManifest {
   readonly version: 1;
   readonly sprites: readonly StaticSpriteDefinition[];
   readonly actors: readonly ActorVisualDefinition[];
+}
+
+export interface ActorAnimationCoverageAction {
+  readonly action: ActorAction;
+  readonly facings: readonly Facing[];
+  readonly minimumFrames: number;
+}
+
+export interface ActorAnimationCoverageRequirement {
+  readonly assetId: string;
+  readonly actions: readonly ActorAnimationCoverageAction[];
 }
 
 export function validateRuntimeArtManifest(manifest: RuntimeArtManifest): string[] {
@@ -72,6 +86,48 @@ export function validateRuntimeArtManifest(manifest: RuntimeArtManifest): string
       }
       if (animation.frames.length === 0) {
         errors.push(`empty frames: ${actor.assetId}/${suffix}`);
+      }
+      if (!['authored', 'directionAlias', 'procedural'].includes(animation.provenance)) {
+        errors.push(`invalid provenance: ${actor.assetId}/${suffix}`);
+      }
+    }
+  }
+
+  return errors.sort();
+}
+
+export function validateActorAnimationCoverage(
+  manifest: RuntimeArtManifest,
+  requirements: readonly ActorAnimationCoverageRequirement[],
+): string[] {
+  const actors = new Map(manifest.actors.map((actor) => [actor.assetId, actor]));
+  const errors: string[] = [];
+
+  for (const requirement of requirements) {
+    const actor = actors.get(requirement.assetId);
+    if (actor === undefined) {
+      errors.push(`${requirement.assetId}: missing actor`);
+      continue;
+    }
+    const animations = new Map(
+      actor.animations.map((animation) => [
+        `${animation.action}/${animation.facing}`,
+        animation,
+      ]),
+    );
+    for (const action of requirement.actions) {
+      for (const facing of action.facings) {
+        const animation = animations.get(`${action.action}/${facing}`);
+        if (animation === undefined) {
+          errors.push(`${requirement.assetId}: missing animation ${action.action}/${facing}`);
+          continue;
+        }
+        if (animation.frames.length < action.minimumFrames) {
+          errors.push(
+            `${requirement.assetId}: insufficient frames for ${action.action}/${facing}: `
+            + `expected >=${action.minimumFrames}, received ${animation.frames.length}`,
+          );
+        }
       }
     }
   }

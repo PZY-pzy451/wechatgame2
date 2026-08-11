@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { extractAssetRows, validateArtLedger } from './art-ledger-core.mjs';
 
 const requirementPath = 'docs/requirements/002-art-asset-production-list-and-prompts.md';
@@ -15,7 +15,10 @@ try {
   const entries = JSON.parse(readFileSync(ledgerPath, 'utf8'));
   if (!Array.isArray(entries)) throw new Error('art ledger root must be an array');
 
-  const errors = validateArtLedger(entries, requiredIds);
+  const errors = validateArtLedger(entries, requiredIds, {
+    projectRoot: process.cwd(),
+    pathExists: existsSync,
+  });
   if (errors.length > 0) {
     for (const error of errors) console.error(error);
     process.exitCode = 1;
